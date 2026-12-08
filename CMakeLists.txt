@@ -18,6 +18,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Debug")
 endif()
 
+
 # Set the project name
 set(CMAKE_PROJECT_NAME dog_wj)
 
@@ -39,30 +40,44 @@ add_executable(${CMAKE_PROJECT_NAME})
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
+target_link_libraries(${CMAKE_PROJECT_NAME} stm32cubemx)
 
-# Link directories setup
-target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined library search paths
+# Replace the generated heap implementation, which assumes RAM and MSP share a bank.
+set_source_files_properties(Src/sysmem.c PROPERTIES HEADER_FILE_ONLY TRUE)
+
+# CubeMX puts its script in the toolchain's flags. Select a single script here
+# so that regenerating that toolchain file needs no follow-up edit.
+string(REPLACE " -T \"${CMAKE_SOURCE_DIR}/STM32H723XG_FLASH.ld\"" ""
+    CMAKE_C_LINK_FLAGS "${CMAKE_C_LINK_FLAGS}")
+set(S01_LINKER_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/USER/Linker/stm32h723_s01.ld")
+target_link_options(${CMAKE_PROJECT_NAME} PRIVATE
+    "LINKER:-T,${S01_LINKER_SCRIPT}"
+    "LINKER:-z,noexecstack"
 )
+set_property(TARGET ${CMAKE_PROJECT_NAME} APPEND PROPERTY LINK_DEPENDS "${S01_LINKER_SCRIPT}")
 
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user sources here
+    USER/BSP/system/reset.s
+    USER/BSP/system/system.c
+    USER/BSP/system/sysmem.c
+    USER/BSP/dwt/dwt.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined include paths
+    USER/BSP/system
+    USER/BSP/dwt
 )
 
-# Add project symbols (macros)
-target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined symbols
-)
+# Both HAL and the CMSIS system source must see the board frequency.
+target_compile_definitions(stm32cubemx INTERFACE HSE_VALUE=24000000UL)
 
-# Add linked libraries
-target_link_libraries(${CMAKE_PROJECT_NAME}
-    stm32cubemx
+option(S01_SELF_TEST "Build the S01 on-target acceptance test" OFF)
+if(S01_SELF_TEST)
+    target_sources(${CMAKE_PROJECT_NAME} PRIVATE USER/Tests/s01/s01_test.c)
+    target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE USER/Tests/s01)
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE S01_SELF_TEST)
+endif()
 
-    # Add user defined libraries
-)
+include(cmake/g1.cmake)

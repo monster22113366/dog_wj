@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "control_hz": 100,
+  "axes": {},
+  "notes": "G1 low-priority observer runs at 100 Hz. V1 wire layout; groups have independent rates and sequence counters.",
+  "enums": {
+    "dwt": {
+      "0": "UNINITIALIZED",
+      "1": "READY",
+      "2": "NO_CLOCK",
+      "3": "TRACE_DISABLED",
+      "4": "NO_CYCCNT",
+      "5": "ENABLE_FAILED",
+      "6": "STALLED"
+    }
+  },
+  "groups": [
+    {
+      "id": 0,
+      "name": "system",
+      "enabled": true,
+      "hz": 10,
+      "fields": [
+        {
+          "name": "schema_tag",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "First 64 bits of canonical effective schema SHA-256, big-endian integer",
+          "source": "telemetry_system.schema_tag"
+        },
+        {
+          "name": "firmware_crc",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "crc32",
+          "meaning": "IEEE CRC32 of ELF flash load image including initialized data",
+          "source": "telemetry_system.firmware_crc"
+        },
+        {
+          "name": "version",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "version",
+          "meaning": "Wire protocol major version",
+          "source": "telemetry_system.version"
+        },
+        {
+          "name": "dwt_status",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "DWT status. Timestamps unavailable following an ambiguous counter wrap",
+          "enum": "dwt",
+          "source": "telemetry_system.dwt_status"
+        },
+        {
+          "name": "attempts",
+          "type": "u32",
+          "axes": [
+            "group"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Sample attempts (next sequence)",
+          "source": "telemetry_system.attempts[]"
+        },
+        {
+          "name": "queue_drop",
+          "type": "u32",
+          "axes": [
+            "group"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Sampling releases coalesced after late observer wakeup",
+          "source": "telemetry_system.queue_drop[]"
+        },
+        {
+          "name": "rtt_drop",
+          "type": "u32",
+          "axes": [
+            "group"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Whole frames skipped by RTT",
+          "source": "telemetry_system.rtt_drop[]"
+        },
+        {
+          "name": "sent",
+          "type": "u32",
+          "axes": [
+            "group"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Whole frames copied to Up 0",
+          "source": "telemetry_system.sent[]"
+        },
+        {
+          "name": "queue_peak",
+          "type": "u8",
+          "axes": [
+            "group"
+          ],
+          "enabled": true,
+          "unit": "slots",
+          "meaning": "Legacy queue occupancy field, zero for direct delivery",
+          "source": "telemetry_system.queue_peak[]"
+        },
+        {
+          "name": "sample_max_cycles",
+          "type": "u32",
+          "axes": [
+            "group"
+          ],
+          "enabled": true,
+          "unit": "cycles",
+          "meaning": "Maximum DWT cycles spent taking one snapshot",
+          "source": "telemetry_system.sample_max_cycles[]"
+        },
+        {
+          "name": "clock_hz",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "Hz",
+          "meaning": "DWT clock at initialization, zero if unavailable",
+          "source": "telemetry_system.clock_hz"
+        },
+        {
+          "name": "isr_pending",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "slots",
+          "meaning": "Legacy ISR queue depth, zero for thread sampling",
+          "source": "telemetry_system.isr_pending"
+        },
+        {
+          "name": "up_free",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "bytes",
+          "meaning": "Up 0 free space sampled before the observer emits frames",
+          "source": "telemetry_system.up_free"
+        },
+        {
+          "name": "encode_drop",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "frames",
+          "meaning": "Frames discarded on encoder length mismatch",
+          "source": "telemetry_system.encode_drop"
+        }
+      ],
+      "owner": "cycle_end",
+      "when": null,
+      "headers": [
+        "telemetry_system.h"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "g1",
+      "enabled": true,
+      "hz": 25,
+      "fields": [
+        {
+          "name": "started",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "flag",
+          "meaning": "Started",
+          "source": "app_runtime_stats.started"
+        },
+        {
+          "name": "uptime_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Uptime ms",
+          "source": "app_runtime_stats.uptime_ms"
+        },
+        {
+          "name": "core_hz",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "Hz",
+          "meaning": "Core hz",
+          "source": "app_runtime_stats.core_hz"
+        },
+        {
+          "name": "rtos_tick",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "tick",
+          "meaning": "Rtos tick",
+          "source": "app_runtime_stats.rtos_tick"
+        },
+        {
+          "name": "fast_runs",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Fast runs",
+          "source": "app_runtime_stats.fast_runs"
+        },
+        {
+          "name": "observer_skipped_releases",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Observer periods skipped while late or running",
+          "source": "app_runtime_stats.observer_skipped_releases"
+        },
+        {
+          "name": "observer_runs",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Observer runs",
+          "source": "app_runtime_stats.observer_runs"
+        },
+        {
+          "name": "release_interval_ticks",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "tick",
+          "meaning": "Release interval ticks",
+          "source": "app_runtime_stats.release_interval_ticks"
+        },
+        {
+          "name": "release_interval_cycles",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "cycles",
+          "meaning": "Release interval cycles",
+          "source": "app_runtime_stats.release_interval_cycles"
+        },
+        {
+          "name": "worker_cycles",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "cycles",
+          "meaning": "Worker cycles",
+          "source": "app_runtime_stats.worker_cycles"
+        },
+        {
+          "name": "skipped_releases",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Skipped releases",
+          "source": "app_runtime_stats.skipped_releases"
+        },
+        {
+          "name": "rtt_sent",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "frames",
+          "meaning": "Rtt sent",
+          "source": "app_runtime_stats.rtt_sent"
+        },
+        {
+          "name": "rtt_dropped",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "frames",
+          "meaning": "Rtt dropped",
+          "source": "app_runtime_stats.rtt_dropped"
+        },
+        {
+          "name": "rtt_rx_bytes",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "bytes",
+          "meaning": "Rtt rx bytes",
+          "source": "app_runtime_stats.rtt_rx_bytes"
+        },
+        {
+          "name": "rtt_last_byte",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "byte",
+          "meaning": "Rtt last byte",
+          "source": "app_runtime_stats.rtt_last_byte"
+        },
+        {
+          "name": "worker_fp_errors",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "FPU probe failures in G1_SELF_TEST",
+          "source": "app_runtime_stats.worker_fp_errors"
+        },
+        {
+          "name": "observer_fp_errors",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "FPU probe failures in G1_SELF_TEST",
+          "source": "app_runtime_stats.observer_fp_errors"
+        }
+      ],
+      "owner": "cycle_end",
+      "headers": [
+        "app_runtime.h"
+      ],
+      "when": null
+    }
+  ],
+  "tasks": []
+}

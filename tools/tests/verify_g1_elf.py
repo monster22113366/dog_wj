@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Verify the linked G1 references without connecting to a target."""
+import argparse
+import json
+from pathlib import Path
+import re
+import shlex
+import struct
+import subprocess
+import tempfile
+
+
+def run(*args):
+    return subprocess.check_output(args, text=True)
+
+
+def verify(build):
+    elf = build / 'dog_wj.elf'
+    sym = {}
+    for line in run('arm-none-eabi-nm', '-S', '-P', '--defined-only', elf).splitlines():
+        name, kind, address, *size = line.split()
+        sym[name] = int(address, 16), int(size[0], 16) if size else 0, kind
+    assert not run('arm-none-eabi-nm', '-u', elf).strip(), 'undefined symbols'
+    addr = {key: values[0] for key, values in sym.items()}
+
+    commands = json.loads((build/'compile_commands.json').read_text())
+    for compile in commands:
+        flags = shlex.split(compile['command'])
+        assert all(flag in flags for flag in ('-DSTM32H723xx', '-DHSE_VALUE=24000000UL',
+                                              '-mcpu=cortex-m7', '-mfloat-abi=hard', '-mfpu=fpv5-d16'))
+    source_names = {Path(entry['file']).name for entry in commands}
+    assert {'context_gcc.S', 'cpuport.c', 'telemetry_generated.c', 'reset.s'} <= source_names
+    link = next(line for line in run('ninja', '-C', build, '-t', 'commands').splitlines()
+                if ' -o dog_wj.elf' in line)
+    assert link.count(',-T,') == 1 and 'USER/Linker/stm32h723_s01.ld' in link
+    assert 'STM32H723XG_FLASH.ld' not in link
+
+    abi = run('arm-none-eabi-readelf', '-hA', elf)
+    assert all(tag in abi for tag in ('v7E-M', 'Thumb-2', 'FPv5/FP-D16', 'VFP registers'))
+    sections = run('arm-none-eabi-readelf', '-SW', elf)
+    assert re.search(r'\.rtt_buffer\s+NOBITS\s+.*\s32\s*$', sections, re.M)
+    map_file = (build/'dog_wj.map').read_text()
+    memory = {'FLASH': (0x08000000, 0x100000), 'ITCM': (0, 0x10000),
+              'DTCM': (0x20000000, 0x20000), 'AXI': (0x24000000, 0x50000),
+              'D2': (0x30000000, 0x8000), 'D3': (0x38000000, 0x4000)}
+    for name, (start, size) in memory.items():
+        assert re.search(rf'^{name}\s+0x{start:08x}\s+0x{size:08x}\b', map_file, re.M), name
+
+    assert addr['_estack'] == 0x20020000 and addr['__stack_limit__'] == 0x2001fc00
+    assert addr['_sdata'] == 0x24000000 and addr['__heap_end__'] == 0x24050000
+    assert addr['_sdata'] <= addr['_edata'] <= addr['_sbss'] <= addr['_ebss'] <= addr['__heap_start__']
+    assert 0x08000000 <= addr['_sidata'] < 0x08100000
+    assert addr['__dtcm_bss_start__'] == 0x20000000 and addr['__dtcm_bss_end__'] <= addr['__stack_limit__']
+    assert 0x30000000 <= addr['__dma_buffer_start__'] <= addr['__dma_buffer_end__']
+    assert addr['__dma_buffer_end__'] <= addr['__rtt_buffer_start__'] < addr['__rtt_buffer_end__'] <= 0x30008000
+    for boundary in ('__dma_buffer_start__', '__dma_buffer_end__', '__rtt_buffer_start__', '__rtt_buffer_end__'):
+        assert addr[boundary] % 32 == 0
+    rtt_objects = ('_SEGGER_RTT', '_acUpBuffer', '_acDownBuffer')
+    for name, size in zip(rtt_objects, (72, 8192, 16)):
+        assert addr[name] % 32 == 0 and sym[name][1] == size
+        assert addr['__rtt_buffer_start__'] <= addr[name] < addr[name] + size <= addr['__rtt_buffer_end__']
+    spans = sorted((addr[name], addr[name] + sym[name][1]) for name in rtt_objects)
+    assert all(a[1] <= b[0] for a, b in zip(spans, spans[1:]))
+
+    selftest = any('-DG1_SELF_TEST' in c['command'] for c in commands)
+    resources = [('o01_stack', 1536, 'AXI'), ('rt_thread_stack', 384, 'AXI'),
+                 ('telemetry_system', 72, 'DTCM')]
+    if selftest:
+        resources.append(('g1probe_stack', 1024, 'DTCM'))
+    assert ('g1probe_thread' in sym) == selftest and ('app_probe_thread' in sym) == selftest
+    for name, size, region in resources:
+        origin, capacity = memory[region]
+        assert addr[name] % 8 == 0 and origin <= addr[name] <= origin + capacity - size
+        assert sym[name][1] == size
+    assert 'rt_thread_create' not in sym and 'rt_malloc' not in sym and 'rt_thread_control' not in sym
+    assert all(name in sym for name in ('app_threads_prepare', 'o01_thread', 'app_observer_thread',
+                                         'rt_thread_init', 'rt_system_scheduler_start', 'rt_tick_increase',
+                                         'telemetry_snapshot', 'telemetry_encode', 'rt_thread_idle_init'))
+    assert ('rtt_transport_read' in sym) == selftest
+    if any('-DS01_SELF_TEST' in c['command'] for c in commands):
+        assert all(name in sym for name in ('s01_test_run', 's01_result', 'SystemCoreClockUpdate', '_sbrk'))
+        for name, expected in (('itcm_word', 0), ('sram2_word', 0x30007fe0), ('sram4_word', 0x38000000)):
+            assert addr[name] == expected
+
+    with tempfile.TemporaryDirectory() as temp:
+        vector = Path(temp) / 'vector.bin'
+        run('arm-none-eabi-objcopy', '-O', 'binary', '-j', '.isr_vector', elf, vector)
+        contents = vector.read_bytes()
+    assert struct.unpack_from('<I', contents)[0] == addr['_estack']
+    for index, name in ((1, 'Reset_Handler'), (3, 'HardFault_Handler'), (11, 'SVC_Handler'),
+                        (14, 'PendSV_Handler'), (15, 'SysTick_Handler')):
+        assert sym[name][2] == 'T' and struct.unpack_from('<I', contents, index * 4)[0] == addr[name] | 1
+    assert 'context_gcc.S.obj' in map_file
+
+    disassembly = run('arm-none-eabi-objdump', '-d', elf)
+
+    def asm(name):
+        # The Nano assembler declares global functions without .size.
+        start = disassembly.index(f'<{name}>:')
+        return disassembly[start:disassembly.find('\n\n', start)]
+
+    reset = asm('Reset_Handler')
+    order = [reset.index(word) for word in ('#8192', '[r0], #4', '<SystemInit>', '<bsp_system_early_init>',
+                                            'strd', '<__libc_init_array>', '<main>')]
+    assert order == sorted(order)
+    systick = asm('SysTick_Handler')
+    assert systick.index('HAL_IncTick') < systick.index('bsp_rtos_tick')
+    exceptions = run('arm-none-eabi-objdump', '-d', '--start-address=' + hex(addr['PendSV_Handler']),
+                     '--stop-address=' + hex(addr['rt_hw_context_switch_to']), elf).lower()
+    assert all(op in exceptions for op in ('primask', 'psp', 'vstmdbeq', 'vldmiane', '{d8-d15}'))
+    first = asm('rt_hw_context_switch_to').lower()
+    assert all(op in first for op in ('msp', 'cpsie', 'dsb', 'isb'))
+    prepare = asm('app_threads_prepare')
+    assert prepare.index('rt_thread_init') < prepare.index('rt_thread_startup')
+    if selftest:
+        assert 'rtt_transport_write' not in asm('app_probe_thread')
+    headers = run('arm-none-eabi-readelf', '-lW', elf)
+    assert re.search(r'GNU_STACK[^\n]* RW ', headers)
+
+    print(f'\n{build}: PASS')
+    print('\n'.join(line for line in sections.splitlines()
+                    if re.search(r'\s\.(data|bss|stack|heap|dtcm_bss|dma_buffer|rtt_buffer|s01_\w+)\s', line)))
+    for name in (*rtt_objects, *(name for name, _, _ in resources), 'o01_thread',
+                 '_estack', 'PendSV_Handler', 'HardFault_Handler', 'SVC_Handler', 'SysTick_Handler'):
+        print(f'{name:22} 0x{addr[name]:08x} {sym[name][1]:5} bytes')
+    print(headers, reset, systick, prepare, first, exceptions, sep='\n\n')
+    if selftest:
+        for name in (('wait_until',) if 'wait_until' in sym else ('app_probe_thread', 'app_observer_thread')):
+            fp = asm(name)
+            assert fp.count('s16') >= 2 and 'rt_thread_delay_until' in fp
+            print(fp)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('build', type=Path, nargs='+')
+    for path in parser.parse_args().build:
+        verify(path)

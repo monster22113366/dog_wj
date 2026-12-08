@@ -1,0 +1,5 @@
+/* ID, entry, stack bytes, priority, time slice ticks, stack memory */
+#ifdef G1_SELF_TEST
+THREAD(g1probe, app_probe_thread,    1024,  5, 1, DTCM)
+#endif
+THREAD(o01,     app_observer_thread, 1536, 20, 1, AXI)
