@@ -80,7 +80,7 @@ static void abort_complete(UART_HandleTypeDef *uart)
 
 int main(void)
 {
-    rs485_init(wake);
+    rs485_init(wake, dwt_get_cycles);
     rs485_bus_t *a = rs485_bus(0), *b = rs485_bus(1);
     uint8_t request[20] = {0x42}, reply[26];
     bool tx;
@@ -128,11 +128,31 @@ int main(void)
         assert(rs485_ready(a));
     }
     fail_tx = 0;
+    assert(rs485_begin(b, request, sizeof(request), sizeof(reply)));
+    rs485_cancel(b);
+    abort_complete(&huart3);
+    huart3.Instance->ISR &= ~UART_FLAG_TC;
+    assert(rs485_take(b, reply, sizeof(reply), &tx) == RS485_CANCELLED);
+    assert(!rs485_ready(b) && rs485_status(b)==RS485_WAIT_TC);
+    cycles += 1000;
+    huart3.Instance->ISR |= UART_FLAG_TC;
+    assert(!rs485_ready(b) && rs485_status(b)==RS485_QUIET);
+    cycles += 250;
+    assert(rs485_ready(b));
+    assert(rs485_begin(b, request, sizeof(request), sizeof(reply)));
+    rs485_cancel(b);
+    abort_complete(&huart3);
+    huart3.Instance->ISR &= ~UART_FLAG_TC;
+    assert(rs485_take(b, reply, sizeof(reply), &tx) == RS485_CANCELLED);
+    cycles += 10000000;
+    assert(!rs485_ready(b) && rs485_status(b)==RS485_LOCKED);
+    huart3.Instance->ISR |= UART_FLAG_TC;
+    assert(!rs485_ready(b) && rs485_status(b)==RS485_LOCKED);
     assert(rs485_begin(a, request, sizeof(request), sizeof(reply)));
     rs485_cancel(a);
     cycles += 1001; /* No DMA release. The buffer cannot be reused. */
     assert(rs485_take(a, reply, sizeof(reply), &tx) == RS485_CANCELLED);
     assert(!rs485_ready(a));
-    assert(rs485_ready(b) && notified >= 8U);
+    assert(!rs485_ready(b) && notified >= 8U);
     puts("PASS: real BSP with HAL stubs, dual queues absent, TC+RX, time wrap, late data, DMA/UART error, cancel, fail closed");
 }

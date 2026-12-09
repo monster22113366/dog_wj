@@ -2,6 +2,7 @@
 
 #include "app_periodic.h"
 #include "dwt.h"
+#include "motor_local.h"
 #include "rs485.h"
 #include "main.h"
 #ifdef G2_SELF_TEST
@@ -20,7 +21,7 @@ _Static_assert(RT_TICK_PER_SECOND == 1000U, "Motor safety ages use milliseconds"
 typedef struct {
     rs485_bus_t *bus;
     im6014_link_t link;
-    uint32_t scan, start_cycle, start_tick;
+    uint32_t scan, start_cycle;
     uint8_t next, in_flight;
     bool sent_stop;
 } motor_bus_t;
@@ -39,6 +40,7 @@ static uint16_t stop_sent, stop_confirmed;
 static bool pending_target, pending_fold;
 static volatile uint32_t stop_epoch;
 static volatile bool emergency_input;
+static motor_local_t local;
 app_motor_observation_t app_motor_observation;
 
 static void wake_bus(void)
@@ -46,14 +48,54 @@ static void wake_bus(void)
     rt_event_send(&bus_event, BUS_WAKE);
 }
 
+static uint32_t motor_tick(void) { return rt_tick_get(); }
+
+static bool emergency_active(void)
+{
+    return emergency_input || local.remote_estop;
+}
+
+static bool needs_attitude(motor_mode_t mode)
+{
+    return mode == MOTOR_MOTION ||
+           (mode == MOTOR_CROUCH && (published.mode == MOTOR_MOTION || published.crouch_needs_attitude));
+}
+
+/* 调用者屏蔽中断，使姿态撤销与最终 DMA 提交互斥。 */
+static bool stop_for_attitude(uint32_t now)
+{
+    if (motor_profile.bench_only || stop_epoch != published_stop || !motor_local_attitude_expired(&local, now) ||
+        !(needs_attitude(published.mode) || (pending_target && needs_attitude(requested.mode)))) {
+        return false;
+    }
+    ++stop_epoch;
+    return true;
+}
+
+static uint32_t local_limit(motor_mode_t mode, uint32_t now)
+{
+    return motor_local_limit(&local, mode, motor_profile.bench_only, needs_attitude(mode), now);
+}
+
+static bool local_crouch(motor_mode_t mode, uint32_t now)
+{
+    return !motor_profile.bench_only && (mode == MOTOR_STAND || mode == MOTOR_MOTION) &&
+           local_limit(MOTOR_CROUCH, now) == 0;
+}
+
 static bool begin(void *context, const uint8_t *tx, size_t tx_size, size_t rx_size)
 {
     rt_base_t level = rt_hw_interrupt_disable();
     /* A stop may have arrived after the USART owner serialized the FOC packet. */
-    bool permitted = ((tx[2] >> 4) & 7U) == IM6014_STOP ||
-                     (stop_epoch == published_stop && !emergency_input);
+    bool stop_frame = ((tx[2] >> 4) & 7U) == IM6014_STOP;
+    uint32_t now = HAL_GetTick();
+    bool revoked = !stop_frame && stop_for_attitude(now);
+    bool permitted = stop_frame ||
+                     (stop_epoch == published_stop && !emergency_active() &&
+                      local_limit(published.mode, now) == 0);
     bool started = permitted && rs485_begin(context, tx, tx_size, rx_size);
     rt_hw_interrupt_enable(level);
+    if (revoked) wake_bus();
     return started;
 }
 
@@ -85,22 +127,32 @@ bool app_motor_init(void)
         bus->link = (im6014_link_t){ bus->bus, begin, take };
         bus->in_flight = NO_JOINT;
     }
-    rs485_init(wake_bus);
+    rs485_init(wake_bus, motor_tick);
     return true;
 }
 
 bool app_motor_target(motor_mode_t mode, const float *q, uint32_t reference_age_ms, bool enable)
 {
+    uint32_t submitted = rt_tick_get();
     if (!motor_target_valid(mode, q, reference_age_ms)) {
         return false;
     }
     rt_enter_critical();
-    if (mode == MOTOR_DISABLE) {
-        rt_base_t level = rt_hw_interrupt_disable();
-        ++stop_epoch;
+    rt_base_t level = rt_hw_interrupt_disable();
+    uint32_t accepted = rt_tick_get();
+    bool old_reference = (mode==MOTOR_MOTION || mode==MOTOR_STAND) &&
+                         accepted-submitted > MOTOR_REFERENCE_MS-reference_age_ms;
+    if (old_reference || (mode==MOTOR_CROUCH && published.mode==MOTOR_DISABLE) ||
+        (mode != MOTOR_DISABLE && (emergency_active() || local_limit(mode, HAL_GetTick()) != 0))) {
         rt_hw_interrupt_enable(level);
+        rt_exit_critical();
+        return false;
     }
-    requested = (motor_target_t){ .mode = mode, .enable = enable, .accepted_ms = rt_tick_get() };
+    if (mode == MOTOR_DISABLE) {
+        ++stop_epoch;
+    }
+    rt_hw_interrupt_enable(level);
+    requested = (motor_target_t){ .mode = mode, .enable = enable, .accepted_ms = accepted };
     if (mode == MOTOR_STAND || mode == MOTOR_MOTION) {
         memcpy(requested.q, q, sizeof(requested.q));
     }
@@ -132,6 +184,34 @@ void app_motor_emergency(bool asserted)
     }
 }
 
+void app_motor_remote(uint8_t mode, uint32_t accepted_ms, bool valid, bool estop)
+{
+    rt_base_t level=rt_hw_interrupt_disable();
+    bool new_estop=estop && !local.remote_estop;
+    bool revoke_waiting=!motor_profile.bench_only && pending_target &&
+                        requested.mode!=MOTOR_DISABLE &&
+                        (!valid || mode!=local.remote_mode);
+    local.remote_mode=mode;
+    local.remote_ms=accepted_ms;
+    local.remote_valid=valid;
+    local.remote_estop=estop;
+    uint32_t now=HAL_GetTick();
+    bool revoke=local_limit(published.mode,now)!=0 && !local_crouch(published.mode,now);
+    if (new_estop || ((revoke || revoke_waiting) && stop_epoch==published_stop)) ++stop_epoch;
+    rt_hw_interrupt_enable(level);
+    if (new_estop || revoke || revoke_waiting) wake_bus();
+}
+
+void app_motor_attitude(uint32_t sample_ms, bool valid)
+{
+    rt_base_t level=rt_hw_interrupt_disable();
+    local.attitude_ms=sample_ms;
+    local.attitude_valid=valid;
+    bool revoke = stop_for_attitude(HAL_GetTick());
+    rt_hw_interrupt_enable(level);
+    if (revoke) wake_bus();
+}
+
 void app_motor_control_thread(void *argument)
 {
     (void)argument;
@@ -140,8 +220,7 @@ void app_motor_control_thread(void *argument)
     for (;;) {
         rt_tick_t previous = deadline - MOTOR_PERIOD_MS;
         rt_thread_delay_until(&previous, MOTOR_PERIOD_MS);
-        uint32_t now = rt_tick_get();
-        uint32_t releases = app_periodic_due(now, &deadline, MOTOR_PERIOD_MS);
+        uint32_t releases = app_periodic_due(rt_tick_get(), &deadline, MOTOR_PERIOD_MS);
         if (releases == 0U) {
             continue;
         }
@@ -162,7 +241,12 @@ void app_motor_control_thread(void *argument)
         pending_fold = false;
         rt_base_t level = rt_hw_interrupt_disable();
         uint32_t stop = stop_epoch;
-        bool emergency = emergency_input;
+        bool emergency = emergency_active();
+        uint32_t now = rt_tick_get(); /* After the mailbox and feedback snapshot, including across wrap. */
+        uint32_t hal_now = HAL_GetTick();
+        uint32_t local_fault = local_limit(published.mode,hal_now);
+        bool crouch = local_crouch(published.mode,hal_now);
+        bool permitted = !use_target || local_limit(target.mode,hal_now)==0;
         rt_hw_interrupt_enable(level);
         rt_exit_critical();
 
@@ -172,12 +256,24 @@ void app_motor_control_thread(void *argument)
             target.mode = MOTOR_DISABLE;
             use_target = true;
             fold = false;
+        } else if (!emergency && crouch && !(use_target && target.mode==MOTOR_DISABLE)) {
+            target=(motor_target_t){.mode=MOTOR_CROUCH,.accepted_ms=now};
+            use_target=true;
+            local_fault=0;
+        } else if (local_fault != 0) {
+            target.mode=MOTOR_DISABLE;
+            use_target=true;
+        } else if (!permitted) {
+            use_target=false;
         }
         motor_policy_step(&policy, current, now, use_target ? &target : NULL, fold, emergency);
+        if (local_fault && !emergency && policy.output.mode==MOTOR_DISABLE) {
+            policy.output.reason |= local_fault;
+            if (policy.output.state==MOTOR_READY) policy.output.state=MOTOR_FAULT;
+        }
 
         rt_enter_critical();
-        if (published.mode != MOTOR_DISABLE && policy.output.mode == MOTOR_DISABLE &&
-            !(use_target && target.mode == MOTOR_DISABLE)) {
+        if (published.mode != MOTOR_DISABLE && policy.output.mode == MOTOR_DISABLE) {
             level = rt_hw_interrupt_disable();
             if (stop_epoch == observed_stop) {
                 observed_stop = ++stop_epoch;
@@ -197,24 +293,11 @@ void app_motor_control_thread(void *argument)
     }
 }
 
-static void apply_feedback(unsigned joint, const im6014_feedback_t *value, uint32_t stamp,
-                           bool valid, bool confirmed_stop)
+static void apply_feedback(unsigned joint, const im6014_feedback_t *value, uint32_t stamp, bool stop)
 {
-    const motor_joint_config_t *j = &motor_profile.joint[joint];
     motor_feedback_t next = feedback[joint];
-    if (value != NULL) {
-        unsigned encoder_mask = (1U << 10) | (1U << 11) | (1U << 12) | (1U << 14) | (1U << 21);
-        bool jump = policy.verified && next.received &&
-                    fabsf(next.value.position - value->position) / j->ratio >
-                    motor_profile.fold_motion + j->speed_limit * ((stamp - next.rx_ms + 1U) * 0.001f);
-        if (jump || (value->fault & encoder_mask) != 0U) {
-            ++next.reference_events;
-        }
-        next.value = *value;
-        next.rx_ms = stamp;
-        next.received = true;
-    }
-    next.valid = valid;
+    motor_feedback_update(&next, value, stamp, stop, &motor_profile, joint);
+    bool confirmed_stop = stop && next.mode_matches;
     rt_enter_critical();
     feedback[joint] = next;
     uint16_t bit = (uint16_t)(1U << joint);
@@ -249,11 +332,10 @@ static void receive(unsigned index, motor_bus_t *bus)
     if (valid) {
         ++stats->ok;
         /* Keep the actual status and temperature even when FOC was rejected. */
-        im6014_mode_t expected = bus->sent_stop ? IM6014_STOP : IM6014_FOC;
-        bool expected_mode = value.mode == expected;
-        bool has_fault = value.fault != 0U || value.watchdog;
-        apply_feedback(joint, &value, bus->start_tick, expected_mode || has_fault,
-                       bus->sent_stop && expected_mode);
+        if (value.mode != (bus->sent_stop ? IM6014_STOP : IM6014_FOC)) {
+            ++stats->mode_error;
+        }
+        apply_feedback(joint, &value, rs485_rx_ms(bus->bus), bus->sent_stop);
         return;
     }
     if (received == IM6014_TIMEOUT) {
@@ -274,7 +356,7 @@ static void receive(unsigned index, motor_bus_t *bus)
             ++stats->bad_frame;
         }
     }
-    apply_feedback(joint, NULL, bus->start_tick, false, false);
+    apply_feedback(joint, NULL, 0, bus->sent_stop);
 }
 
 static bool service_bus(unsigned index, uint32_t epoch, bool kill, bool restart)
@@ -290,8 +372,10 @@ static bool service_bus(unsigned index, uint32_t epoch, bool kill, bool restart)
         bus->next = 0;
     }
     bus->scan = epoch;
-    if (bus->in_flight != NO_JOINT || !rs485_ready(bus->bus)) {
-        return true;
+    bool ready = rs485_ready(bus->bus);
+    bus_stats[index].recovery = rs485_status(bus->bus);
+    if (bus->in_flight != NO_JOINT || !ready) {
+        return bus_stats[index].recovery != RS485_LOCKED;
     }
     while (bus->next < MOTOR_COUNT && motor_profile.joint[bus->next].bus != index) {
         ++bus->next;
@@ -309,8 +393,7 @@ static bool service_bus(unsigned index, uint32_t epoch, bool kill, bool restart)
         .torque = bus->sent_stop ? 0.0f : published.rotor_tau[joint],
     };
     bus->start_cycle = dwt_get_cycles();
-    bus->start_tick = rt_tick_get();
-    if (im6014_write(&bus->link, &cmd)) {
+    if (im6014_write_limited(&bus->link, &cmd, policy.torque_counts[joint])) {
         bus->in_flight = (uint8_t)joint;
         ++bus->next;
         ++bus_stats[index].started;
@@ -331,9 +414,14 @@ void app_motor_bus_thread(void *argument)
     for (;;) {
         bool in_progress = false;
         if (policy.mapped && (scanned != 0U || stop_epoch != 0U)) {
+            rt_base_t level = rt_hw_interrupt_disable();
+            uint32_t now=HAL_GetTick();
+            stop_for_attitude(now);
             uint32_t stop = stop_epoch;
             uint32_t scan = scanned;
-            bool kill = emergency_input || stop != published_stop || published.mode == MOTOR_DISABLE;
+            bool kill = emergency_active() || stop != published_stop || published.mode == MOTOR_DISABLE ||
+                        (local_limit(published.mode,now)!=0 && !local_crouch(published.mode,now));
+            rt_hw_interrupt_enable(level);
             bool restart = stop != prior_stop;
             if (scan != prior_scan || restart) {
                 ++epoch;
@@ -370,6 +458,8 @@ void app_motor_observe(void)
     obs->skipped = skipped;
     obs->stop_sent = stop_sent;
     obs->stop_confirmed = stop_confirmed;
+    obs->stand_limit = local_limit(MOTOR_STAND, HAL_GetTick());
+    obs->motion_limit = local_limit(MOTOR_MOTION, HAL_GetTick());
     rt_exit_critical();
     obs->profile = policy.verified ? 2U : policy.mapped ? 1U : 0U;
     obs->reason = out.reason;
@@ -378,17 +468,28 @@ void app_motor_observe(void)
     obs->calibrated = out.calibrated;
     obs->clipped = out.clipped_mask;
     obs->limited = out.limited_mask;
+    obs->control_sample_ms = out.sample_ms;
+    obs->raw_observed_ms = now;
     obs->received = 0;
-    obs->valid = 0;
+    obs->decoded = obs->mode_matches = obs->raw_usable = obs->position_usable = 0;
+    obs->valid = out.feedback_mask;
+    obs->joint_valid = out.joint_mask;
+    memcpy(obs->control_age_ms, out.feedback_age_ms, sizeof(obs->control_age_ms));
     for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
         uint16_t bit = (uint16_t)(1U << i);
         obs->age_ms[i] = raw[i].received ? now - raw[i].rx_ms : UINT32_MAX;
+        obs->raw_tick[i] = raw[i].rx_ms;
+        obs->position_age_ms[i] = raw[i].position_received ? now - raw[i].position_ms : UINT32_MAX;
         if (raw[i].received) {
             obs->received |= bit;
         }
-        if (raw[i].valid && obs->age_ms[i] <= motor_profile.feedback_age_ms) {
-            obs->valid |= bit;
-        } else {
+        if (raw[i].decoded) obs->decoded |= bit;
+        if (raw[i].mode_matches) obs->mode_matches |= bit;
+        if (raw[i].valid && now - raw[i].control_ms <= motor_profile.feedback_age_ms) obs->raw_usable |= bit;
+        if (raw[i].position_usable && obs->position_age_ms[i] <= motor_profile.feedback_age_ms) {
+            obs->position_usable |= bit;
+        }
+        if (!raw[i].mode_matches || obs->age_ms[i] > motor_profile.feedback_age_ms) {
             obs->stop_confirmed &= (uint16_t)~bit;
         }
         obs->encoder[i] = raw[i].value.position;

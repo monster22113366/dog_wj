@@ -35,15 +35,16 @@ def main():
             raw = out/'motor.bin'
             compile_run(out/'motor', [TESTS/'g2_motor.c', app/'motor_policy.c', app/'motor_profile.c',
                          im/'im6014.c', pd/'pd.c', generated/'telemetry_generated.c'],
-                        [generated, user/'APP/system', user/'Component/telemetry', app, im, pd],
+                        [generated, user/'APP/system', user/'Component/telemetry', app, im, pd,
+                         user/'APP/attitude', user/'APP/remote', user/'Component/sbus', user/'BSP/sbus_uart'],
                         raw, defines=flags)
             decoder = SchemaDecoder(schema)
             frames = list(decoder.feed(raw.read_bytes(), final=True))
-            assert not any(decoder.errors.values()) and [row.group_id for row in frames] == [2, 3, 4], (decoder.errors, [row.group_id for row in frames])
-            ctrl, joints, _ = (row.fields for row in frames)
+            assert not any(decoder.errors.values()) and [row.group_id for row in frames] == list(range(2,8))
+            ctrl, joints, _, feedback, _, _ = (row.fields for row in frames)
             assert ctrl['mode'] == 1 and ctrl['calibrated'] == 1 and ctrl['valid'] == 0xfff
-            assert abs(joints['q.FR_roll'] - .1) < 1e-6 and joints['voltage.FL_knee_motor'] == 48
-            assert joints['rotor_torque.FR_roll'] > 0 > joints['rotor_torque.FR_hip']
+            assert abs(joints['q.FR_roll'] - .1) < 1e-6 and feedback['voltage.FL_knee_motor'] == 48
+            assert feedback['rotor_torque.FR_roll'] > 0 > feedback['rotor_torque.FR_hip']
         print('PASS: JSON-generated MCU payloads decoded by Python O01 for both builds')
 
 if __name__ == '__main__':

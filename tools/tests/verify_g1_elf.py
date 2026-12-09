@@ -30,6 +30,7 @@ def verify(build):
                                               '-mcpu=cortex-m7', '-mfloat-abi=hard', '-mfpu=fpv5-d16'))
     source_names = {Path(entry['file']).name for entry in commands}
     g2 = 'rs485.c' in source_names
+    g3 = 'bmi088.c' in source_names
     assert {'context_gcc.S', 'cpuport.c', 'telemetry_generated.c', 'reset.s'} <= source_names
     link = next(line for line in run('ninja', '-C', build, '-t', 'commands').splitlines()
                 if ' -o dog_wj.elf' in line)
@@ -77,7 +78,22 @@ def verify(build):
         g2_selftest = any('-DG2_SELF_TEST' in c['command'] for c in commands)
         assert ('g2_probe' in sym) == g2_selftest and ('g2_test_poll' in sym) == g2_selftest
         assert all(name in sym for name in ('app_motor_control_thread', 'app_motor_bus_thread',
-                                            'im6014_read', 'im6014_encode', 'pd_torque'))
+                                            'im6014_read', 'pd_torque'))
+        assert ('im6014_write_limited' if g3 else 'im6014_encode') in sym
+    if g3:
+        resources.extend([('g3rc_stack', 1536, 'DTCM'), ('g3imu_stack', 3072, 'DTCM')])
+        dma = [('buffers',128), ('bmi088_tx',32), ('bmi088_rx',32), ('sbus_dma',128)]
+        ends=[]
+        for name,size in dma:
+            assert addr[name] % 32 == 0 and sym[name][1] == size
+            assert addr['__dma_buffer_start__'] <= addr[name] < addr[name]+size <= addr['__dma_buffer_end__']
+            ends.append((addr[name],addr[name]+size))
+        ends.sort()
+        assert all(lo[1] <= hi[0] for lo,hi in zip(ends,ends[1:]))
+        self_g3 = any('-DG3_SELF_TEST' in c['command'] for c in commands)
+        assert ('g3_self_test_result' in sym) == self_g3
+        assert all(name in sym for name in ('eskf_accel','eskf_predict','bmi088_poll','sbus_uart_read',
+                                            'app_attitude_thread','app_remote_thread','im6014_write_limited'))
     if selftest:
         resources.append(('g1probe_stack', 1024, 'DTCM'))
     assert ('g1probe_thread' in sym) == selftest and ('app_probe_thread' in sym) == selftest
@@ -105,6 +121,9 @@ def verify(build):
     if g2:
         vectors += [(27 + i, f'DMA1_Stream{i}_IRQHandler') for i in range(4)]
         vectors += [(54, 'USART2_IRQHandler'), (55, 'USART3_IRQHandler')]
+    if g3:
+        vectors += [(31,'DMA1_Stream4_IRQHandler'), (52,'SPI2_IRQHandler'), (56,'EXTI15_10_IRQHandler'),
+                    (69,'UART5_IRQHandler'), (75,'DMA2_Stream3_IRQHandler'), (76,'DMA2_Stream4_IRQHandler')]
     for index, name in vectors:
         assert sym[name][2] == 'T' and struct.unpack_from('<I', contents, index * 4)[0] == addr[name] | 1
     assert 'context_gcc.S.obj' in map_file
@@ -132,12 +151,17 @@ def verify(build):
                                                       'msp, r1', '<rt_hw_hard_fault_exception>')]
         assert fault_order == sorted(fault_order) and '\tbx\t' not in fault
         print(fault)
-        for _, irq in vectors[-6:]:
+        for _, irq in vectors[5:]:
             code = asm(irq)
-            owner = 'HAL_UART_IRQHandler' if irq.startswith('USART') else 'HAL_DMA_IRQHandler'
+            owners={'USART':'HAL_UART_IRQHandler','UART':'HAL_UART_IRQHandler','SPI':'HAL_SPI_IRQHandler',
+                    'EXTI':'HAL_GPIO_EXTI_IRQHandler','DMA':'HAL_DMA_IRQHandler'}
+            owner=next(fn for prefix,fn in owners.items() if irq.startswith(prefix))
             assert code.index('rt_interrupt_enter') < code.index(owner) < code.index('rt_interrupt_leave')
         for index in (2, 3):
             assert 'HAL_RS485Ex_Init' in asm(f'MX_USART{index}_UART_Init')
+        if g3:
+            assert 'HAL_SPI_Init' in asm('MX_SPI2_Init') and 'HAL_UART_Init' in asm('MX_UART5_Init')
+            print('\n'.join(f'{name} 0x{addr[name]:08x} {size} bytes' for name,size in dma))
         print('\n'.join(f'{name} 0x{addr[name]:08x}' for name in
                         ('buffers', 'USART2_IRQHandler', 'USART3_IRQHandler')))
     first = asm('rt_hw_context_switch_to').lower()

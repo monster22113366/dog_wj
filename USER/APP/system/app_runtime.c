@@ -1,6 +1,8 @@
 #include "app_runtime.h"
 
 #include "app_motor.h"
+#include "app_attitude.h"
+#include "app_remote.h"
 #include "app_periodic.h"
 #include "app_thread.h"
 #include "bsp_rtos.h"
@@ -8,6 +10,9 @@
 #include "main.h"
 #include "rtt_transport.h"
 #include "telemetry_generated.h"
+#ifdef G3_SELF_TEST
+#include "g3_test.h"
+#endif
 
 #include <rtthread.h>
 
@@ -104,6 +109,8 @@ void app_observer_thread(void *argument)
         app_runtime_stats.rtt_dropped = transport.dropped_frames;
         app_runtime_stats.rtt_rx_bytes = transport.received_bytes;
         app_motor_observe();
+        app_attitude_observe();
+        app_remote_observe();
         app_runtime_stats.uptime_ms = HAL_GetTick();
         telemetry_poll(releases + skipped, transport.up_free, app_runtime_stats.uptime_ms);
         skipped = app_periodic_due(rt_tick_get(), &deadline, OBSERVER_PERIOD);
@@ -119,7 +126,13 @@ _Noreturn void app_runtime_start(void)
 
     rt_system_timer_init();
     rt_system_scheduler_init();
-    if (!app_motor_init() || app_threads_prepare() != RT_EOK) {
+#ifdef G3_SELF_TEST
+    if (!g3_self_test()) {
+        Error_Handler();
+    }
+#endif
+    if (!app_motor_init() || !app_attitude_init() || !app_remote_init() ||
+        app_threads_prepare() != RT_EOK) {
         Error_Handler();
     }
     rt_thread_idle_init();

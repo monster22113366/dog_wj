@@ -5,7 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-enum { IM6014_REQUEST_SIZE = 20, IM6014_RESPONSE_SIZE = 26, IM6014_MAX_ID = 14 };
+enum { IM6014_REQUEST_SIZE = 20, IM6014_RESPONSE_SIZE = 26, IM6014_MAX_ID = 14,
+       IM6014_TORQUE_COUNTS_PER_NM = 2560 };
 typedef enum { IM6014_STOP = 0, IM6014_FOC = 1 } im6014_mode_t;
 typedef enum {
     IM6014_OK, IM6014_LENGTH, IM6014_HEADER, IM6014_CRC, IM6014_ID, IM6014_MODE
@@ -44,6 +45,7 @@ bool im6014_encode(const im6014_command_t *command, uint8_t frame[IM6014_REQUEST
 im6014_decode_t im6014_decode(const uint8_t *frame, size_t length, uint8_t id,
                              im6014_feedback_t *feedback);
 bool im6014_write(const im6014_link_t *link, const im6014_command_t *command);
+bool im6014_write_limited(const im6014_link_t *link, const im6014_command_t *command, uint16_t max_abs_counts);
 im6014_transfer_t im6014_read(const im6014_link_t *link, uint8_t id, im6014_feedback_t *feedback,
                               im6014_decode_t *decode, bool *tx_complete);
 #endif

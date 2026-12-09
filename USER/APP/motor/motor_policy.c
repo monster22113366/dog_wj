@@ -38,6 +38,17 @@ static float combination(const motor_coupling_t *c, const float *q, unsigned leg
     return c->hip_weight * q[3U * leg + 1U] + c->knee_weight * q[3U * leg + 2U];
 }
 
+uint16_t motor_torque_bound(float torque_limit, float ratio)
+{
+    double scaled = (double)torque_limit * IM6014_TORQUE_COUNTS_PER_NM;
+    double bound = scaled / (double)ratio;
+    if (!(bound > 0.0)) {
+        return 0;
+    }
+    uint16_t counts = bound >= 32768.0 ? 32768U : (uint16_t)bound;
+    return (double)counts * ratio > scaled ? counts - 1U : counts;
+}
+
 void motor_policy_init(motor_policy_t *p, const motor_profile_t *profile)
 {
     memset(p, 0, sizeof(*p));
@@ -48,6 +59,7 @@ void motor_policy_init(motor_policy_t *p, const motor_profile_t *profile)
     bool valid = profile->control_verified;
     float fold[MOTOR_COUNT];
     for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
+        p->output.feedback_age_ms[i] = UINT32_MAX;
         const motor_joint_config_t *j = &profile->joint[i];
         if (j->bus == MOTOR_UNMAPPED && j->id == MOTOR_UNMAPPED) {
             continue;
@@ -58,6 +70,9 @@ void motor_policy_init(motor_policy_t *p, const motor_profile_t *profile)
         ids[j->bus] |= (uint16_t)(1U << j->id);
         ++counts[j->bus];
         p->active_mask |= (uint16_t)(1U << i);
+        if (positive(j->torque_limit) && positive(j->ratio)) {
+            p->torque_counts[i] = motor_torque_bound(j->torque_limit, j->ratio);
+        }
         fold[i] = j->fold_q;
         valid = valid && (j->sign == -1 || j->sign == 1) &&
                 positive(j->ratio) && positive(j->kp) && isfinite(j->kd) && j->kd >= 0.0f &&
@@ -108,6 +123,47 @@ void motor_policy_init(motor_policy_t *p, const motor_profile_t *profile)
                   profile->voltage_min < profile->voltage_max;
 }
 
+void motor_feedback_update(motor_feedback_t *state, const im6014_feedback_t *value,
+                           uint32_t tick, bool stop, const motor_profile_t *cfg, unsigned joint)
+{
+    state->decoded = value != NULL;
+    state->mode_matches = false;
+    state->valid = false;
+    state->position_usable = false;
+    if (value == NULL) {
+        return;
+    }
+    state->received = true;
+    state->rx_ms = tick;
+    state->value = *value;
+    state->mode_matches = value->mode == (stop ? IM6014_STOP : IM6014_FOC);
+    const uint32_t encoder_fault = (1U << 10) | (1U << 11) | (1U << 12) | (1U << 14) | (1U << 21);
+    if ((value->fault & encoder_fault) != 0U) {
+        ++state->reference_events;
+    }
+    state->valid = state->mode_matches && !value->watchdog && value->fault == 0U &&
+                   value->driver_c >= -100 && (value->warning & ~1U) == 0U;
+    if (!state->valid) {
+        return;
+    }
+    const motor_joint_config_t *j = &cfg->joint[joint];
+    if (state->position_received) {
+        uint32_t interval = tick - state->position_ms;
+        bool jump = cfg->control_verified && interval <= cfg->feedback_age_ms &&
+                    fabsf(state->last_position - value->position) / j->ratio >
+                    cfg->fold_motion + j->speed_limit * ((interval + 1U) * 0.001f);
+        if (interval > cfg->feedback_age_ms || jump) {
+            ++state->reference_events;
+        }
+    }
+    state->position_ms = tick;
+    state->last_position = value->position;
+    state->position_received = true;
+    state->position_usable = true;
+    state->control_ms = tick;
+    state->control_received = true;
+}
+
 bool motor_target_valid(motor_mode_t mode, const float *q, uint32_t reference_age_ms)
 {
     if (mode == MOTOR_DISABLE || mode == MOTOR_CROUCH) {
@@ -129,6 +185,7 @@ static void stop(motor_output_t *out, motor_state_t state, uint32_t reason)
 {
     out->state = state;
     out->mode = MOTOR_DISABLE;
+    out->crouch_needs_attitude = false;
     out->reason = reason;
     out->clipped_mask = 0;
     out->limited_mask = 0;
@@ -149,6 +206,7 @@ static uint32_t feedback_check(motor_policy_t *p, const motor_feedback_t *f, uin
     uint32_t reason = 0;
     bool reference_lost = false;
     out->feedback_mask = 0;
+    out->joint_mask = 0;
     for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
         if (!active(p, i)) {
             continue;
@@ -160,15 +218,18 @@ static uint32_t feedback_check(motor_policy_t *p, const motor_feedback_t *f, uin
             reference_lost = true;
             reason |= MOTOR_LIMIT_DRIVE;
         }
-        reference_lost |= p->output.calibrated && now - f[i].rx_ms > cfg->feedback_age_ms;
-        if (!f[i].received || !f[i].valid || now - f[i].rx_ms > cfg->feedback_age_ms) {
+        reference_lost |= out->calibrated && (!f[i].position_received ||
+                          now - f[i].position_ms > cfg->feedback_age_ms);
+        out->feedback_age_ms[i] = f[i].control_received ? now - f[i].control_ms : UINT32_MAX;
+        if (f[i].decoded && (v->fault || v->watchdog || v->driver_c < -100 || (v->warning & ~1U))) {
+            reason |= MOTOR_LIMIT_DRIVE;
+            continue;
+        }
+        if (!f[i].valid || out->feedback_age_ms[i] > cfg->feedback_age_ms) {
             reason |= MOTOR_LIMIT_LINK;
             continue;
         }
         out->feedback_mask |= (uint16_t)(1U << i);
-        if (v->fault || v->watchdog || v->driver_c < -100 || (v->warning & ~1U)) {
-            reason |= MOTOR_LIMIT_DRIVE;
-        }
         if ((float)v->driver_c > cfg->driver_max_c || (float)v->winding_c > cfg->winding_max_c) {
             reason |= MOTOR_LIMIT_TEMP;
         }
@@ -182,6 +243,7 @@ static uint32_t feedback_check(motor_policy_t *p, const motor_feedback_t *f, uin
         }
         if (out->calibrated) {
             out->q[i] = j->sign * (v->position - p->zero[i]) / j->ratio + j->fold_q;
+            out->joint_mask |= (uint16_t)(1U << i);
             if (!hard_inside(out->q[i], j->angle)) {
                 reason |= MOTOR_LIMIT_TRAVEL;
             }
@@ -189,6 +251,7 @@ static uint32_t feedback_check(motor_policy_t *p, const motor_feedback_t *f, uin
     }
     if (reference_lost) {
         out->calibrated = false;
+        out->joint_mask = 0;
     }
     if (!cfg->bench_only && out->calibrated && out->feedback_mask == p->active_mask) {
         for (unsigned leg = 0; leg < MOTOR_LEGS; ++leg) {
@@ -356,6 +419,7 @@ void motor_policy_step(motor_policy_t *p, const motor_feedback_t feedback[MOTOR_
                        const motor_target_t *target, bool fold_request, bool emergency)
 {
     motor_output_t *out = &p->output;
+    out->sample_ms = now;
     const motor_profile_t *cfg = p->profile;
     uint32_t reason = p->verified ? feedback_check(p, feedback, now) : MOTOR_LIMIT_PROFILE;
     if (emergency || reason || (target != NULL && target->mode == MOTOR_DISABLE)) {
@@ -423,11 +487,14 @@ void motor_policy_step(motor_policy_t *p, const motor_feedback_t feedback[MOTOR_
         }
         if (out->mode != MOTOR_DISABLE) {
             if (target->mode == MOTOR_CROUCH && out->mode != MOTOR_CROUCH) {
+                /* 运动发起的下蹲及其保持阶段沿用运动姿态许可。 */
+                out->crouch_needs_attitude = out->mode == MOTOR_MOTION;
                 p->crouch_since = now;
                 memcpy(p->crouch_start, out->target, ARRAY_BYTES);
                 out->state = MOTOR_CROUCHING;
             }
             if (target->mode != MOTOR_CROUCH) {
+                out->crouch_needs_attitude = false;
                 memcpy(p->desired, target->q, ARRAY_BYTES);
                 p->command_ms = target->accepted_ms;
                 out->state = MOTOR_ACTIVE;

@@ -20,7 +20,7 @@ enum {
     MOTOR_LIMIT_PROFILE = 1U, MOTOR_LIMIT_LINK = 2U, MOTOR_LIMIT_DRIVE = 4U,
     MOTOR_LIMIT_TEMP = 8U, MOTOR_LIMIT_VOLTAGE = 16U, MOTOR_LIMIT_TRAVEL = 32U,
     MOTOR_LIMIT_SPEED = 64U, MOTOR_LIMIT_TARGET_TIMEOUT = 128U, MOTOR_LIMIT_ESTOP = 256U,
-    MOTOR_LIMIT_FOLD = 512U,
+    MOTOR_LIMIT_FOLD = 512U, MOTOR_LIMIT_REMOTE = 1024U, MOTOR_LIMIT_IMU = 2048U,
 };
 
 typedef struct {
@@ -53,9 +53,10 @@ typedef struct {
 
 typedef struct {
     im6014_feedback_t value;
-    uint32_t rx_ms;
+    uint32_t rx_ms, control_ms, position_ms;
+    float last_position;
     uint32_t reference_events;
-    bool received, valid;
+    bool received, decoded, mode_matches, valid, position_received, control_received, position_usable;
 } motor_feedback_t;
 
 typedef struct {
@@ -68,9 +69,10 @@ typedef struct {
 typedef struct {
     motor_state_t state;
     motor_mode_t mode;
-    uint32_t reason;
-    uint16_t feedback_mask, clipped_mask, limited_mask;
-    bool calibrated;
+    uint32_t reason, sample_ms;
+    uint32_t feedback_age_ms[MOTOR_COUNT];
+    uint16_t feedback_mask, joint_mask, clipped_mask, limited_mask;
+    bool calibrated, crouch_needs_attitude;
     float q[MOTOR_COUNT], dq[MOTOR_COUNT], torque[MOTOR_COUNT];
     float target[MOTOR_COUNT], requested_tau[MOTOR_COUNT], rotor_tau[MOTOR_COUNT];
 } motor_output_t;
@@ -80,6 +82,7 @@ typedef struct {
     bool mapped, verified, healthy, folding, stable, calibration_tracking;
     uint32_t healthy_since, fold_since, stable_since, crouch_since, command_ms;
     uint32_t reference_events[MOTOR_COUNT];
+    uint16_t torque_counts[MOTOR_COUNT];
     uint16_t active_mask;
     float zero[MOTOR_COUNT], fold_start[MOTOR_COUNT], crouch_start[MOTOR_COUNT];
     float desired[MOTOR_COUNT];
@@ -89,6 +92,9 @@ typedef struct {
 extern const motor_profile_t motor_profile;
 
 void motor_policy_init(motor_policy_t *policy, const motor_profile_t *profile);
+uint16_t motor_torque_bound(float torque_limit, float ratio);
+void motor_feedback_update(motor_feedback_t *state, const im6014_feedback_t *value,
+                           uint32_t tick, bool stop, const motor_profile_t *profile, unsigned joint);
 bool motor_target_valid(motor_mode_t mode, const float *q, uint32_t reference_age_ms);
 void motor_policy_step(motor_policy_t *p, const motor_feedback_t feedback[MOTOR_COUNT], uint32_t now,
                        const motor_target_t *new_target, bool fold_request, bool emergency);

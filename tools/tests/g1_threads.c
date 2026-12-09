@@ -8,6 +8,8 @@
 void app_observer_thread(void *argument) { (void)argument; }
 void app_motor_control_thread(void *argument) { (void)argument; }
 void app_motor_bus_thread(void *argument) { (void)argument; }
+void app_attitude_thread(void *argument) { (void)argument; }
+void app_remote_thread(void *argument) { (void)argument; }
 #ifdef G1_SELF_TEST
 void app_probe_thread(void *argument) { (void)argument; }
 #endif
@@ -20,6 +22,8 @@ static const struct {
 } expected[] = {
     { "g2ctrl", app_motor_control_thread, 3072, 4 },
     { "g2bus", app_motor_bus_thread, 2048, 8 },
+    { "g3rc", app_remote_thread, 1536, 6 },
+    { "g3imu", app_attitude_thread, 3072, 10 },
 #ifdef G1_SELF_TEST
     { "g1probe", app_probe_thread, 1024, 5 },
 #endif

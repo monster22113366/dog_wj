@@ -43,7 +43,9 @@ class G1Test(unittest.TestCase):
             '-D_sdata=g1_data_start', '-D_edata=g1_data_end',
         ]
         for inc in (cls.generated, transport, segger, telemetry, periodic, user / 'APP/system',
-                    user / 'BSP/dwt', user / 'APP/motor', user / 'Component/im6014'):
+                    user / 'BSP/dwt', user / 'APP/motor', user / 'Component/im6014',
+                    user / 'APP/attitude', user / 'APP/remote', user / 'Component/sbus',
+                    user / 'BSP/sbus_uart'):
             compile_command += ['-I', inc]
         exe = cls.directory / 'g1_logic'
         command(*compile_command, ROOT / 'tools/tests/g1_logic.c', segger / 'SEGGER_RTT.c',
@@ -111,7 +113,7 @@ class G1Test(unittest.TestCase):
         self.assertIn('--probe {cmsis-dap,jlink}', help_text)
         self.assertIn('--down-hex', help_text)
         self.assertIn('directory', command(sys.executable, '-B', TOOLS / 'analyze.py', '--help').stdout)
-        for image in ('G2-Debug', 'G2-Release', 'G2-SelfTest', 'G2-SelfTest-Release'):
+        for image in ('G3-Debug', 'G3-Release', 'G3-SelfTest', 'G3-SelfTest-Release'):
             sha, crc, address = capture.elf_identity(ROOT / 'build' / image / 'dog_wj.elf')
             self.assertEqual(len(sha), 64)
             self.assertTrue(0 <= crc <= 0xffffffff)

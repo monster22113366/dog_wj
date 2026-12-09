@@ -1,6 +1,8 @@
 /* ID, entry, stack bytes, priority, time slice ticks, stack memory */
 THREAD(g2ctrl, app_motor_control_thread, 3072, 4, 1, DTCM)
 THREAD(g2bus,  app_motor_bus_thread,     2048, 8, 1, DTCM)
+THREAD(g3rc,   app_remote_thread,        1536, 6, 1, DTCM)
+THREAD(g3imu,  app_attitude_thread,      3072, 10, 1, DTCM)
 #ifdef G1_SELF_TEST
 THREAD(g1probe, app_probe_thread,    1024,  5, 1, DTCM)
 #endif

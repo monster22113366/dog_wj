@@ -1,5 +1,7 @@
 #include "app_motor.h"
 #include "app_runtime.h"
+#include "app_attitude.h"
+#include "app_remote.h"
 #include "pd.h"
 #include "telemetry_generated.h"
 #include "telemetry_system.h"
@@ -12,6 +14,8 @@
 #include <string.h>
 
 app_motor_observation_t app_motor_observation;
+app_attitude_snapshot_t app_attitude_o01;
+app_remote_snapshot_t app_remote_o01;
 volatile telemetry_system_t telemetry_system;
 volatile app_runtime_stats_t app_runtime_stats;
 
@@ -149,7 +153,9 @@ static void live(uint32_t now)
 {
     for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
         motors[i] = (motor_feedback_t) {
-            .received = true, .valid = true, .rx_ms = now,
+            .received = true, .valid = true, .decoded = true, .mode_matches = true,
+            .position_received = true, .control_received = true, .position_usable = true,
+            .rx_ms = now, .control_ms = now, .position_ms = now,
             .value = {.position = (float)i, .voltage = 48, .driver_c = 20, .winding_c = 20},
         };
     }
@@ -288,8 +294,51 @@ static void policy_test(void)
     }
     live(890);
     motors[6].rx_ms -= cfg.feedback_age_ms + 1;
+    motors[6].control_ms = motors[6].position_ms = motors[6].rx_ms;
     motor_policy_step(&p, motors, 890, NULL, false, false);
     assert(!p.output.calibrated && p.output.reason == MOTOR_LIMIT_LINK);
+}
+
+static void continuity_test(void)
+{
+    motor_policy_t p;
+    motor_profile_t cfg=test_profile();
+    motor_policy_init(&p,&cfg);
+    calibrate_ok(&p, 100);
+    const unsigned index=FR_ROLL;
+    im6014_feedback_t value=motors[index].value;
+    value.mode=IM6014_FOC; /* Structurally valid response to a STOP request. */
+    for (unsigned legacy_gap=2; legacy_gap<=22; legacy_gap+=2) {
+        for (unsigned i=1;i<MOTOR_COUNT;++i) {
+            motors[i].rx_ms=motors[i].control_ms=motors[i].position_ms=110+legacy_gap;
+        }
+        motor_feedback_update(&motors[index],&value,110+legacy_gap,true,&cfg,index);
+        motor_policy_step(&p,motors,110+legacy_gap,NULL,false,false);
+        assert(motors[index].decoded && !motors[index].mode_matches && !motors[index].position_usable);
+    }
+    assert(!p.output.calibrated && motors[index].rx_ms==132 && motors[index].position_ms==110 &&
+           motors[index].control_ms==110 && p.output.reason==MOTOR_LIMIT_LINK);
+    value.mode=IM6014_STOP;
+    motor_feedback_update(&motors[index],&value,134,true,&cfg,index);
+    assert(motors[index].reference_events==1);
+    motor_policy_step(&p,motors,134,NULL,false,false);
+    assert(!p.output.calibrated);
+}
+
+static void command_age_test(void)
+{
+    motor_policy_t p;
+    motor_profile_t cfg=test_profile();
+    motor_policy_init(&p,&cfg);
+    calibrate_ok(&p,UINT32_MAX-30);
+    motor_target_t cmd={.mode=MOTOR_STAND,.enable=true};
+    const uint32_t accepted=UINT32_MAX-18;
+    step(&p,accepted,&cmd,false);
+    assert(p.output.mode==MOTOR_STAND);
+    step(&p,accepted+60U,NULL,false);
+    assert(p.output.mode==MOTOR_STAND);
+    step(&p,accepted+61U,NULL,false);
+    assert(p.output.mode==MOTOR_DISABLE && p.output.reason==MOTOR_LIMIT_TARGET_TIMEOUT);
 }
 
 typedef struct {
@@ -338,6 +387,27 @@ static im6014_transfer_t motor_read(void *context, uint8_t *rx, size_t size, boo
     return IM6014_RECEIVED;
 }
 
+static void integer_limit_test(void)
+{
+    const float limits[]={ .098f,.300f,.0001f,32767.0f/2560.0f,32768.0f/2560.0f };
+    const float ratios[]={38.0f/3.0f,38.0f/3.0f,38.0f/3.0f,1.0f,1.0f};
+    mock_link_t mock={0};
+    im6014_link_t link={.context=&mock,.begin=motor_begin,.take=motor_read};
+    for (unsigned i=0;i<sizeof(limits)/sizeof(*limits);++i) {
+        uint16_t bound=motor_torque_bound(limits[i],ratios[i]);
+        for (int direction=-1;direction<=1;direction+=2) {
+            im6014_command_t cmd={.id=0,.mode=IM6014_FOC,.torque=direction*limits[i]/ratios[i]};
+            assert(im6014_write_limited(&link,&cmd,bound));
+            assert(fabs(mock.torque/2560.0*ratios[i]) <= (double)limits[i]);
+            assert(mock.torque==(direction==1 && bound==32768 ? 32767 : direction*bound));
+            mock.pending=false;
+        }
+        if (i==0) assert(bound==19);
+        if (i==1) assert(bound==60);
+        if (i==2) assert(bound==0);
+    }
+}
+
 static void integrated_round(motor_policy_t *p, uint32_t now, motor_target_t *target, bool fold)
 {
     motor_policy_step(p, motors, now, target, fold, false);
@@ -354,18 +424,18 @@ static void integrated_round(motor_policy_t *p, uint32_t now, motor_target_t *ta
                 .id = cfg->joint[j].id, .mode = p->output.mode ? IM6014_FOC : IM6014_STOP,
                 .watchdog = p->output.mode != MOTOR_DISABLE, .torque = p->output.rotor_tau[j],
             };
-            assert(im6014_write(&link[b], &cmd));
-            assert(!im6014_write(&link[b], &cmd)); /* A second in-flight request is rejected. */
+            assert(im6014_write_limited(&link[b], &cmd, p->torque_counts[j]));
+            assert(!im6014_write_limited(&link[b], &cmd, p->torque_counts[j]));
         }
         for (unsigned b = 0; b < MOTOR_BUSES; ++b) {
             unsigned j = 6 * b + i;
             im6014_decode_t decode;
             bool sent;
-            assert(im6014_read(&link[b], cfg->joint[j].id, &motors[j].value,
+            im6014_feedback_t value;
+            assert(im6014_read(&link[b], cfg->joint[j].id, &value,
                                &decode, &sent) == IM6014_RECEIVED);
             assert(decode == IM6014_OK && sent && mock[b].received_id == i);
-            motors[j].valid = motors[j].received = true;
-            motors[j].rx_ms = now;
+            motor_feedback_update(&motors[j], &value, now, p->output.mode==MOTOR_DISABLE, cfg, j);
         }
     }
 }
@@ -383,7 +453,7 @@ static void integration(FILE *stream)
     integrated_round(&p, 14, &target, false);
     assert(p.output.mode == MOTOR_STAND && motors[0].value.mode == IM6014_FOC);
     assert(motors[0].value.torque > 0 && motors[1].value.torque < 0);
-    assert(fabsf(motors[0].value.torque - p.output.rotor_tau[0]) <= .5f / 2560.0f);
+    assert(fabsf(motors[0].value.torque - p.output.rotor_tau[0]) <= 1.0f / 2560.0f);
     integrated_round(&p, 16, NULL, false);
     for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
         app_motor_observation.encoder[i] = motors[i].value.position;
@@ -437,6 +507,9 @@ int main(int argc, char *argv[])
     assert(argc == 2);
     protocol_test();
     policy_test();
+    continuity_test();
+    command_age_test();
+    integer_limit_test();
 #ifdef G2_SELF_TEST
     bench_test();
 #endif

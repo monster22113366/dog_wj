@@ -13,6 +13,7 @@ static uint8_t frame[TELEMETRY_FRAME_MAX];
 static uint32_t last_cycle, last_ms;
 static uint64_t total_cycles;
 static bool clock_started;
+static bool time_break_pending;
 
 extern const uint8_t g_pfnVectors[], __flash_resident_end__[];
 extern const uint8_t _sidata[], _sdata[], _edata[];
@@ -62,13 +63,14 @@ static uint64_t sample_time(uint32_t now_ms)
             last_cycle = cycle;
             last_ms = now_ms;
             telemetry_system.dwt_status = 6U;
+            time_break_pending = true;
             return UINT64_MAX;
         }
         total_cycles += elapsed_cycles;
     }
     last_cycle = cycle;
     last_ms = now_ms;
-    telemetry_system.dwt_status = 1U;
+    telemetry_system.dwt_status = time_break_pending ? 6U : 1U;
     return total_cycles / hz * 1000000U + total_cycles % hz * 1000000U / hz;
 }
 
@@ -104,6 +106,9 @@ void telemetry_poll(uint32_t releases, uint16_t up_free, uint32_t now_ms)
         }
         if (write_frame(write_context, frame, wire_finish(frame, length))) {
             ++telemetry_system.sent[group];
+            if (group == TELEMETRY_SYSTEM) {
+                time_break_pending = false;
+            }
         } else {
             ++telemetry_system.rtt_drop[group];
         }

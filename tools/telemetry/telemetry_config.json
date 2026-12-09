@@ -19,9 +19,55 @@
     "bus": [
       "usart2",
       "usart3"
+    ],
+    "xyz": [
+      "x",
+      "y",
+      "z"
+    ],
+    "quat": [
+      "w",
+      "x",
+      "y",
+      "z"
+    ],
+    "rpy": [
+      "roll",
+      "pitch",
+      "yaw"
+    ],
+    "inertial": [
+      "accel",
+      "gyro"
+    ],
+    "eskf_state": [
+      "theta_x",
+      "theta_y",
+      "theta_z",
+      "bias_x",
+      "bias_y",
+      "bias_z"
+    ],
+    "channel": [
+      "ch1",
+      "ch2",
+      "ch3",
+      "ch4",
+      "ch5",
+      "ch6",
+      "ch7",
+      "ch8",
+      "ch9",
+      "ch10",
+      "ch11",
+      "ch12",
+      "ch13",
+      "ch14",
+      "ch15",
+      "ch16"
     ]
   },
-  "notes": "O01 V1 observer at 100 Hz with independent group rates. G2 motor and bus data run at 10–25 Hz.",
+  "notes": "O01 V1 at 100 Hz owner. G3 separates bus and control sample domains and adds attitude and remote observability.",
   "enums": {
     "dwt": {
       "0": "UNINITIALIZED",
@@ -73,7 +119,7 @@
           "axes": [],
           "enabled": true,
           "unit": "enum",
-          "meaning": "DWT status. A discontinuous delta is discarded and measurements resume from the new baseline.",
+          "meaning": "6 signals a clock break since the last transmitted System frame. Timestamp may be recovered.",
           "enum": "dwt",
           "source": "telemetry_system.dwt_status"
         },
@@ -440,21 +486,12 @@
           "source": "app_motor_observation.calibrated"
         },
         {
-          "name": "received",
-          "type": "u16",
-          "axes": [],
-          "enabled": true,
-          "unit": "joint mask",
-          "meaning": "A matching response has been received",
-          "source": "app_motor_observation.received"
-        },
-        {
           "name": "valid",
           "type": "u16",
           "axes": [],
           "enabled": true,
           "unit": "joint mask",
-          "meaning": "Latest response is valid and fresh",
+          "meaning": "Matching and fresh input contributing to the published control evaluation",
           "source": "app_motor_observation.valid"
         },
         {
@@ -476,22 +513,40 @@
           "source": "app_motor_observation.limited"
         },
         {
-          "name": "stop_sent",
-          "type": "u16",
+          "name": "control_sample_ms",
+          "type": "u32",
           "axes": [],
           "enabled": true,
-          "unit": "joint mask",
-          "meaning": "STOP request completed UART TC since last FOC request",
-          "source": "app_motor_observation.stop_sent"
+          "unit": "RT Tick",
+          "meaning": "Timestamp of the published control evaluation",
+          "source": "app_motor_observation.control_sample_ms"
         },
         {
-          "name": "stop_confirmed",
+          "name": "joint_valid",
           "type": "u16",
           "axes": [],
           "enabled": true,
-          "unit": "joint mask",
-          "meaning": "Fresh STOP response to STOP request",
-          "source": "app_motor_observation.stop_confirmed"
+          "unit": "mask",
+          "meaning": "q computed in the current control evaluation with a valid reference",
+          "source": "app_motor_observation.joint_valid"
+        },
+        {
+          "name": "stand_limit",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Current local stand permission",
+          "source": "app_motor_observation.stand_limit"
+        },
+        {
+          "name": "motion_limit",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Current local motion permission",
+          "source": "app_motor_observation.motion_limit"
         }
       ],
       "owner": "cycle_end",
@@ -506,39 +561,6 @@
       "enabled": true,
       "hz": 10,
       "fields": [
-        {
-          "name": "encoder",
-          "type": "f32",
-          "axes": [
-            "joint"
-          ],
-          "enabled": true,
-          "unit": "rad",
-          "meaning": "Latest rotor position, see received and valid masks",
-          "source": "app_motor_observation.encoder[]"
-        },
-        {
-          "name": "rotor_speed",
-          "type": "f32",
-          "axes": [
-            "joint"
-          ],
-          "enabled": true,
-          "unit": "rad/s",
-          "meaning": "Latest rotor velocity",
-          "source": "app_motor_observation.rotor_speed[]"
-        },
-        {
-          "name": "rotor_torque",
-          "type": "f32",
-          "axes": [
-            "joint"
-          ],
-          "enabled": true,
-          "unit": "N m",
-          "meaning": "Latest rotor torque",
-          "source": "app_motor_observation.rotor_torque[]"
-        },
         {
           "name": "q",
           "type": "f32",
@@ -602,8 +624,237 @@
           ],
           "enabled": true,
           "unit": "N m",
-          "meaning": "Limited rotor torque request",
+          "meaning": "Rotor torque request before safe integer quantization at transmit",
           "source": "app_motor_observation.rotor_command[]"
+        },
+        {
+          "name": "control_sample_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "RT Tick",
+          "meaning": "Data epoch of the published control sample",
+          "source": "app_motor_observation.control_sample_ms"
+        },
+        {
+          "name": "control_age_ms",
+          "type": "u32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Control sample age at evaluation. UINT32_MAX if unavailable",
+          "source": "app_motor_observation.control_age_ms[]"
+        },
+        {
+          "name": "valid",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Fresh input used by this publication",
+          "source": "app_motor_observation.valid"
+        },
+        {
+          "name": "joint_valid",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Position has a valid reference in this publication",
+          "source": "app_motor_observation.joint_valid"
+        }
+      ],
+      "owner": "cycle_end",
+      "when": null,
+      "headers": [
+        "app_motor.h"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "motor_bus",
+      "enabled": true,
+      "hz": 10,
+      "fields": [
+        {
+          "name": "started",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Transactions started",
+          "source": "app_motor_observation.bus[].started"
+        },
+        {
+          "name": "ok",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Responses with matching CRC and ID",
+          "source": "app_motor_observation.bus[].ok"
+        },
+        {
+          "name": "timeout",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Transactions exceeding the receive deadline",
+          "source": "app_motor_observation.bus[].timeout"
+        },
+        {
+          "name": "io_error",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "UART or DMA failures",
+          "source": "app_motor_observation.bus[].io_error"
+        },
+        {
+          "name": "crc_error",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Response CRC failures",
+          "source": "app_motor_observation.bus[].crc_error"
+        },
+        {
+          "name": "id_error",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Responses from the wrong motor",
+          "source": "app_motor_observation.bus[].id_error"
+        },
+        {
+          "name": "bad_frame",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Other decoder failures including reserved mode bits",
+          "source": "app_motor_observation.bus[].bad_frame"
+        },
+        {
+          "name": "cancelled",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Transactions aborted by local stop",
+          "source": "app_motor_observation.bus[].cancelled"
+        },
+        {
+          "name": "stop_sent",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "STOP requests completed at UART TC",
+          "source": "app_motor_observation.bus[].stop_sent"
+        },
+        {
+          "name": "max_transaction_us",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "us",
+          "meaning": "Longest request-to-owner-result time including RTOS service delay",
+          "source": "app_motor_observation.bus[].max_transaction_us"
+        },
+        {
+          "name": "mode_error",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Decoded mode differs from request",
+          "source": "app_motor_observation.bus[].mode_error"
+        },
+        {
+          "name": "recovery",
+          "type": "u8",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Idle, active, aborting, wait TC, quiet or locked",
+          "source": "app_motor_observation.bus[].recovery"
+        }
+      ],
+      "owner": "cycle_end",
+      "when": null,
+      "headers": [
+        "app_motor.h"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "motor_feedback",
+      "hz": 10,
+      "enabled": true,
+      "fields": [
+        {
+          "name": "encoder",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "rad",
+          "meaning": "Latest rotor position, see received and valid masks",
+          "source": "app_motor_observation.encoder[]"
+        },
+        {
+          "name": "rotor_speed",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "rad/s",
+          "meaning": "Latest rotor velocity",
+          "source": "app_motor_observation.rotor_speed[]"
+        },
+        {
+          "name": "rotor_torque",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "N m",
+          "meaning": "Latest rotor torque",
+          "source": "app_motor_observation.rotor_torque[]"
         },
         {
           "name": "age_ms",
@@ -613,7 +864,7 @@
           ],
           "enabled": true,
           "unit": "ms",
-          "meaning": "Conservative age since request Tick, UINT32_MAX before first valid reply",
+          "meaning": "Age from last decoded frame RX DMA completion. UINT32_MAX before reception",
           "source": "app_motor_observation.age_ms[]"
         },
         {
@@ -703,6 +954,100 @@
           "unit": "count",
           "meaning": "Response CRC failures on transactions addressed to this joint",
           "source": "app_motor_observation.joint_crc_error[]"
+        },
+        {
+          "name": "raw_observed_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "RT Tick",
+          "meaning": "Raw snapshot evaluation time",
+          "source": "app_motor_observation.raw_observed_ms"
+        },
+        {
+          "name": "raw_tick",
+          "type": "u32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "RT Tick",
+          "meaning": "Last decoded frame RX-completion tick",
+          "source": "app_motor_observation.raw_tick[]"
+        },
+        {
+          "name": "position_age_ms",
+          "type": "u32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Age from last position sample eligible for zero continuity",
+          "source": "app_motor_observation.position_age_ms[]"
+        },
+        {
+          "name": "received",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Ever decoded a response",
+          "source": "app_motor_observation.received"
+        },
+        {
+          "name": "decoded",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Latest transaction decoded and matched ID",
+          "source": "app_motor_observation.decoded"
+        },
+        {
+          "name": "mode_matches",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Latest decoded mode matches the request",
+          "source": "app_motor_observation.mode_matches"
+        },
+        {
+          "name": "raw_usable",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Recent mode-matching sample without protocol/drive rejection before policy checks",
+          "source": "app_motor_observation.raw_usable"
+        },
+        {
+          "name": "position_usable",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Latest sample suitable for zero continuity",
+          "source": "app_motor_observation.position_usable"
+        },
+        {
+          "name": "stop_sent",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "True USART TC on a STOP request since last FOC",
+          "source": "app_motor_observation.stop_sent"
+        },
+        {
+          "name": "stop_confirmed",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Fresh STOP response to a STOP request",
+          "source": "app_motor_observation.stop_confirmed"
         }
       ],
       "owner": "cycle_end",
@@ -712,126 +1057,575 @@
       ]
     },
     {
-      "id": 4,
-      "name": "motor_bus",
+      "id": 6,
+      "name": "attitude",
+      "hz": 25,
       "enabled": true,
-      "hz": 10,
       "fields": [
         {
-          "name": "started",
+          "name": "raw_gyro",
+          "type": "f32",
+          "axes": [
+            "xyz"
+          ],
+          "enabled": true,
+          "unit": "rad/s",
+          "meaning": "Angular velocity in sensor coordinates",
+          "source": "app_attitude_o01.raw_gyro[]"
+        },
+        {
+          "name": "raw_accel",
+          "type": "f32",
+          "axes": [
+            "xyz"
+          ],
+          "enabled": true,
+          "unit": "m/s2",
+          "meaning": "Specific force in sensor coordinates",
+          "source": "app_attitude_o01.raw_accel[]"
+        },
+        {
+          "name": "gyro",
+          "type": "f32",
+          "axes": [
+            "xyz"
+          ],
+          "enabled": true,
+          "unit": "rad/s",
+          "meaning": "Angular velocity in configured body coordinates",
+          "source": "app_attitude_o01.gyro[]"
+        },
+        {
+          "name": "accel",
+          "type": "f32",
+          "axes": [
+            "xyz"
+          ],
+          "enabled": true,
+          "unit": "m/s2",
+          "meaning": "Specific force in configured body coordinates",
+          "source": "app_attitude_o01.accel[]"
+        },
+        {
+          "name": "quaternion",
+          "type": "f32",
+          "axes": [
+            "quat"
+          ],
+          "enabled": true,
+          "unit": "unit",
+          "meaning": "Hamilton body-to-world rotation",
+          "source": "app_attitude_o01.quaternion[]"
+        },
+        {
+          "name": "gravity_body",
+          "type": "f32",
+          "axes": [
+            "xyz"
+          ],
+          "enabled": true,
+          "unit": "unit",
+          "meaning": "Downward gravity unit vector in body coordinates",
+          "source": "app_attitude_o01.gravity_body[]"
+        },
+        {
+          "name": "bias",
+          "type": "f32",
+          "axes": [
+            "xyz"
+          ],
+          "enabled": true,
+          "unit": "rad/s",
+          "meaning": "Estimated gyro bias in body coordinates",
+          "source": "app_attitude_o01.bias[]"
+        },
+        {
+          "name": "covariance",
+          "type": "f32",
+          "axes": [
+            "eskf_state"
+          ],
+          "enabled": true,
+          "unit": "var",
+          "meaning": "Error covariance diagonal",
+          "source": "app_attitude_o01.covariance[]"
+        },
+        {
+          "name": "euler",
+          "type": "f32",
+          "axes": [
+            "rpy"
+          ],
+          "enabled": true,
+          "unit": "rad",
+          "meaning": "Euler XYZ readout with relative yaw",
+          "source": "app_attitude_o01.euler[]"
+        },
+        {
+          "name": "temperature",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "deg C",
+          "meaning": "Accelerometer temperature",
+          "source": "app_attitude_o01.temperature"
+        },
+        {
+          "name": "dt",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "s",
+          "meaning": "Last successful gyro prediction sample interval",
+          "source": "app_attitude_o01.dt"
+        },
+        {
+          "name": "accel_norm",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "m/s2",
+          "meaning": "Latest observation magnitude considered by ESKF",
+          "source": "app_attitude_o01.accel_norm"
+        },
+        {
+          "name": "nis",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "score",
+          "meaning": "Innovation squared after R scaling",
+          "source": "app_attitude_o01.nis"
+        },
+        {
+          "name": "innovation",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "unit",
+          "meaning": "Normalized specific force innovation norm",
+          "source": "app_attitude_o01.innovation"
+        },
+        {
+          "name": "r_scale",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ratio",
+          "meaning": "Observation noise variance multiplier",
+          "source": "app_attitude_o01.r_scale"
+        },
+        {
+          "name": "drdy",
           "type": "u32",
           "axes": [
-            "bus"
+            "inertial"
           ],
           "enabled": true,
           "unit": "count",
-          "meaning": "Transactions started",
-          "source": "app_motor_observation.bus[].started"
+          "meaning": "Interrupt edges by sensor",
+          "source": "app_attitude_o01.drdy[]"
         },
         {
-          "name": "ok",
+          "name": "lost",
           "type": "u32",
           "axes": [
-            "bus"
+            "inertial"
           ],
           "enabled": true,
           "unit": "count",
-          "meaning": "Responses with matching CRC and ID",
-          "source": "app_motor_observation.bus[].ok"
+          "meaning": "Missed or overwritten edges",
+          "source": "app_attitude_o01.lost[]"
         },
         {
-          "name": "timeout",
+          "name": "gyro_ms",
           "type": "u32",
-          "axes": [
-            "bus"
-          ],
+          "axes": [],
+          "enabled": true,
+          "unit": "HAL Tick",
+          "meaning": "Gyro DRDY time",
+          "source": "app_attitude_o01.gyro_ms"
+        },
+        {
+          "name": "accel_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "HAL Tick",
+          "meaning": "Accel DRDY time",
+          "source": "app_attitude_o01.accel_ms"
+        },
+        {
+          "name": "gyro_age_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Gyro sample age",
+          "source": "app_attitude_o01.gyro_age_ms"
+        },
+        {
+          "name": "accel_age_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Accel sample age",
+          "source": "app_attitude_o01.accel_age_ms"
+        },
+        {
+          "name": "gyro_samples",
+          "type": "u32",
+          "axes": [],
           "enabled": true,
           "unit": "count",
-          "meaning": "Transactions exceeding the receive deadline",
-          "source": "app_motor_observation.bus[].timeout"
+          "meaning": "Decoded gyro samples",
+          "source": "app_attitude_o01.gyro_samples"
         },
         {
-          "name": "io_error",
+          "name": "accel_samples",
           "type": "u32",
-          "axes": [
-            "bus"
-          ],
+          "axes": [],
           "enabled": true,
           "unit": "count",
-          "meaning": "UART or DMA failures",
-          "source": "app_motor_observation.bus[].io_error"
+          "meaning": "Decoded accel samples",
+          "source": "app_attitude_o01.accel_samples"
         },
         {
-          "name": "crc_error",
+          "name": "updates",
           "type": "u32",
-          "axes": [
-            "bus"
-          ],
+          "axes": [],
           "enabled": true,
           "unit": "count",
-          "meaning": "Response CRC failures",
-          "source": "app_motor_observation.bus[].crc_error"
+          "meaning": "Accepted accel corrections",
+          "source": "app_attitude_o01.updates"
         },
         {
-          "name": "id_error",
+          "name": "rejections",
           "type": "u32",
-          "axes": [
-            "bus"
-          ],
+          "axes": [],
           "enabled": true,
           "unit": "count",
-          "meaning": "Responses from the wrong motor",
-          "source": "app_motor_observation.bus[].id_error"
+          "meaning": "Rejected observations",
+          "source": "app_attitude_o01.rejections"
         },
         {
-          "name": "bad_frame",
+          "name": "spi_errors",
           "type": "u32",
-          "axes": [
-            "bus"
-          ],
+          "axes": [],
           "enabled": true,
           "unit": "count",
-          "meaning": "Other response layout or mode failures",
-          "source": "app_motor_observation.bus[].bad_frame"
+          "meaning": "SPI initiation/completion errors",
+          "source": "app_attitude_o01.spi_errors"
         },
         {
-          "name": "cancelled",
+          "name": "spi_timeouts",
           "type": "u32",
-          "axes": [
-            "bus"
-          ],
+          "axes": [],
           "enabled": true,
           "unit": "count",
-          "meaning": "Transactions aborted by local stop",
-          "source": "app_motor_observation.bus[].cancelled"
+          "meaning": "SPI DMA deadline misses",
+          "source": "app_attitude_o01.spi_timeouts"
         },
         {
-          "name": "stop_sent",
+          "name": "resets",
           "type": "u32",
-          "axes": [
-            "bus"
-          ],
+          "axes": [],
           "enabled": true,
           "unit": "count",
-          "meaning": "STOP requests completed at UART TC",
-          "source": "app_motor_observation.bus[].stop_sent"
+          "meaning": "Attitude validity lost or bad prediction dt",
+          "source": "app_attitude_o01.resets"
         },
         {
-          "name": "max_transaction_us",
+          "name": "work_cycles",
           "type": "u32",
-          "axes": [
-            "bus"
-          ],
+          "axes": [],
           "enabled": true,
-          "unit": "us",
-          "meaning": "Longest request-to-owner-result time including RTOS service delay",
-          "source": "app_motor_observation.bus[].max_transaction_us"
+          "unit": "cycles",
+          "meaning": "Most recent IMU service cost from DWT",
+          "source": "app_attitude_o01.work_cycles"
+        },
+        {
+          "name": "accel_late",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Accel association exceeded time window",
+          "source": "app_attitude_o01.accel_late"
+        },
+        {
+          "name": "status",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Driver startup/stream status",
+          "source": "app_attitude_o01.status"
+        },
+        {
+          "name": "gyro_valid",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Gyro is available and fresh",
+          "source": "app_attitude_o01.gyro_valid"
+        },
+        {
+          "name": "accel_valid",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Accelerometer is available and fresh",
+          "source": "app_attitude_o01.accel_valid"
+        },
+        {
+          "name": "eskf_valid",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Estimator initialized and fresh",
+          "source": "app_attitude_o01.eskf_valid"
+        },
+        {
+          "name": "mount_verified",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Body-axis mapping verified",
+          "source": "app_attitude_o01.mount_verified"
+        },
+        {
+          "name": "correction",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Latest estimator correction result",
+          "source": "app_attitude_o01.correction"
+        },
+        {
+          "name": "tilt_fault",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "flag",
+          "meaning": "Verified motion tilt envelope exceeded when configured",
+          "source": "app_attitude_o01.tilt_fault"
         }
       ],
       "owner": "cycle_end",
       "when": null,
       "headers": [
-        "app_motor.h"
+        "app_attitude.h"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "remote",
+      "hz": 20,
+      "enabled": true,
+      "fields": [
+        {
+          "name": "channels",
+          "type": "u16",
+          "axes": [
+            "channel"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Latest decoded RC channel values",
+          "source": "app_remote_o01.channels[]"
+        },
+        {
+          "name": "vx_ref",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "m/s",
+          "meaning": "Operator speed reference; zero on lost input",
+          "source": "app_remote_o01.vx_ref"
+        },
+        {
+          "name": "sample_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "HAL Tick",
+          "meaning": "Latest healthy receiver frame event",
+          "source": "app_remote_o01.sample_ms"
+        },
+        {
+          "name": "age_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Age since last healthy frame",
+          "source": "app_remote_o01.age_ms"
+        },
+        {
+          "name": "good",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Healthy decoded frames",
+          "source": "app_remote_o01.good"
+        },
+        {
+          "name": "lost_frames",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Frame Lost flag frames",
+          "source": "app_remote_o01.lost_frames"
+        },
+        {
+          "name": "failsafe_frames",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Receiver Failsafe frames",
+          "source": "app_remote_o01.failsafe_frames"
+        },
+        {
+          "name": "bad",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Rejected stream candidates",
+          "source": "app_remote_o01.bad"
+        },
+        {
+          "name": "bytes",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Bytes read from DMA",
+          "source": "app_remote_o01.bytes"
+        },
+        {
+          "name": "idle",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "UART idle events",
+          "source": "app_remote_o01.idle"
+        },
+        {
+          "name": "half",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "DMA half events",
+          "source": "app_remote_o01.half"
+        },
+        {
+          "name": "full",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "DMA end events",
+          "source": "app_remote_o01.full"
+        },
+        {
+          "name": "uart_errors",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Hardware receive errors",
+          "source": "app_remote_o01.uart_errors"
+        },
+        {
+          "name": "overwritten",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Ambiguous DMA windows discarded",
+          "source": "app_remote_o01.overwritten"
+        },
+        {
+          "name": "mode",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Stable local request",
+          "source": "app_remote_o01.mode"
+        },
+        {
+          "name": "valid",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Usable RC input",
+          "source": "app_remote_o01.valid"
+        },
+        {
+          "name": "connected",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Recent receiver activity",
+          "source": "app_remote_o01.connected"
+        },
+        {
+          "name": "estop",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "SD decoded state",
+          "source": "app_remote_o01.estop"
+        },
+        {
+          "name": "lost",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Frame Lost flag",
+          "source": "app_remote_o01.lost"
+        },
+        {
+          "name": "failsafe",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Failsafe flag",
+          "source": "app_remote_o01.failsafe"
+        },
+        {
+          "name": "verified",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Physical channel and polarity mapping verified",
+          "source": "app_remote_o01.verified"
+        }
+      ],
+      "owner": "cycle_end",
+      "when": null,
+      "headers": [
+        "app_remote.h"
       ]
     }
   ],

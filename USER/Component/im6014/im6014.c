@@ -3,7 +3,7 @@
 #include <math.h>
 
 #define TWO_PI 6.28318530717958647692
-#define TORQUE_SCALE 2560.0
+#define TORQUE_SCALE ((double)IM6014_TORQUE_COUNTS_PER_NM)
 #define VELOCITY_SCALE (64.0 / TWO_PI)
 #define POSITION_SCALE (32768.0 / TWO_PI)
 
@@ -55,7 +55,8 @@ static int32_t quantize(float value, double scale, int32_t minimum, int32_t maxi
     return (int32_t)scaled;
 }
 
-bool im6014_encode(const im6014_command_t *command, uint8_t frame[IM6014_REQUEST_SIZE])
+static bool encode(const im6014_command_t *command, uint8_t frame[IM6014_REQUEST_SIZE],
+                   int32_t minimum_torque, int32_t maximum_torque)
 {
     if (command->id > IM6014_MAX_ID || (command->mode != IM6014_STOP && command->mode != IM6014_FOC) ||
         !isfinite(command->torque) || !isfinite(command->velocity) || !isfinite(command->position) ||
@@ -67,13 +68,18 @@ bool im6014_encode(const im6014_command_t *command, uint8_t frame[IM6014_REQUEST
     frame[1] = 0xee;
     frame[2] = command->id | ((uint8_t)command->mode << 4) | (command->watchdog ? 0x80U : 0U);
     frame[3] = 0;
-    write_le(frame + 4, 2, (uint32_t)quantize(command->torque, TORQUE_SCALE, INT16_MIN, INT16_MAX));
+    write_le(frame + 4, 2, (uint32_t)quantize(command->torque, TORQUE_SCALE, minimum_torque, maximum_torque));
     write_le(frame + 6, 2, (uint32_t)quantize(command->velocity, VELOCITY_SCALE, INT16_MIN, INT16_MAX));
     write_le(frame + 8, 4, (uint32_t)quantize(command->position, POSITION_SCALE, INT32_MIN, INT32_MAX));
     write_le(frame + 12, 2, (uint32_t)quantize(command->kp, 12800.0, 0, INT16_MAX));
     write_le(frame + 14, 2, (uint32_t)quantize(command->kd, 51200.0, 0, INT16_MAX));
     write_le(frame + 16, 4, im6014_crc32(frame, 4));
     return true;
+}
+
+bool im6014_encode(const im6014_command_t *command, uint8_t frame[IM6014_REQUEST_SIZE])
+{
+    return encode(command, frame, INT16_MIN, INT16_MAX);
 }
 
 im6014_decode_t im6014_decode(const uint8_t *frame, size_t length, uint8_t id,
@@ -114,6 +120,15 @@ bool im6014_write(const im6014_link_t *link, const im6014_command_t *command)
 {
     uint8_t frame[IM6014_REQUEST_SIZE];
     return im6014_encode(command, frame) &&
+           link->begin(link->context, frame, sizeof(frame), IM6014_RESPONSE_SIZE);
+}
+
+bool im6014_write_limited(const im6014_link_t *link, const im6014_command_t *command, uint16_t max_abs_counts)
+{
+    uint8_t frame[IM6014_REQUEST_SIZE];
+    int32_t positive = max_abs_counts > INT16_MAX ? INT16_MAX : max_abs_counts;
+    int32_t negative = max_abs_counts > 32768U ? INT16_MIN : -(int32_t)max_abs_counts;
+    return encode(command, frame, negative, positive) &&
            link->begin(link->context, frame, sizeof(frame), IM6014_RESPONSE_SIZE);
 }
 

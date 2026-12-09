@@ -8,8 +8,12 @@
 #include "app_runtime.h"
 #include "dwt.h"
 #include "app_motor.h"
+#include "app_attitude.h"
+#include "app_remote.h"
 
 app_motor_observation_t app_motor_observation;
+app_attitude_snapshot_t app_attitude_o01;
+app_remote_snapshot_t app_remote_o01;
 #include "rtt_transport.h"
 #include "telemetry_system.h"
 

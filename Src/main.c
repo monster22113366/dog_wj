@@ -20,6 +20,7 @@
 #include "main.h"
 #include "dma.h"
 #include "memorymap.h"
+#include "spi.h"
 #include "usart.h"
 #include "gpio.h"
 
@@ -97,6 +98,8 @@ int main(void)
   MX_DMA_Init();
   MX_USART2_UART_Init();
   MX_USART3_UART_Init();
+  MX_SPI2_Init();
+  MX_UART5_Init();
   /* USER CODE BEGIN 2 */
 #ifdef S01_SELF_TEST
   s01_test_run();
