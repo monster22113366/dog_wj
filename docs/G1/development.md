@@ -42,7 +42,7 @@ APP 线程栈 8 B 对齐。较小的数值表示更高优先级。自测构建�
 ## RTT 和 O01 接口
 
 - 公共 RTT 由 `rtt_transport_init()` 初始化一次。`rtt_transport_write()` 同步复制一整个缓冲区，空间不足时立即返回并累计丢帧。`rtt_transport_read()` 消费 Down 0。`rtt_transport_stats()` 读取统计。当前 MCU 的读写和统计都由 O01 线程执行，SWD 主机按方向更新对端环指针。
-- 保留 `dog_test` 的 Up 0 V1 二进制流和 Down 0。Up 0 为 8192 B，Down 0 为 16 B，环形缓冲各留一个空位。两个缓冲和 72 B 控制块都在 D2 非缓存 `.rtt_buffer`，对象按 32 B 对齐，实际段占 8320 B。常规构建 `_SEGGER_RTT=0x30000000`，S01/G1 联合自测为 `0x30000040`。主机按同一 ELF 的符号定位。
+- 保留 `dog_test` 的 Up 0 V1 二进制流和 Down 0。Up 0 为 8192 B，Down 0 为 16 B，环形缓冲各留一个空位。两个缓冲和 72 B 控制块都在 D2 非缓存 `.rtt_buffer`，对象按 32 B 对齐，G1 归档中的 RTT 段占 8320 B。主机使用烧录固件对应 ELF/MAP 中的 `_SEGGER_RTT` 符号定位，链接地址随构建变化。
 - `telemetry_init(write, context, core_hz)` 装配消费方定义的发送回调。`telemetry_poll()` 使用生成的快照和编码器。DWT 时间基准在 O01 首次运行时建立，长停顿导致回绕无法判定时将时间标为不可用。通道 0 专用于遥测，RT-Thread console 关闭。
 - `tools/telemetry/telemetry_config.json` 声明采集字段和频率。Ninja 生成同构建目录下的 C、H、schema 并编译生成 C。`system` 为 10 Hz，负责镜像身份与健康计数。`g1` 为 25 Hz，读取真实线程和系统观测量。V1 帧、CRC16、增量解码和归档沿用参考实现。O01 的 `attempts[0]` 放在 DTCM，主机通过 SWD 读取新鲜的捕获水位。
 - `tools/transport/openocd_rtt.py/.cfg` 管理环回 TCP、OpenOCD 和调试器选择，O01 CLI 管理采集身份、会话、CSV 和 ZIP。`dog_test` 的参考路径是 CMSIS-DAP USB bulk。G1 增加了同一 OpenOCD 传输的 J-Link 选项，已用模拟命令检查配置，探头连通性待实机确认。

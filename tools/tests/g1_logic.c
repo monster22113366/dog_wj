@@ -7,6 +7,9 @@
 #include "app_periodic.h"
 #include "app_runtime.h"
 #include "dwt.h"
+#include "app_motor.h"
+
+app_motor_observation_t app_motor_observation;
 #include "rtt_transport.h"
 #include "telemetry_system.h"
 
@@ -110,6 +113,19 @@ static void telemetry_test(FILE *output)
     telemetry_poll(10U, rtt_transport_stats().up_free, ms);
     save_up(output);
     assert(telemetry_system.sent[0] == 5U && telemetry_system.sent[1] == 11U);
+
+    /* Dot reset reproduction: a forged 6,899,940 us advance after 10 ms. */
+    cycles += 3794967000U;
+    ms += 10U;
+    telemetry_poll(10U, rtt_transport_stats().up_free, ms);
+    save_up(output);
+    assert(telemetry_system.dwt_status == 6U);
+
+    cycles += 5500000U;
+    ms += 10U;
+    telemetry_poll(10U, rtt_transport_stats().up_free, ms);
+    save_up(output);
+    assert(telemetry_system.dwt_status == 1U);
 
     cycles += 1U;
     ms += 8000U;

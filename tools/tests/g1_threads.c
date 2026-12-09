@@ -6,6 +6,8 @@
 #include <string.h>
 
 void app_observer_thread(void *argument) { (void)argument; }
+void app_motor_control_thread(void *argument) { (void)argument; }
+void app_motor_bus_thread(void *argument) { (void)argument; }
 #ifdef G1_SELF_TEST
 void app_probe_thread(void *argument) { (void)argument; }
 #endif
@@ -16,10 +18,12 @@ static const struct {
     unsigned bytes;
     unsigned priority;
 } expected[] = {
+    { "g2ctrl", app_motor_control_thread, 3072, 4 },
+    { "g2bus", app_motor_bus_thread, 2048, 8 },
 #ifdef G1_SELF_TEST
     { "g1probe", app_probe_thread, 1024, 5 },
 #endif
-    { "o01", app_observer_thread, 1536, 20 },
+    { "o01", app_observer_thread, 2560, 20 },
 };
 
 enum { THREADS = sizeof(expected) / sizeof(expected[0]) };

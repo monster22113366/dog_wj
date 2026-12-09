@@ -1,6 +1,6 @@
 # dog_wj G1 集中实机验收手册
 
-本手册适用于 G1 独立审核通过后的统一实机验收。以下寄存器、采样频率与线程行为是验收预期。[开发报告](development.md)
+本手册适用于 G1 独立审核通过后的统一实机验收。以下线程与采样参数对应 G1 基线。G2 运行布局及当前构建操作见 G2 手册。[开发报告](development.md) · [G2 集中实机验收](../G2/hardware.md)
 
 ## 1 确认板卡与 Option Bytes
 
@@ -30,7 +30,7 @@ arm-none-eabi-objcopy -O ihex build/G1-SelfTest/dog_wj.elf build/G1-SelfTest/dog
 
 ## 4 RTT 地址和双向链路
 
-查看联合自测的 `dog_wj.map` 或运行以下命令。检查控制块和两缓冲的 32 B 对齐，且位于非缓存 D2 `.rtt_buffer` 边界内。正常及联合自测的控制块预期分别位于 `0x30000000` 和 `0x30000040`。
+使用已烧录固件对应的 `dog_wj.map` 或 ELF 查找 `_SEGGER_RTT` 及两个缓冲区。检查三者的 32 B 对齐，以及是否位于非缓存 D2 `.rtt_buffer` 边界内。以下联合自测路径仅在目标运行对应镜像时适用。
 
 ```sh
 arm-none-eabi-nm -S -n build/G1-SelfTest/dog_wj.elf | rg '_SEGGER_RTT|_acUpBuffer|_acDownBuffer'

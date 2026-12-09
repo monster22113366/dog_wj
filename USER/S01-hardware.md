@@ -66,7 +66,7 @@ arm-none-eabi-objcopy -O ihex build/S01-Test/dog_wj.elf build/S01-Test/dog_wj.he
 
 ## 5. 验收 RAM、DWT 和重复复位
 
-1. 在 `s01_test_run` 入口确认 `s01_result.done=0`。检查 `.dtcm_bss` 及 D2 两个测试字为零。`build/S01-Test/dog_wj.map` 给出各段边界。此构建的 DMA/RTT 各占 32 B，起点分别为 `0x30000000` 与 `0x30000020`。先让测试初始化 ITCM、SRAM2 尾部与 SRAM4 探针，再读取这些探针。
+1. 在 `s01_test_run` 入口确认 `s01_result.done=0`。检查 `.dtcm_bss` 及 D2 两个测试字为零。从当前已烧录自测固件的 ELF/MAP 查找实际段边界和 `s01_*` 探针符号。将探针地址与镜像匹配后再访问。先让测试初始化 ITCM、SRAM2 尾部与 SRAM4 探针，再读取这些探针。
 2. 运行到 `s01_test_run` 调用之后。确认 `s01_result.done=0x53303121`、`failures=0`、`cycles>0`，并记录 `elapsed_us`。预期 `us_per_550000_cycles` 约为 1000。测试只写专用对象、自己的栈对象，以及自己通过 `malloc` 申请的块内两个字。堆探针应落在两个 AXI MPU Region 内，主栈探针地址应处于 `[0x2001fc00, 0x20020000)`。
 3. 再执行 NRST 与完整断电重启。每次重复记录入口的清零状态和完成标记。避免在运行中打开大段内存的周期读取，尤其是尚未建立 ECC 的空闲 RAM。
 4. 记录是否命中 `Error_Handler`、HardFault、MemManage、BusFault 或 UsageFault。正常验收预期 `SCB->CFSR=0`、`SCB->HFSR=0`。如触发异常，记录 PC/LR/MSP、`CFSR`、`HFSR`、`AFSR`、`ABFSR`，在有效位为 1 时再记录 BFAR/MMFAR。冷启动 RAM 排查时记录对应 RAMECC 监控器的状态与失败地址。时钟错误停机时先读 `OPTSR2_CUR` 和 PWR/RCC 状态。

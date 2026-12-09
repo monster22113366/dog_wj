@@ -81,3 +81,4 @@ if(S01_SELF_TEST)
 endif()
 
 include(cmake/g1.cmake)
+include(cmake/g2.cmake)

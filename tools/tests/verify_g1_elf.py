@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the linked G1 references without connecting to a target."""
+"""Verify the linked G1 infrastructure and optional G2 integration offline."""
 import argparse
 import json
 from pathlib import Path
@@ -29,6 +29,7 @@ def verify(build):
         assert all(flag in flags for flag in ('-DSTM32H723xx', '-DHSE_VALUE=24000000UL',
                                               '-mcpu=cortex-m7', '-mfloat-abi=hard', '-mfpu=fpv5-d16'))
     source_names = {Path(entry['file']).name for entry in commands}
+    g2 = 'rs485.c' in source_names
     assert {'context_gcc.S', 'cpuport.c', 'telemetry_generated.c', 'reset.s'} <= source_names
     link = next(line for line in run('ninja', '-C', build, '-t', 'commands').splitlines()
                 if ' -o dog_wj.elf' in line)
@@ -63,8 +64,20 @@ def verify(build):
     assert all(a[1] <= b[0] for a, b in zip(spans, spans[1:]))
 
     selftest = any('-DG1_SELF_TEST' in c['command'] for c in commands)
-    resources = [('o01_stack', 1536, 'AXI'), ('rt_thread_stack', 384, 'AXI'),
-                 ('telemetry_system', 72, 'DTCM')]
+    group_count = len(json.loads((build/'telemetry/schema.json').read_text())['groups'])
+    counters_end = ((21 * group_count + 3) // 4) * 4
+    system_size = (((counters_end + 12 + 7) // 8) + 2) * 8
+    resources = [('o01_stack', 2560 if g2 else 1536, 'AXI'), ('rt_thread_stack', 384, 'AXI'),
+                 ('telemetry_system', system_size, 'DTCM')]
+    if g2:
+        resources.extend([('g2ctrl_stack', 3072, 'DTCM'), ('g2bus_stack', 2048, 'DTCM')])
+        assert re.search(r'\.dma_buffer\s+NOBITS\s+.*\s32\s*$', sections, re.M)
+        assert addr['buffers'] % 32 == 0 and sym['buffers'][1] == 4 * 32
+        assert addr['__dma_buffer_start__'] <= addr['buffers'] < addr['buffers'] + 128 <= addr['__dma_buffer_end__']
+        g2_selftest = any('-DG2_SELF_TEST' in c['command'] for c in commands)
+        assert ('g2_probe' in sym) == g2_selftest and ('g2_test_poll' in sym) == g2_selftest
+        assert all(name in sym for name in ('app_motor_control_thread', 'app_motor_bus_thread',
+                                            'im6014_read', 'im6014_encode', 'pd_torque'))
     if selftest:
         resources.append(('g1probe_stack', 1024, 'DTCM'))
     assert ('g1probe_thread' in sym) == selftest and ('app_probe_thread' in sym) == selftest
@@ -87,8 +100,12 @@ def verify(build):
         run('arm-none-eabi-objcopy', '-O', 'binary', '-j', '.isr_vector', elf, vector)
         contents = vector.read_bytes()
     assert struct.unpack_from('<I', contents)[0] == addr['_estack']
-    for index, name in ((1, 'Reset_Handler'), (3, 'HardFault_Handler'), (11, 'SVC_Handler'),
-                        (14, 'PendSV_Handler'), (15, 'SysTick_Handler')):
+    vectors = [(1, 'Reset_Handler'), (3, 'HardFault_Handler'), (11, 'SVC_Handler'),
+               (14, 'PendSV_Handler'), (15, 'SysTick_Handler')]
+    if g2:
+        vectors += [(27 + i, f'DMA1_Stream{i}_IRQHandler') for i in range(4)]
+        vectors += [(54, 'USART2_IRQHandler'), (55, 'USART3_IRQHandler')]
+    for index, name in vectors:
         assert sym[name][2] == 'T' and struct.unpack_from('<I', contents, index * 4)[0] == addr[name] | 1
     assert 'context_gcc.S.obj' in map_file
 
@@ -108,6 +125,21 @@ def verify(build):
     exceptions = run('arm-none-eabi-objdump', '-d', '--start-address=' + hex(addr['PendSV_Handler']),
                      '--stop-address=' + hex(addr['rt_hw_context_switch_to']), elf).lower()
     assert all(op in exceptions for op in ('primask', 'psp', 'vstmdbeq', 'vldmiane', '{d8-d15}'))
+    if g2:
+        fault = run('arm-none-eabi-objdump', '-d', '--start-address=' + hex(addr['HardFault_Handler']),
+                    '--stop-address=' + hex(addr['_fault_halt'] + 2), elf).lower()
+        fault_order = [fault.index(text) for text in ('r0, msp', 'r0, psp', 'r1, msp', 'r1, r1, #7',
+                                                      'msp, r1', '<rt_hw_hard_fault_exception>')]
+        assert fault_order == sorted(fault_order) and '\tbx\t' not in fault
+        print(fault)
+        for _, irq in vectors[-6:]:
+            code = asm(irq)
+            owner = 'HAL_UART_IRQHandler' if irq.startswith('USART') else 'HAL_DMA_IRQHandler'
+            assert code.index('rt_interrupt_enter') < code.index(owner) < code.index('rt_interrupt_leave')
+        for index in (2, 3):
+            assert 'HAL_RS485Ex_Init' in asm(f'MX_USART{index}_UART_Init')
+        print('\n'.join(f'{name} 0x{addr[name]:08x}' for name in
+                        ('buffers', 'USART2_IRQHandler', 'USART3_IRQHandler')))
     first = asm('rt_hw_context_switch_to').lower()
     assert all(op in first for op in ('msp', 'cpsie', 'dsb', 'isb'))
     prepare = asm('app_threads_prepare')

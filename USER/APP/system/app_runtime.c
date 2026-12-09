@@ -1,5 +1,6 @@
 #include "app_runtime.h"
 
+#include "app_motor.h"
 #include "app_periodic.h"
 #include "app_thread.h"
 #include "bsp_rtos.h"
@@ -91,7 +92,6 @@ void app_observer_thread(void *argument)
         app_runtime_stats.observer_skipped_releases += releases - 1U;
         ++app_runtime_stats.observer_runs;
         app_runtime_stats.rtos_tick = tick;
-        app_runtime_stats.uptime_ms = HAL_GetTick();
 #ifdef G1_SELF_TEST
         uint8_t input[16];
         size_t received = rtt_transport_read(input, sizeof(input));
@@ -103,6 +103,8 @@ void app_observer_thread(void *argument)
         app_runtime_stats.rtt_sent = transport.sent_frames;
         app_runtime_stats.rtt_dropped = transport.dropped_frames;
         app_runtime_stats.rtt_rx_bytes = transport.received_bytes;
+        app_motor_observe();
+        app_runtime_stats.uptime_ms = HAL_GetTick();
         telemetry_poll(releases + skipped, transport.up_free, app_runtime_stats.uptime_ms);
         skipped = app_periodic_due(rt_tick_get(), &deadline, OBSERVER_PERIOD);
         app_runtime_stats.observer_skipped_releases += skipped;
@@ -117,7 +119,7 @@ _Noreturn void app_runtime_start(void)
 
     rt_system_timer_init();
     rt_system_scheduler_init();
-    if (app_threads_prepare() != RT_EOK) {
+    if (!app_motor_init() || app_threads_prepare() != RT_EOK) {
         Error_Handler();
     }
     rt_thread_idle_init();

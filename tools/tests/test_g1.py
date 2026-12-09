@@ -43,7 +43,7 @@ class G1Test(unittest.TestCase):
             '-D_sdata=g1_data_start', '-D_edata=g1_data_end',
         ]
         for inc in (cls.generated, transport, segger, telemetry, periodic, user / 'APP/system',
-                    user / 'BSP/dwt'):
+                    user / 'BSP/dwt', user / 'APP/motor', user / 'Component/im6014'):
             compile_command += ['-I', inc]
         exe = cls.directory / 'g1_logic'
         command(*compile_command, ROOT / 'tools/tests/g1_logic.c', segger / 'SEGGER_RTT.c',
@@ -68,6 +68,8 @@ class G1Test(unittest.TestCase):
         self.assertTrue(any(row.timestamp_us == INVALID_TIME for row in frames))
         self.assertEqual([row.timestamp_us for row in frames if row.group_id == 0][:4],
                          [90000, 190000, 290000, 390000])
+        stamps = [row.timestamp_us for row in frames if row.group_id == 0]
+        self.assertEqual(stamps[-3:], [INVALID_TIME, 700000, INVALID_TIME])
         metrics = next(row.fields for row in frames if row.group_id == 1)
         self.assertEqual(metrics['core_hz'], 550000000)
         self.assertEqual(metrics['started'], 1)
@@ -109,14 +111,20 @@ class G1Test(unittest.TestCase):
         self.assertIn('--probe {cmsis-dap,jlink}', help_text)
         self.assertIn('--down-hex', help_text)
         self.assertIn('directory', command(sys.executable, '-B', TOOLS / 'analyze.py', '--help').stdout)
-        for image in ('G1-Debug', 'G1-Release', 'G1-SelfTest', 'G1-SelfTest-Release'):
+        for image in ('G2-Debug', 'G2-Release', 'G2-SelfTest', 'G2-SelfTest-Release'):
             sha, crc, address = capture.elf_identity(ROOT / 'build' / image / 'dog_wj.elf')
             self.assertEqual(len(sha), 64)
             self.assertTrue(0 <= crc <= 0xffffffff)
             self.assertTrue(0x20000000 <= address < 0x2001fc00)
 
-    def run_mock_capture(self, disconnect):
+    def run_mock_capture(self, disconnect, wrong_identity=False, corrupt=False, timeout=False):
         raw = self.raw
+        if corrupt:
+            damaged = bytearray(raw)
+            damaged[19] ^= 0x80
+            raw = bytes(damaged)
+        if timeout:
+            raw = b''
 
         class MockRtt:
             def __init__(self, **kwargs):
@@ -128,9 +136,13 @@ class G1Test(unittest.TestCase):
                 return 0
 
             def write(self, data):
-                self.sent = data
+                if self.data:
+                    raise AssertionError('downlink before System was read')
+                self.sent += data
 
             def read(self):
+                if timeout:
+                    return None
                 if self.data:
                     block, self.data = self.data, b''
                     return block
@@ -149,12 +161,17 @@ class G1Test(unittest.TestCase):
         args = argparse.Namespace(elf=ROOT/'build/G1-Debug/dog_wj.elf',
             schema=self.generated/'schema.json', name='g1_mock', output=output,
             openocd='mock', swd_khz=4000, poll_ms=10, port=9090, serial=None,
-            probe='cmsis-dap', down_hex='a5 5a', timeout=1)
+            probe='cmsis-dap', down_hex='a5 5a', timeout=.002 if timeout else 1)
+        expected_crc = self.crc ^ 1 if wrong_identity else self.crc
         with (
             patch.object(capture, 'OpenOcdRtt', return_value=probe),
-            patch.object(capture, 'elf_identity', return_value=('test', self.crc, 0x20000440)),
+            patch.object(capture, 'elf_identity', return_value=('test', expected_crc, 0x20000440)),
         ):
-            self.assertEqual(capture.capture(args), int(disconnect))
+            self.assertEqual(capture.capture(args), int(disconnect or wrong_identity or corrupt or timeout))
+        if wrong_identity or corrupt or timeout:
+            self.assertEqual(probe.sent, b'')
+            self.assertTrue(probe.closed)
+            return
         self.assertEqual(probe.sent, bytes.fromhex('a55a'))
         self.assertTrue(probe.closed)
         directory = next(path for path in output.iterdir() if path.is_dir())
@@ -173,6 +190,15 @@ class G1Test(unittest.TestCase):
 
     def test_cli_archive_on_disconnect(self):
         self.run_mock_capture(disconnect=True)
+
+    def test_cli_wrong_identity_sends_no_bytes(self):
+        self.run_mock_capture(disconnect=False, wrong_identity=True)
+
+    def test_cli_corrupt_frame_sends_no_bytes(self):
+        self.run_mock_capture(disconnect=False, corrupt=True)
+
+    def test_cli_handshake_timeout_sends_no_bytes(self):
+        self.run_mock_capture(disconnect=False, timeout=True)
 
 
 if __name__ == '__main__':

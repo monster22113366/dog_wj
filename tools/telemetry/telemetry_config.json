@@ -1,8 +1,27 @@
 {
   "version": 1,
   "control_hz": 100,
-  "axes": {},
-  "notes": "G1 low-priority observer runs at 100 Hz. V1 wire layout; groups have independent rates and sequence counters.",
+  "axes": {
+    "joint": [
+      "FR_roll",
+      "FR_hip",
+      "FR_knee_motor",
+      "RR_roll",
+      "RR_hip",
+      "RR_knee_motor",
+      "RL_roll",
+      "RL_hip",
+      "RL_knee_motor",
+      "FL_roll",
+      "FL_hip",
+      "FL_knee_motor"
+    ],
+    "bus": [
+      "usart2",
+      "usart3"
+    ]
+  },
+  "notes": "O01 V1 observer at 100 Hz with independent group rates. G2 motor and bus data run at 10–25 Hz.",
   "enums": {
     "dwt": {
       "0": "UNINITIALIZED",
@@ -11,7 +30,7 @@
       "3": "TRACE_DISABLED",
       "4": "NO_CYCCNT",
       "5": "ENABLE_FAILED",
-      "6": "STALLED"
+      "6": "DISCONTINUITY"
     }
   },
   "groups": [
@@ -54,7 +73,7 @@
           "axes": [],
           "enabled": true,
           "unit": "enum",
-          "meaning": "DWT status. Timestamps unavailable following an ambiguous counter wrap",
+          "meaning": "DWT status. A discontinuous delta is discarded and measurements resume from the new baseline.",
           "enum": "dwt",
           "source": "telemetry_system.dwt_status"
         },
@@ -332,6 +351,488 @@
         "app_runtime.h"
       ],
       "when": null
+    },
+    {
+      "id": 2,
+      "name": "motor_control",
+      "enabled": true,
+      "hz": 25,
+      "fields": [
+        {
+          "name": "cycles",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Completed 500 Hz control releases",
+          "source": "app_motor_observation.cycles"
+        },
+        {
+          "name": "skipped",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Skipped control releases",
+          "source": "app_motor_observation.skipped"
+        },
+        {
+          "name": "work_cycles",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "cycles",
+          "meaning": "DWT cycles from control release through publication",
+          "source": "app_motor_observation.work_cycles"
+        },
+        {
+          "name": "period_cycles",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "cycles",
+          "meaning": "DWT cycles between executed releases",
+          "source": "app_motor_observation.period_cycles"
+        },
+        {
+          "name": "reason",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "bits",
+          "meaning": "Protection reasons for current control state",
+          "source": "app_motor_observation.reason"
+        },
+        {
+          "name": "state",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Motor safety state",
+          "source": "app_motor_observation.state"
+        },
+        {
+          "name": "mode",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Output mode 0–3",
+          "source": "app_motor_observation.mode"
+        },
+        {
+          "name": "profile",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "0 unprovisioned, 1 STOP-only bus, 2 control profile",
+          "source": "app_motor_observation.profile"
+        },
+        {
+          "name": "calibrated",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "flag",
+          "meaning": "Valid volatile fold calibration",
+          "source": "app_motor_observation.calibrated"
+        },
+        {
+          "name": "received",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "joint mask",
+          "meaning": "A matching response has been received",
+          "source": "app_motor_observation.received"
+        },
+        {
+          "name": "valid",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "joint mask",
+          "meaning": "Latest response is valid and fresh",
+          "source": "app_motor_observation.valid"
+        },
+        {
+          "name": "clipped",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "joint mask",
+          "meaning": "Target constrained by single-axis or coupled soft travel",
+          "source": "app_motor_observation.clipped"
+        },
+        {
+          "name": "limited",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "joint mask",
+          "meaning": "PD request limited before conversion to rotor torque",
+          "source": "app_motor_observation.limited"
+        },
+        {
+          "name": "stop_sent",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "joint mask",
+          "meaning": "STOP request completed UART TC since last FOC request",
+          "source": "app_motor_observation.stop_sent"
+        },
+        {
+          "name": "stop_confirmed",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "joint mask",
+          "meaning": "Fresh STOP response to STOP request",
+          "source": "app_motor_observation.stop_confirmed"
+        }
+      ],
+      "owner": "cycle_end",
+      "when": null,
+      "headers": [
+        "app_motor.h"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "motor_joints",
+      "enabled": true,
+      "hz": 10,
+      "fields": [
+        {
+          "name": "encoder",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "rad",
+          "meaning": "Latest rotor position, see received and valid masks",
+          "source": "app_motor_observation.encoder[]"
+        },
+        {
+          "name": "rotor_speed",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "rad/s",
+          "meaning": "Latest rotor velocity",
+          "source": "app_motor_observation.rotor_speed[]"
+        },
+        {
+          "name": "rotor_torque",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "N m",
+          "meaning": "Latest rotor torque",
+          "source": "app_motor_observation.rotor_torque[]"
+        },
+        {
+          "name": "q",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "rad",
+          "meaning": "Joint angle when calibrated and fresh",
+          "source": "app_motor_observation.q[]"
+        },
+        {
+          "name": "dq",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "rad/s",
+          "meaning": "Joint velocity when fresh and configured",
+          "source": "app_motor_observation.dq[]"
+        },
+        {
+          "name": "joint_torque",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "N m",
+          "meaning": "Ideal transmission torque inferred from rotor feedback",
+          "source": "app_motor_observation.joint_torque[]"
+        },
+        {
+          "name": "target",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "rad",
+          "meaning": "Applied joint target",
+          "source": "app_motor_observation.target[]"
+        },
+        {
+          "name": "pd_tau",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "N m",
+          "meaning": "Joint PD request before limit",
+          "source": "app_motor_observation.pd_tau[]"
+        },
+        {
+          "name": "rotor_command",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "N m",
+          "meaning": "Limited rotor torque request",
+          "source": "app_motor_observation.rotor_command[]"
+        },
+        {
+          "name": "age_ms",
+          "type": "u32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Conservative age since request Tick, UINT32_MAX before first valid reply",
+          "source": "app_motor_observation.age_ms[]"
+        },
+        {
+          "name": "voltage",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "V",
+          "meaning": "Latest reported driver voltage",
+          "source": "app_motor_observation.voltage[]"
+        },
+        {
+          "name": "driver_c",
+          "type": "i16",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "deg C",
+          "meaning": "Latest driver temperature",
+          "source": "app_motor_observation.driver_c[]"
+        },
+        {
+          "name": "winding_c",
+          "type": "i16",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "deg C",
+          "meaning": "Latest winding temperature",
+          "source": "app_motor_observation.winding_c[]"
+        },
+        {
+          "name": "fault",
+          "type": "u32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "bits",
+          "meaning": "Driver fault bits",
+          "source": "app_motor_observation.fault[]"
+        },
+        {
+          "name": "warning",
+          "type": "u8",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "bits",
+          "meaning": "Driver warning bits",
+          "source": "app_motor_observation.warning[]"
+        },
+        {
+          "name": "drive_mode",
+          "type": "u8",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Latest reported driver mode",
+          "source": "app_motor_observation.drive_mode[]"
+        },
+        {
+          "name": "joint_timeout",
+          "type": "u32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Timed-out transactions addressed to this joint",
+          "source": "app_motor_observation.joint_timeout[]"
+        },
+        {
+          "name": "joint_crc_error",
+          "type": "u32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Response CRC failures on transactions addressed to this joint",
+          "source": "app_motor_observation.joint_crc_error[]"
+        }
+      ],
+      "owner": "cycle_end",
+      "when": null,
+      "headers": [
+        "app_motor.h"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "motor_bus",
+      "enabled": true,
+      "hz": 10,
+      "fields": [
+        {
+          "name": "started",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Transactions started",
+          "source": "app_motor_observation.bus[].started"
+        },
+        {
+          "name": "ok",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Responses with matching CRC and ID",
+          "source": "app_motor_observation.bus[].ok"
+        },
+        {
+          "name": "timeout",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Transactions exceeding the receive deadline",
+          "source": "app_motor_observation.bus[].timeout"
+        },
+        {
+          "name": "io_error",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "UART or DMA failures",
+          "source": "app_motor_observation.bus[].io_error"
+        },
+        {
+          "name": "crc_error",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Response CRC failures",
+          "source": "app_motor_observation.bus[].crc_error"
+        },
+        {
+          "name": "id_error",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Responses from the wrong motor",
+          "source": "app_motor_observation.bus[].id_error"
+        },
+        {
+          "name": "bad_frame",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Other response layout or mode failures",
+          "source": "app_motor_observation.bus[].bad_frame"
+        },
+        {
+          "name": "cancelled",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Transactions aborted by local stop",
+          "source": "app_motor_observation.bus[].cancelled"
+        },
+        {
+          "name": "stop_sent",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "STOP requests completed at UART TC",
+          "source": "app_motor_observation.bus[].stop_sent"
+        },
+        {
+          "name": "max_transaction_us",
+          "type": "u32",
+          "axes": [
+            "bus"
+          ],
+          "enabled": true,
+          "unit": "us",
+          "meaning": "Longest request-to-owner-result time including RTOS service delay",
+          "source": "app_motor_observation.bus[].max_transaction_us"
+        }
+      ],
+      "owner": "cycle_end",
+      "when": null,
+      "headers": [
+        "app_motor.h"
+      ]
     }
   ],
   "tasks": []

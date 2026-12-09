@@ -10,6 +10,7 @@
 #define IDLE_THREAD_STACK_SIZE 384
 
 #define RT_USING_SEMAPHORE
+#define RT_USING_EVENT
 #define RT_USING_MUTEX
 
 #endif

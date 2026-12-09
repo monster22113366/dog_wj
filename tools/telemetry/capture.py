@@ -120,13 +120,16 @@ def capture(args):
             watermark = transport.start(logpath, args.timeout, lambda: stopping is not None,
                                         watermark_address=watermark_addr)
             meta['next_system_sequence'] = watermark
-            if watermark is not None and down:
-                transport.write(down)
             session = Session(schema,meta)
             save_json(directory/'metadata.json',meta)
             last_status = last_system = time.monotonic()
+            down_pending = bool(down)
             while watermark is not None and (stopping is None or time.monotonic()-stopping < 0.4):
                 block = transport.read()
+                now = time.monotonic()
+                if stopping is None and now-last_system > args.timeout:
+                    reason = 'System heartbeat interrupted; session continuity unknown' if valid else 'no fresh matching System frame'
+                    raise TimeoutError(reason)
                 if block == b'':
                     if stopping is not None:
                         break
@@ -142,12 +145,13 @@ def capture(args):
                         valid += 1
                     if session.problem:
                         raise ValueError(session.problem)
+                    if down_pending and any(session.errors.values()):
+                        raise ValueError('RTT frame validation failed before downlink')
+                    if down_pending and stopping is None and session.start is not None:
+                        transport.write(down)
+                        down_pending = False
                 if transport.exited() and stopping is None:
                     raise ConnectionError('OpenOCD exited during capture')
-                now = time.monotonic()
-                if stopping is None and now-last_system > args.timeout:
-                    reason = 'System heartbeat interrupted; session continuity unknown' if valid else 'no fresh matching System frame'
-                    raise TimeoutError(reason)
                 if now-last_status >= 1:
                     print(f'{total} bytes, {valid} accepted frames, identity {session.identity}',flush=True)
                     last_status = now

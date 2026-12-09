@@ -46,22 +46,29 @@ static uint64_t sample_time(uint32_t now_ms)
 {
     uint32_t hz = telemetry_system.clock_hz;
     uint32_t cycle = dwt_get_cycles();
-    if (telemetry_system.dwt_status != 1U) {
+    if (hz == 0U) {
         return UINT64_MAX;
     }
     if (!clock_started) {
         clock_started = true;
     } else {
-        /* Include one SysTick of quantization before accepting a DWT delta. */
-        uint64_t upper_cycles = ((uint64_t)(now_ms - last_ms) + 1U) * hz / 1000U;
-        if (upper_cycles > UINT32_MAX || (now_ms - last_ms > 1U && cycle == last_cycle)) {
+        uint32_t elapsed_ms = now_ms - last_ms;
+        uint32_t elapsed_cycles = cycle - last_cycle;
+        /* Allow Tick quantization plus preemption between the HAL and DWT reads. */
+        uint64_t upper = ((uint64_t)elapsed_ms + 2U) * hz;
+        uint64_t lower = (uint64_t)(elapsed_ms > 2U ? elapsed_ms - 2U : 0U) * hz;
+        uint64_t measured = (uint64_t)elapsed_cycles * 1000U;
+        if (upper > (uint64_t)UINT32_MAX * 1000U || measured > upper || measured < lower) {
+            last_cycle = cycle;
+            last_ms = now_ms;
             telemetry_system.dwt_status = 6U;
             return UINT64_MAX;
         }
-        total_cycles += cycle - last_cycle;
+        total_cycles += elapsed_cycles;
     }
     last_cycle = cycle;
     last_ms = now_ms;
+    telemetry_system.dwt_status = 1U;
     return total_cycles / hz * 1000000U + total_cycles % hz * 1000000U / hz;
 }
 

@@ -244,10 +244,12 @@ _get_sp_done:
 _update_msp:
     MSR     msp, r0                 /* update stack pointer to MSP. */
 _update_done:
-
-    PUSH    {LR}
+    /* r0 points to the diagnostic frame. C runs on an 8-byte-aligned MSP. */
+    MRS     r1, msp
+    BIC     r1, r1, #7
+    MSR     msp, r1
     BL      rt_hw_hard_fault_exception
-    POP     {LR}
 
-    ORR     lr, lr, #0x04
-    BX      lr
+    /* The captured frame is for diagnostics only, even if a hook returns. */
+_fault_halt:
+    B       _fault_halt

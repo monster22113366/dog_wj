@@ -1,0 +1,129 @@
+#include "im6014.h"
+
+#include <math.h>
+
+#define TWO_PI 6.28318530717958647692
+#define TORQUE_SCALE 2560.0
+#define VELOCITY_SCALE (64.0 / TWO_PI)
+#define POSITION_SCALE (32768.0 / TWO_PI)
+
+static uint32_t read_le(const uint8_t *bytes, unsigned count)
+{
+    uint32_t value = 0;
+    for (unsigned i = 0; i < count; ++i) {
+        value |= (uint32_t)bytes[i] << (8U * i);
+    }
+    return value;
+}
+
+static void write_le(uint8_t *bytes, unsigned count, uint32_t value)
+{
+    for (unsigned i = 0; i < count; ++i) {
+        bytes[i] = (uint8_t)(value >> (8U * i));
+    }
+}
+
+static int32_t read_signed(const uint8_t *bytes, unsigned count)
+{
+    uint32_t value = read_le(bytes, count);
+    unsigned sign = count * 8U - 1U;
+    return (int32_t)((int64_t)value - ((value >> sign) ? (INT64_C(2) << sign) : 0));
+}
+
+uint32_t im6014_crc32(const uint8_t *bytes, size_t words)
+{
+    uint32_t crc = UINT32_MAX;
+    for (size_t i = 0; i < words; ++i) {
+        crc ^= read_le(bytes + 4U * i, 4);
+        for (unsigned bit = 0; bit < 32; ++bit) {
+            crc = (crc << 1) ^ ((crc >> 31) ? UINT32_C(0x04c11db7) : 0U);
+        }
+    }
+    return crc;
+}
+
+static int32_t quantize(float value, double scale, int32_t minimum, int32_t maximum)
+{
+    double scaled = value * scale;
+    scaled += scaled < 0.0 ? -0.5 : 0.5;
+    if (scaled < minimum) {
+        return minimum;
+    }
+    if (scaled > maximum) {
+        return maximum;
+    }
+    return (int32_t)scaled;
+}
+
+bool im6014_encode(const im6014_command_t *command, uint8_t frame[IM6014_REQUEST_SIZE])
+{
+    if (command->id > IM6014_MAX_ID || (command->mode != IM6014_STOP && command->mode != IM6014_FOC) ||
+        !isfinite(command->torque) || !isfinite(command->velocity) || !isfinite(command->position) ||
+        !isfinite(command->kp) || !isfinite(command->kd) || command->kp < 0.0f || command->kd < 0.0f) {
+        return false;
+    }
+
+    frame[0] = 0xfe;
+    frame[1] = 0xee;
+    frame[2] = command->id | ((uint8_t)command->mode << 4) | (command->watchdog ? 0x80U : 0U);
+    frame[3] = 0;
+    write_le(frame + 4, 2, (uint32_t)quantize(command->torque, TORQUE_SCALE, INT16_MIN, INT16_MAX));
+    write_le(frame + 6, 2, (uint32_t)quantize(command->velocity, VELOCITY_SCALE, INT16_MIN, INT16_MAX));
+    write_le(frame + 8, 4, (uint32_t)quantize(command->position, POSITION_SCALE, INT32_MIN, INT32_MAX));
+    write_le(frame + 12, 2, (uint32_t)quantize(command->kp, 12800.0, 0, INT16_MAX));
+    write_le(frame + 14, 2, (uint32_t)quantize(command->kd, 51200.0, 0, INT16_MAX));
+    write_le(frame + 16, 4, im6014_crc32(frame, 4));
+    return true;
+}
+
+im6014_decode_t im6014_decode(const uint8_t *frame, size_t length, uint8_t id,
+                             im6014_feedback_t *feedback)
+{
+    if (length != IM6014_RESPONSE_SIZE) {
+        return IM6014_LENGTH;
+    }
+    if (frame[0] != 0xfc || frame[1] != 0xee) {
+        return IM6014_HEADER;
+    }
+    if (im6014_crc32(frame + 2, 5) != read_le(frame + 22, 4)) {
+        return IM6014_CRC;
+    }
+    if (id > IM6014_MAX_ID || (frame[2] & 0x0fU) != id) {
+        return IM6014_ID;
+    }
+    uint8_t mode = (frame[2] >> 4) & 7U;
+    if (mode > IM6014_FOC) {
+        return IM6014_MODE;
+    }
+    *feedback = (im6014_feedback_t) {
+        .mode = (im6014_mode_t)mode,
+        .watchdog = (frame[2] & 0x80U) != 0U,
+        .driver_c = (int16_t)read_signed(frame + 3, 1),
+        .winding_c = frame[4],
+        .voltage = frame[5] * 0.5f,
+        .torque = (float)(read_signed(frame + 6, 2) / TORQUE_SCALE),
+        .velocity = (float)(read_signed(frame + 8, 2) / VELOCITY_SCALE),
+        .position = (float)(read_signed(frame + 10, 4) / POSITION_SCALE),
+        .fault = read_le(frame + 14, 4),
+        .warning = frame[19] >> 5,
+    };
+    return IM6014_OK;
+}
+
+bool im6014_write(const im6014_link_t *link, const im6014_command_t *command)
+{
+    uint8_t frame[IM6014_REQUEST_SIZE];
+    return im6014_encode(command, frame) &&
+           link->begin(link->context, frame, sizeof(frame), IM6014_RESPONSE_SIZE);
+}
+
+im6014_transfer_t im6014_read(const im6014_link_t *link, uint8_t id, im6014_feedback_t *feedback,
+                              im6014_decode_t *decode, bool *tx_complete)
+{
+    uint8_t frame[IM6014_RESPONSE_SIZE];
+    im6014_transfer_t result = link->take(link->context, frame, sizeof(frame), tx_complete);
+    if (result == IM6014_RECEIVED) {
+        *decode = im6014_decode(frame, sizeof(frame), id, feedback);
+    }
+    return result;
+}
