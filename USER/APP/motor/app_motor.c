@@ -17,6 +17,8 @@ _Static_assert(RT_TICK_PER_SECOND == 1000U, "Motor safety ages use milliseconds"
 /* 减速比按 N6014B-12.6，接线和行程保留待校准。 */
 #define UNVERIFIED_JOINT { .bus = MOTOR_UNMAPPED, .id = MOTOR_UNMAPPED, .ratio = 38.0f / 3.0f }
 static const motor_profile_t motor_config = {
+    /* 候选轨迹时序仅作为离线设计初值。主动输出仍依赖实机标定配置。 */
+    .stand_ms = 2000, .settle_ms = 100, .travel_grace_ms = 1000,
     .feedback_age_ms = 6, /* 诊断暂用反馈时效，包含仅 STOP 固件。 */
     .joint = {
         [FR_ROLL] = UNVERIFIED_JOINT, [FR_HIP] = UNVERIFIED_JOINT, [FR_KNEE_MOTOR] = UNVERIFIED_JOINT,
@@ -163,6 +165,7 @@ static void motor_feedback_update(motor_feedback_t *state, const im6014_feedback
         ++state->reference_events;
     }
     state->valid = state->mode_matches && !value->watchdog && value->fault == 0U &&
+                   isfinite(value->position) && isfinite(value->velocity) &&
                    value->driver_c >= -100 && (value->warning & ~1U) == 0U;
     if (!state->valid) {
         return;
@@ -210,6 +213,7 @@ static void stop(motor_output_t *out, motor_state_t state, uint32_t reason)
     out->reason = reason;
     out->clipped_mask = 0;
     out->limited_mask = 0;
+    out->trajectory = (motor_trajectory_snapshot_t){0};
     memset(out->target, 0, ARRAY_BYTES);
     memset(out->requested_tau, 0, ARRAY_BYTES);
     memset(out->rotor_tau, 0, ARRAY_BYTES);
@@ -293,7 +297,8 @@ static bool calibrate(motor_policy_t *p, const motor_feedback_t *f, uint32_t now
             continue;
         }
         const motor_joint_config_t *j = &cfg->joint[i];
-        if (f[i].value.mode != IM6014_STOP || fabsf(f[i].value.velocity) / j->ratio > cfg->fold_speed ||
+        if (!f[i].received || !f[i].position_usable || f[i].value.mode != IM6014_STOP ||
+            fabsf(f[i].value.velocity) / j->ratio > cfg->fold_speed ||
             (p->calibration_tracking &&
              fabsf(f[i].value.position - p->fold_start[i]) / j->ratio > cfg->fold_motion)) {
             stable = false;
@@ -329,16 +334,77 @@ static float allowed_step(float from, float to, float lo, float hi)
     return 1.0f;
 }
 
+/* 相同五次边界基函数用于起立和趴下。终点速度、加速度为零。
+ * 运动中切换携带实际限速参考的速度，初始加速度指定为零。 */
+static void start_trajectory(motor_policy_t *p, motor_mode_t kind, uint32_t now, const float *goal)
+{
+    motor_trajectory_snapshot_t *t = &p->output.trajectory;
+    memcpy(p->trajectory.start, p->output.target, ARRAY_BYTES);
+    bool continuous = p->trajectory.have_reference &&
+                      now - p->trajectory.reference_ms <= p->profile->feedback_age_ms;
+    if (continuous) memcpy(p->trajectory.start_velocity, t->velocity, ARRAY_BYTES);
+    else memset(p->trajectory.start_velocity, 0, ARRAY_BYTES);
+    t->kind = kind;
+    /* 已生效的上一拍就是运动切换起点。本拍继续推进其速度边界。 */
+    t->start_ms = continuous ? p->trajectory.reference_ms : now;
+    t->duration_ms = kind == MOTOR_STAND ? p->profile->stand_ms : p->profile->crouch_ms;
+    t->done = 0;
+    p->trajectory.settling = false;
+    p->trajectory.reached_once = false;
+    for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
+        t->goal[i] = goal ? goal[i] : p->profile->joint[i].fold_q;
+    }
+}
+
+static void update_arrival(motor_policy_t *p, uint32_t now, uint32_t interval)
+{
+    motor_output_t *out = &p->output;
+    motor_trajectory_snapshot_t *t = &out->trajectory;
+    const motor_profile_t *cfg = p->profile;
+    t->arrived = 0;
+    for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
+        uint16_t bit = (uint16_t)(1U << i);
+        if ((out->joint_mask & bit) && fabsf(out->target[i] - t->goal[i]) <= 1e-6f &&
+            fabsf(out->q[i] - t->goal[i]) <= cfg->fold_motion &&
+            fabsf(out->dq[i]) <= cfg->fold_speed) {
+            t->arrived |= bit;
+        }
+    }
+    bool at_goal = t->progress == 1.0f && t->arrived == p->active_mask;
+    if (at_goal && (!p->trajectory.settling || interval > cfg->feedback_age_ms)) {
+        p->trajectory.settled_since = now;
+    }
+    p->trajectory.settling = at_goal;
+    t->settled_ms = at_goal ? now - p->trajectory.settled_since : 0;
+    t->done = at_goal && t->settled_ms >= cfg->settle_ms;
+    p->trajectory.reached_once |= t->done != 0;
+    if (t->done && out->state == MOTOR_CROUCHING) {
+        out->state = MOTOR_HOLD_FOLD;
+    }
+    uint32_t elapsed = now - t->start_ms;
+    uint32_t grace = cfg->travel_grace_ms ? cfg->travel_grace_ms : cfg->fold_timeout_ms;
+    if (!p->trajectory.reached_once && elapsed > t->duration_ms && elapsed - t->duration_ms > grace) {
+        p->healthy = false;
+        p->stable = false;
+        stop(out, MOTOR_FAULT, MOTOR_LIMIT_TRAJECTORY);
+    }
+}
+
 static void calculate_output(motor_policy_t *p, uint32_t now)
 {
     const motor_profile_t *cfg = p->profile;
     motor_output_t *out = &p->output;
     float desired[MOTOR_COUNT], next[MOTOR_COUNT];
     float scale = 1.0f;
-    float blend = 1.0f;
-    if (out->mode == MOTOR_CROUCH) {
-        float x = fminf(1.0f, (float)(now - p->crouch_since) / (float)cfg->crouch_ms);
+    motor_trajectory_snapshot_t *t = &out->trajectory;
+    float blend = 1.0f, velocity_weight = 0.0f;
+    if (t->kind) {
+        float x = fminf(1.0f, (float)(now - t->start_ms) / (float)t->duration_ms);
+        float remaining = 1.0f - x;
+        t->progress = x;
         blend = x * x * x * (10.0f + x * (-15.0f + x * 6.0f));
+        velocity_weight = x * remaining * remaining * remaining * (1.0f + 3.0f * x)
+                          * ((float)t->duration_ms / 1000.0f);
     }
     out->clipped_mask = 0;
     out->limited_mask = 0;
@@ -348,8 +414,13 @@ static void calculate_output(motor_policy_t *p, uint32_t now)
             continue;
         }
         const motor_joint_config_t *j = &cfg->joint[i];
-        float q = out->mode == MOTOR_CROUCH ?
-                  p->crouch_start[i] + (j->fold_q - p->crouch_start[i]) * blend : p->desired[i];
+        float q = p->desired[i];
+        if (t->kind) {
+            q = t->progress == 1.0f ? t->goal[i] :
+                p->trajectory.start[i] + (t->goal[i] - p->trajectory.start[i]) * blend +
+                p->trajectory.start_velocity[i] * velocity_weight;
+        }
+        t->interpolated[i] = q;
         desired[i] = clamp(q, j->angle.soft_min, j->angle.soft_max);
         if (desired[i] != q) {
             out->clipped_mask |= (uint16_t)(1U << i);
@@ -394,19 +465,15 @@ static void calculate_output(motor_policy_t *p, uint32_t now)
         out->requested_tau[i] = torque;
         out->rotor_tau[i] = j->sign * limited / j->ratio;
     }
+    uint32_t elapsed = p->trajectory.have_reference ? now - p->trajectory.reference_ms : 0;
+    for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
+        t->velocity[i] = elapsed ? (next[i] - out->target[i]) * (1000.0f / (float)elapsed) : 0.0f;
+    }
+    p->trajectory.reference_ms = now;
+    p->trajectory.have_reference = true;
     memcpy(out->target, next, sizeof(next));
-    if (out->state == MOTOR_CROUCHING && blend >= 1.0f) {
-        bool at_target = true;
-        for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
-            const motor_joint_config_t *j = &cfg->joint[i];
-            at_target &= !active(p, i) ||
-                         (fabsf(next[i] - j->fold_q) < 1e-6f &&
-                          fabsf(out->q[i] - j->fold_q) <= cfg->fold_motion &&
-                          fabsf(out->dq[i]) <= cfg->fold_speed);
-        }
-        if (at_target) {
-            out->state = MOTOR_HOLD_FOLD;
-        }
+    if (t->kind) {
+        update_arrival(p, now, elapsed);
     }
 }
 
@@ -443,6 +510,7 @@ static void motor_policy_step(motor_policy_t *p, const motor_feedback_t feedback
     out->sample_ms = now;
     const motor_profile_t *cfg = p->profile;
     uint32_t reason = p->verified ? feedback_check(p, feedback, now) : MOTOR_LIMIT_PROFILE;
+    if (out->calibration_count && !out->calibrated && !reason) reason = MOTOR_LIMIT_FOLD;
     if (emergency || reason || (target != NULL && target->mode == MOTOR_DISABLE)) {
         bool was_folding = p->folding;
         if (emergency || reason) {
@@ -450,6 +518,7 @@ static void motor_policy_step(motor_policy_t *p, const motor_feedback_t feedback
             p->stable = false;
         }
         p->folding = false;
+        p->calibration_tracking = false;
         if (emergency) {
             stop(out, MOTOR_ESTOP, MOTOR_LIMIT_ESTOP);
         } else if (!p->verified) {
@@ -470,7 +539,8 @@ static void motor_policy_step(motor_policy_t *p, const motor_feedback_t feedback
     p->stable = now - p->healthy_since >= cfg->stable_ms;
 
     if (!out->calibrated) {
-        if (fold_request) {
+        /* 已核准整机在开机折叠姿态下校零。只在首次成功之前打开窗口。 */
+        if (!p->folding && (!cfg->bench_only || fold_request)) {
             p->fold_since = now;
             p->folding = true;
             p->calibration_tracking = false;
@@ -479,10 +549,13 @@ static void motor_policy_step(motor_policy_t *p, const motor_feedback_t feedback
             stop(out, MOTOR_WAIT_FOLD, out->reason & MOTOR_LIMIT_FOLD);
         } else if (now - p->fold_since >= cfg->fold_timeout_ms) {
             p->folding = false;
+            p->calibration_tracking = false;
             stop(out, MOTOR_WAIT_FOLD, MOTOR_LIMIT_FOLD);
         } else if (calibrate(p, feedback, now)) {
             p->folding = false;
             out->calibrated = true;
+            out->calibration_count = 1;
+            out->calibration_ms = now;
             stop(out, MOTOR_READY, 0);
         } else {
             stop(out, MOTOR_CALIBRATING, 0);
@@ -499,23 +572,29 @@ static void motor_policy_step(motor_policy_t *p, const motor_feedback_t feedback
         if (out->mode == MOTOR_DISABLE && target->enable && p->stable &&
             drives_stopped(p, feedback) && pose_within_soft_limits(p)) {
             memcpy(out->target, out->q, ARRAY_BYTES);
+            p->trajectory.have_reference = false;
             out->mode = target->mode;
+            if (target->mode == MOTOR_STAND && target->network) {
+                start_trajectory(p, MOTOR_STAND, now, target->q);
+            }
             if (target->mode == MOTOR_CROUCH) {
                 out->state = MOTOR_CROUCHING;
-                p->crouch_since = now;
-                memcpy(p->crouch_start, out->target, ARRAY_BYTES);
+                start_trajectory(p, MOTOR_CROUCH, now, NULL);
             }
         }
         if (out->mode != MOTOR_DISABLE) {
             if (target->mode == MOTOR_CROUCH && out->mode != MOTOR_CROUCH) {
                 /* 运动发起的下蹲及其保持阶段沿用运动姿态许可。 */
                 out->crouch_needs_attitude = out->mode == MOTOR_MOTION;
-                p->crouch_since = now;
-                memcpy(p->crouch_start, out->target, ARRAY_BYTES);
+                start_trajectory(p, MOTOR_CROUCH, now, NULL);
                 out->state = MOTOR_CROUCHING;
             }
             if (target->mode != MOTOR_CROUCH) {
                 out->crouch_needs_attitude = false;
+                if (out->mode != target->mode) {
+                    out->trajectory.kind = 0;
+                    out->trajectory.done = 0;
+                }
                 memcpy(p->desired, target->q, ARRAY_BYTES);
                 p->command_ms = target->accepted_ms;
                 out->state = MOTOR_ACTIVE;
@@ -582,6 +661,13 @@ static bool needs_attitude(const motor_t *self, motor_mode_t mode)
             (self->manager.published.mode == MOTOR_MOTION || self->manager.published.crouch_needs_attitude));
 }
 
+/* 所有 STOP 入口都在同一中断保护区作废一次性网络启动许可。 */
+static uint32_t advance_stop_epoch(motor_t *self)
+{
+    self->manager.pending_network_start = false;
+    return ++self->runtime.stop_epoch;
+}
+
 /* 调用者屏蔽中断，使姿态撤销与最终 DMA 提交互斥。 */
 static bool stop_for_attitude(uint32_t now)
 {
@@ -589,14 +675,59 @@ static bool stop_for_attitude(uint32_t now)
         !(needs_attitude(&motor, motor.manager.published.mode) || (motor.manager.pending_target && needs_attitude(&motor, motor.manager.requested.mode)))) {
         return false;
     }
-    ++motor.runtime.stop_epoch;
+    advance_stop_epoch(&motor);
     return true;
+}
+
+/* 在与最终 DMA 提交相同的中断保护区内撤销，只影响网络持有的输出。 */
+static bool revoke_network(motor_t *self, uint32_t reason)
+{
+    if (!self->manager.network_owned) return false;
+    self->manager.network_owned = false;
+    self->manager.network_loss = reason;
+    self->manager.pending_target = false;
+    self->manager.network_stop_epoch = advance_stop_epoch(self);
+    return true;
+}
+
+static bool expire_network(motor_t *self, uint32_t now)
+{
+    return now - self->manager.network_last_ms > MOTOR_COMMAND_MS &&
+           revoke_network(self, MOTOR_NET_TIMEOUT);
+}
+
+void app_motor_network_link(uint32_t generation)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    bool stopped = generation != motor.manager.network_generation &&
+                   revoke_network(&motor, MOTOR_NET_LINK);
+    motor.manager.network_generation = generation;
+    rt_hw_interrupt_enable(level);
+    if (stopped) app_motor_bus_notify();
+}
+
+void app_motor_network_revoke(bool timeout)
+{
+    rt_base_t level = rt_hw_interrupt_disable();
+    bool stopped = revoke_network(&motor, timeout ? MOTOR_NET_TIMEOUT : MOTOR_NET_RELEASE);
+    rt_hw_interrupt_enable(level);
+    if (stopped) app_motor_bus_notify();
 }
 
 static uint32_t local_limit(const motor_t *self, motor_mode_t mode, uint32_t now)
 {
-    return motor_local_limit(&self->manager.local, mode, self->manager.policy.profile->bench_only,
-                             needs_attitude(self, mode), now);
+    const motor_manager_t *m = &self->manager;
+    uint32_t limit = motor_local_limit(&m->local, mode, m->policy.profile->bench_only,
+                                       needs_attitude(self, mode), now);
+    /* 只承接已经到位的网络 Stand。等待新鲜 Mode 2，保持原命令超时。 */
+    if (limit == MOTOR_LIMIT_REMOTE && mode == MOTOR_STAND && m->network_owned &&
+        m->published.mode == MOTOR_STAND && m->published.trajectory.done &&
+        m->local.remote_mode == MOTOR_MOTION && m->local.remote_valid &&
+        now - m->local.remote_ms <= MOTOR_REMOTE_MS &&
+        now - m->policy_switch_ms <= MOTOR_COMMAND_MS) {
+        return 0;
+    }
+    return limit;
 }
 
 static bool local_crouch(motor_mode_t mode, uint32_t now)
@@ -610,13 +741,14 @@ static bool submit_frame(unsigned channel, const uint8_t frame[IM6014_REQUEST_SI
     rt_base_t level = rt_hw_interrupt_disable();
     /* FOC 编码后在同一中断保护区内复查授权并提交。 */
     uint32_t now = lower_clock_ms();
+    bool expired = expire_network(&motor, rt_tick_get());
     bool revoked = !stop_frame && stop_for_attitude(now);
     bool permitted = stop_frame ||
                      (motor.runtime.stop_epoch == motor.runtime.published_stop && !emergency_active(&motor) &&
                       local_limit(&motor, motor.manager.published.mode, now) == 0);
     bool started = permitted && lower_begin(channel, frame);
     rt_hw_interrupt_enable(level);
-    if (revoked) app_motor_bus_notify();
+    if (revoked || expired) app_motor_bus_notify();
     return started;
 }
 
@@ -649,58 +781,115 @@ bool app_motor_register(motor_begin_fn begin, motor_take_fn take, motor_cancel_f
     return true;
 }
 
+static bool network_target_allowed(const motor_t *self, const app_motor_request_t *r, uint32_t now)
+{
+    const motor_manager_t *m = &self->manager;
+    const motor_policy_t *p = &m->policy;
+    const motor_output_t *out = &m->published;
+    if (m->network_generation != r->network_generation) return false;
+    if (r->mode == MOTOR_DISABLE) return m->network_owned;
+    if (self->runtime.stop_epoch != self->runtime.published_stop) return false;
+    if (!p->verified || p->profile->bench_only || !out->calibrated ||
+        !p->stable || out->joint_mask != p->active_mask || out->state == MOTOR_FAULT ||
+        now - out->sample_ms > p->profile->feedback_age_ms) return false;
+    for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
+        if (out->feedback_age_ms[i] > p->profile->feedback_age_ms - (now - out->sample_ms)) return false;
+    }
+    if (r->mode == MOTOR_STAND) {
+        if (m->network_owned) {
+            const float *goal = out->mode == MOTOR_STAND ? out->trajectory.goal : m->requested.q;
+            if (m->pending_target && m->requested.mode != MOTOR_STAND) return false;
+            if ((out->mode != MOTOR_STAND && !(out->mode == MOTOR_DISABLE && m->pending_network_start && m->pending_target)) ||
+                m->local.remote_mode != MOTOR_STAND) return false;
+            for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
+                if (r->q[i] != goal[i]) return false;
+            }
+            return true;
+        }
+        if (out->mode != MOTOR_DISABLE || out->state != MOTOR_READY || !r->enable ||
+            !pose_within_soft_limits(p) || (m->stop_confirmed & p->active_mask) != p->active_mask ||
+            p->profile->stand_ms < MOTOR_PERIOD_MS || p->profile->settle_ms == 0 ||
+            p->profile->travel_grace_ms == 0) return false;
+        for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
+            if (p->profile->joint[i].fold_q != 0.0f || fabsf(out->dq[i]) > p->profile->fold_speed ||
+                !soft_inside(r->q[i], p->profile->joint[i].angle)) return false;
+        }
+        for (unsigned i = 0; i < MOTOR_LEGS; ++i) {
+            const motor_coupling_t *c = &p->profile->leg[i];
+            if (!soft_inside(combination(c, r->q, i), c->interval)) return false;
+        }
+        return true;
+    }
+    if (!m->network_owned) return false;
+    if (r->mode == MOTOR_MOTION) {
+        return out->mode == MOTOR_MOTION ||
+               (out->mode == MOTOR_STAND && out->trajectory.done &&
+                (!m->pending_target || m->requested.mode != MOTOR_CROUCH));
+    }
+    return out->mode == MOTOR_STAND || out->mode == MOTOR_MOTION || out->mode == MOTOR_CROUCH;
+}
+
 static int motor_write(motor_t *self, const void *buf, size_t size)
 {
     if (!buf || size != sizeof(app_motor_request_t)) return -EINVAL;
     app_motor_request_t request;
     memcpy(&request, buf, sizeof(request));
     motor_mode_t mode = request.mode;
-    const float *q = request.q;
-    uint32_t reference_age_ms = request.reference_age_ms;
-    bool enable = request.enable;
-    uint32_t submitted = rt_tick_get();
-    if (!motor_target_valid(mode, q, reference_age_ms)) {
-        return -EINVAL;
-    }
+    bool network = request.network_generation != 0;
+    uint32_t submitted = network ? request.reference_ms : rt_tick_get();
+    if (!motor_target_valid(mode, request.q, request.reference_age_ms)) return -EINVAL;
+
     rt_enter_critical();
     rt_base_t level = rt_hw_interrupt_disable();
     uint32_t accepted = rt_tick_get();
-    bool old_reference = (mode==MOTOR_MOTION || mode==MOTOR_STAND) &&
-                         accepted-submitted > MOTOR_REFERENCE_MS-reference_age_ms;
-    if (old_reference || (mode==MOTOR_CROUCH && self->manager.published.mode==MOTOR_DISABLE) ||
-        (mode != MOTOR_DISABLE && (emergency_active(self) || local_limit(self, mode, lower_clock_ms()) != 0))) {
-        rt_hw_interrupt_enable(level);
-        rt_exit_critical();
-        return -EACCES;
+    bool expired = expire_network(self, accepted);
+    bool old_reference = (mode == MOTOR_MOTION || mode == MOTOR_STAND) &&
+                         accepted - submitted > MOTOR_REFERENCE_MS - request.reference_age_ms;
+    bool allowed = !old_reference && (mode != MOTOR_CROUCH || self->manager.published.mode != MOTOR_DISABLE) &&
+                   (mode == MOTOR_DISABLE || (!emergency_active(self) && local_limit(self, mode, lower_clock_ms()) == 0)) &&
+                   (network ? !expired && network_target_allowed(self, &request, accepted) :
+                    mode == MOTOR_DISABLE || !self->manager.network_owned);
+    bool notify = expired;
+    if (allowed && mode == MOTOR_DISABLE) {
+        if (!revoke_network(self, MOTOR_NET_RELEASE)) advance_stop_epoch(self);
+        notify = true;
     }
-    if (mode == MOTOR_DISABLE) {
-        ++self->runtime.stop_epoch;
+    if (allowed) {
+        if (network && mode != MOTOR_DISABLE) {
+            /* Network 只向 Motor 提交已匹配当前会话及代际的续租。 */
+            if (!self->manager.network_owned) self->manager.pending_network_start = true;
+            self->manager.network_owned = true;
+            self->manager.network_last_ms = accepted;
+            self->manager.network_loss = 0;
+        }
+        self->manager.requested = (motor_target_t){
+            .mode = mode, .enable = !network && request.enable, .accepted_ms = accepted, .network = network,
+        };
+        if (mode == MOTOR_STAND || mode == MOTOR_MOTION) {
+            memcpy(self->manager.requested.q, request.q, ARRAY_BYTES);
+        }
+        self->manager.pending_target = true;
     }
     rt_hw_interrupt_enable(level);
-    self->manager.requested = (motor_target_t){ .mode = mode, .enable = enable, .accepted_ms = accepted };
-    if (mode == MOTOR_STAND || mode == MOTOR_MOTION) {
-        memcpy(self->manager.requested.q, q, sizeof(self->manager.requested.q));
-    }
-    self->manager.pending_target = true;
     rt_exit_critical();
-    if (mode == MOTOR_DISABLE) {
-        app_motor_bus_notify();
-    }
-    return (int)size;
+    if (notify) app_motor_bus_notify();
+    return allowed ? (int)size : -EACCES;
 }
 
+#ifdef G2_SELF_TEST
 void app_motor_confirm_folded(void)
 {
     rt_enter_critical();
-    motor.manager.pending_fold = true;
+    if (motor.manager.policy.profile->bench_only) motor.manager.pending_fold = true;
     rt_exit_critical();
 }
+#endif
 
 void app_motor_emergency(bool asserted)
 {
     rt_base_t level = rt_hw_interrupt_disable();
-    if (asserted && !motor.runtime.emergency_input) {
-        ++motor.runtime.stop_epoch;
+    if (asserted && !motor.runtime.emergency_input && !revoke_network(&motor, MOTOR_NET_SAFETY)) {
+        advance_stop_epoch(&motor);
     }
     motor.runtime.emergency_input = asserted;
     rt_hw_interrupt_enable(level);
@@ -713,16 +902,20 @@ void app_motor_remote(uint8_t mode, uint32_t accepted_ms, bool valid, bool estop
 {
     rt_base_t level=rt_hw_interrupt_disable();
     bool new_estop=estop && !motor.manager.local.remote_estop;
-    bool revoke_waiting=!motor.manager.policy.profile->bench_only && motor.manager.pending_target &&
-                        motor.manager.requested.mode!=MOTOR_DISABLE &&
-                        (!valid || mode!=motor.manager.local.remote_mode);
+    bool changed = motor.manager.local.remote_mode != mode;
     motor.manager.local.remote_mode=mode;
     motor.manager.local.remote_ms=accepted_ms;
     motor.manager.local.remote_valid=valid;
     motor.manager.local.remote_estop=estop;
     uint32_t now=lower_clock_ms();
+    if (changed && mode == MOTOR_MOTION) motor.manager.policy_switch_ms = now;
+    bool revoke_waiting = !motor.manager.policy.profile->bench_only && motor.manager.pending_target &&
+                          motor.manager.requested.mode != MOTOR_DISABLE &&
+                          (local_limit(&motor, motor.manager.requested.mode, now) != 0);
     bool revoke=local_limit(&motor, motor.manager.published.mode,now)!=0 && !local_crouch(motor.manager.published.mode,now);
-    if (new_estop || ((revoke || revoke_waiting) && motor.runtime.stop_epoch==motor.runtime.published_stop)) ++motor.runtime.stop_epoch;
+    if (new_estop || ((revoke || revoke_waiting) && motor.runtime.stop_epoch == motor.runtime.published_stop)) {
+        if (!revoke_network(&motor, MOTOR_NET_SAFETY)) advance_stop_epoch(&motor);
+    }
     rt_hw_interrupt_enable(level);
     if (new_estop || revoke || revoke_waiting) app_motor_bus_notify();
 }
@@ -737,10 +930,94 @@ void app_motor_attitude(uint32_t sample_ms, bool valid)
     if (revoke) app_motor_bus_notify();
 }
 
+static void control_step(uint32_t *observed_stop)
+{
+    motor_manager_t *manager = &motor.manager;
+    motor_runtime_t *runtime = &motor.runtime;
+#ifdef G2_SELF_TEST
+    g2_test_poll();
+#endif
+    motor_feedback_t current[MOTOR_COUNT];
+    motor_target_t target;
+
+    rt_enter_critical();
+    memcpy(current, manager->feedback, sizeof(current));
+    rt_base_t level = rt_hw_interrupt_disable();
+    bool emergency = emergency_active(&motor);
+    uint32_t now = rt_tick_get(); /* 复制邮箱及反馈后取时，允许 Tick 回绕。 */
+    expire_network(&motor, now);
+    uint32_t stop = runtime->stop_epoch;
+    target = manager->requested;
+    bool use_target = manager->pending_target;
+    bool fold = manager->pending_fold;
+    if (target.network) {
+        target.enable = target.mode == MOTOR_STAND && manager->network_owned &&
+                        manager->pending_network_start && stop == runtime->published_stop;
+    }
+    target.enable = target.enable &&
+                    (manager->stop_confirmed & manager->policy.active_mask) == manager->policy.active_mask;
+    manager->pending_target = false;
+    manager->pending_fold = false;
+    manager->pending_network_start = false;
+    bool network_timeout = stop != *observed_stop && manager->network_loss == MOTOR_NET_TIMEOUT;
+    uint32_t hal_now = lower_clock_ms();
+    uint32_t local_fault = local_limit(&motor, manager->published.mode,hal_now);
+    bool crouch = local_crouch(manager->published.mode,hal_now);
+    bool permitted = !use_target || local_limit(&motor, target.mode,hal_now)==0;
+    rt_hw_interrupt_enable(level);
+    rt_exit_critical();
+
+    if (stop != *observed_stop) {
+        /* 期间发生禁能时，一并丢弃待处理使能。 */
+        *observed_stop = stop;
+        target.mode = MOTOR_DISABLE;
+        use_target = true;
+        fold = false;
+    } else if (!emergency && crouch && !(use_target && target.mode==MOTOR_DISABLE)) {
+        target=(motor_target_t){.mode=MOTOR_CROUCH,.accepted_ms=now};
+        use_target=true;
+        local_fault=0;
+    } else if (local_fault != 0) {
+        target.mode=MOTOR_DISABLE;
+        use_target=true;
+    } else if (!permitted) {
+        use_target=false;
+    }
+    motor_policy_step(&manager->policy, current, now, use_target ? &target : NULL, fold, emergency);
+    if (network_timeout && manager->policy.output.mode == MOTOR_DISABLE && !emergency) {
+        local_fault |= MOTOR_LIMIT_TARGET_TIMEOUT;
+    }
+    if (local_fault && !emergency && manager->policy.output.mode==MOTOR_DISABLE) {
+        manager->policy.output.reason |= local_fault;
+        if (manager->policy.output.state==MOTOR_READY) manager->policy.output.state=MOTOR_FAULT;
+    }
+
+    rt_enter_critical();
+    if (manager->policy.output.mode == MOTOR_DISABLE &&
+        (manager->published.mode != MOTOR_DISABLE || manager->network_owned)) {
+        level = rt_hw_interrupt_disable();
+        if (runtime->stop_epoch == *observed_stop) {
+            bool network_already_revoked = manager->network_loss != 0 &&
+                                           manager->network_stop_epoch == *observed_stop &&
+                                           runtime->published_stop != *observed_stop;
+            if (revoke_network(&motor, MOTOR_NET_SAFETY)) *observed_stop = runtime->stop_epoch;
+            else if (!network_already_revoked) *observed_stop = advance_stop_epoch(&motor);
+        } else if (manager->network_owned) {
+            revoke_network(&motor, MOTOR_NET_SAFETY);
+            *observed_stop = runtime->stop_epoch;
+        }
+        rt_hw_interrupt_enable(level);
+    }
+    /* 输入在计算期间撤权时，旧快照仍带旧 epoch，不能提交 FOC。 */
+    manager->published = manager->policy.output;
+    runtime->published_stop = *observed_stop;
+    ++runtime->scanned;
+    rt_exit_critical();
+}
+
 void app_motor_control_thread(void *argument)
 {
     (void)argument;
-    motor_manager_t *manager = &motor.manager;
     motor_runtime_t *runtime = &motor.runtime;
     uint32_t deadline = rt_tick_get(), last_cycle = 0;
     uint32_t observed_stop = 0;
@@ -752,69 +1029,15 @@ void app_motor_control_thread(void *argument)
             continue;
         }
         uint32_t start = lower_cycles();
-#ifdef G2_SELF_TEST
-        g2_test_poll();
-#endif
-        motor_feedback_t current[MOTOR_COUNT];
-        motor_target_t target;
-
+        control_step(&observed_stop);
         rt_enter_critical();
-        memcpy(current, manager->feedback, sizeof(current));
-        target = manager->requested;
-        target.enable = target.enable && (manager->stop_confirmed & manager->policy.active_mask) == manager->policy.active_mask;
-        bool use_target = manager->pending_target;
-        bool fold = manager->pending_fold;
-        manager->pending_target = false;
-        manager->pending_fold = false;
-        rt_base_t level = rt_hw_interrupt_disable();
-        uint32_t stop = runtime->stop_epoch;
-        bool emergency = emergency_active(&motor);
-        uint32_t now = rt_tick_get(); /* 复制邮箱及反馈后取时，允许 Tick 回绕。 */
-        uint32_t hal_now = lower_clock_ms();
-        uint32_t local_fault = local_limit(&motor, manager->published.mode,hal_now);
-        bool crouch = local_crouch(manager->published.mode,hal_now);
-        bool permitted = !use_target || local_limit(&motor, target.mode,hal_now)==0;
-        rt_hw_interrupt_enable(level);
-        rt_exit_critical();
-
-        if (stop != observed_stop) {
-            /* 期间发生禁能时，一并丢弃待处理使能。 */
-            observed_stop = stop;
-            target.mode = MOTOR_DISABLE;
-            use_target = true;
-            fold = false;
-        } else if (!emergency && crouch && !(use_target && target.mode==MOTOR_DISABLE)) {
-            target=(motor_target_t){.mode=MOTOR_CROUCH,.accepted_ms=now};
-            use_target=true;
-            local_fault=0;
-        } else if (local_fault != 0) {
-            target.mode=MOTOR_DISABLE;
-            use_target=true;
-        } else if (!permitted) {
-            use_target=false;
-        }
-        motor_policy_step(&manager->policy, current, now, use_target ? &target : NULL, fold, emergency);
-        if (local_fault && !emergency && manager->policy.output.mode==MOTOR_DISABLE) {
-            manager->policy.output.reason |= local_fault;
-            if (manager->policy.output.state==MOTOR_READY) manager->policy.output.state=MOTOR_FAULT;
-        }
-
-        rt_enter_critical();
-        if (manager->published.mode != MOTOR_DISABLE && manager->policy.output.mode == MOTOR_DISABLE) {
-            level = rt_hw_interrupt_disable();
-            if (runtime->stop_epoch == observed_stop) {
-                observed_stop = ++runtime->stop_epoch;
-            }
-            rt_hw_interrupt_enable(level);
-        }
-        manager->published = manager->policy.output;
-        runtime->published_stop = observed_stop;
-        ++runtime->scanned;
         runtime->period_cycles = runtime->runs ? start - last_cycle : 0U;
         last_cycle = start;
         ++runtime->runs;
         runtime->work_cycles = lower_cycles()-start;
-        runtime->skipped += releases - 1U + app_periodic_due(rt_tick_get(), &deadline, MOTOR_PERIOD_MS);
+        uint32_t missed = releases - 1U + app_periodic_due(rt_tick_get(), &deadline, MOTOR_PERIOD_MS);
+        runtime->cycle_overrun = missed != 0;
+        runtime->skipped += missed;
         rt_exit_critical();
         app_motor_bus_notify();
     }
@@ -946,6 +1169,7 @@ void app_motor_bus_thread(void *argument)
             rt_base_t level = rt_hw_interrupt_disable();
             uint32_t now=lower_clock_ms();
             stop_for_attitude(now);
+            expire_network(&motor, rt_tick_get());
             uint32_t stop = motor.runtime.stop_epoch;
             uint32_t scan = motor.runtime.scanned;
             bool kill = emergency_active(&motor) || stop != motor.runtime.published_stop || motor.manager.published.mode == MOTOR_DISABLE ||
@@ -991,19 +1215,35 @@ static int motor_read(motor_t *self, void *buf, size_t size)
     obs->skipped = runtime->skipped;
     obs->stop_sent = manager->stop_sent;
     obs->stop_confirmed = manager->stop_confirmed;
-    obs->stand_limit = local_limit(self, MOTOR_STAND, lower_clock_ms());
-    obs->motion_limit = local_limit(self, MOTOR_MOTION, lower_clock_ms());
+    memcpy(obs->zero_rad, manager->policy.zero, sizeof(obs->zero_rad));
+    obs->calibration_stable = manager->policy.calibration_tracking;
+    rt_base_t level = rt_hw_interrupt_disable();
+    uint32_t hal_now = lower_clock_ms();
+    obs->stand_limit = local_limit(self, MOTOR_STAND, hal_now);
+    obs->motion_limit = local_limit(self, MOTOR_MOTION, hal_now);
+    obs->feedback_limit_ms = feedback_age_ms;
+    obs->stop_epoch = runtime->stop_epoch;
+    obs->stop_pending = runtime->stop_epoch != runtime->published_stop;
+    obs->network_owned = manager->network_owned;
+    obs->network_last_ms = manager->network_last_ms;
+    obs->network_loss = manager->network_loss;
+    obs->emergency = emergency_active(self);
+    obs->cycle_overrun = runtime->cycle_overrun;
+    rt_hw_interrupt_enable(level);
     rt_exit_critical();
+    obs->trajectory = out.trajectory;
     obs->profile = manager->policy.verified ? 2U : manager->policy.mapped ? 1U : 0U;
     obs->reason = out.reason;
     obs->mode = out.mode;
     obs->state = out.state;
     obs->calibrated = out.calibrated;
+    obs->calibration_count = out.calibration_count;
+    obs->calibration_ms = out.calibration_ms;
     obs->clipped = out.clipped_mask;
     obs->limited = out.limited_mask;
     obs->control_sample_ms = out.sample_ms;
     obs->raw_observed_ms = now;
-    obs->received = 0;
+    obs->received = obs->online = 0;
     obs->decoded = obs->mode_matches = obs->raw_usable = obs->position_usable = 0;
     obs->valid = out.feedback_mask;
     obs->joint_valid = out.joint_mask;
@@ -1015,6 +1255,7 @@ static int motor_read(motor_t *self, void *buf, size_t size)
         obs->position_age_ms[i] = raw[i].position_received ? now - raw[i].position_ms : UINT32_MAX;
         if (raw[i].received) {
             obs->received |= bit;
+            if (obs->age_ms[i] <= feedback_age_ms) obs->online |= bit;
         }
         if (raw[i].decoded) obs->decoded |= bit;
         if (raw[i].mode_matches) obs->mode_matches |= bit;

@@ -22,6 +22,7 @@ enum {
     MOTOR_LIMIT_TEMP = 8U, MOTOR_LIMIT_VOLTAGE = 16U, MOTOR_LIMIT_TRAVEL = 32U,
     MOTOR_LIMIT_SPEED = 64U, MOTOR_LIMIT_TARGET_TIMEOUT = 128U, MOTOR_LIMIT_ESTOP = 256U,
     MOTOR_LIMIT_FOLD = 512U, MOTOR_LIMIT_REMOTE = 1024U, MOTOR_LIMIT_IMU = 2048U,
+    MOTOR_LIMIT_TRAJECTORY = 4096U, MOTOR_LIMIT_NETWORK = 8192U,
 };
 
 typedef struct {
@@ -49,6 +50,7 @@ typedef struct {
     motor_joint_config_t joint[MOTOR_COUNT];
     motor_coupling_t leg[MOTOR_LEGS];
     uint32_t feedback_age_ms, stable_ms, fold_timeout_ms, crouch_ms;
+    uint32_t stand_ms, settle_ms, travel_grace_ms;
     float fold_speed, fold_motion, driver_max_c, winding_max_c, voltage_min, voltage_max;
 } motor_profile_t;
 
@@ -64,29 +66,47 @@ typedef struct {
     motor_mode_t mode;
     bool enable;
     uint32_t accepted_ms;
+    bool network;
     float q[MOTOR_COUNT];
 } motor_target_t;
 
 typedef struct {
+    float goal[MOTOR_COUNT], interpolated[MOTOR_COUNT], velocity[MOTOR_COUNT];
+    uint32_t start_ms, duration_ms, settled_ms;
+    float progress;
+    uint16_t arrived;
+    uint8_t kind, done; /* kind 复用 STAND/CROUCH，零表示无轨迹。 */
+} motor_trajectory_snapshot_t;
+
+typedef struct {
+    float start[MOTOR_COUNT], start_velocity[MOTOR_COUNT];
+    uint32_t settled_since, reference_ms;
+    bool settling, reached_once, have_reference;
+} motor_trajectory_t;
+
+typedef struct {
     motor_state_t state;
     motor_mode_t mode;
-    uint32_t reason, sample_ms;
+    uint32_t reason, sample_ms, calibration_ms;
     uint32_t feedback_age_ms[MOTOR_COUNT];
     uint16_t feedback_mask, joint_mask, clipped_mask, limited_mask;
     bool calibrated, crouch_needs_attitude;
+    uint8_t calibration_count;
     float q[MOTOR_COUNT], dq[MOTOR_COUNT], torque[MOTOR_COUNT];
     float target[MOTOR_COUNT], requested_tau[MOTOR_COUNT], rotor_tau[MOTOR_COUNT];
+    motor_trajectory_snapshot_t trajectory;
 } motor_output_t;
 
 typedef struct {
     const motor_profile_t *profile;
     bool mapped, verified, healthy, folding, stable, calibration_tracking;
-    uint32_t healthy_since, fold_since, stable_since, crouch_since, command_ms;
+    uint32_t healthy_since, fold_since, stable_since, command_ms;
     uint32_t reference_events[MOTOR_COUNT];
     uint16_t torque_counts[MOTOR_COUNT];
     uint16_t active_mask;
-    float zero[MOTOR_COUNT], fold_start[MOTOR_COUNT], crouch_start[MOTOR_COUNT];
+    float zero[MOTOR_COUNT], fold_start[MOTOR_COUNT];
     float desired[MOTOR_COUNT];
+    motor_trajectory_t trajectory;
     motor_output_t output;
 } motor_policy_t;
 
@@ -111,16 +131,26 @@ typedef struct {
     float voltage[MOTOR_COUNT], q[MOTOR_COUNT], dq[MOTOR_COUNT], joint_torque[MOTOR_COUNT];
     float target[MOTOR_COUNT], pd_tau[MOTOR_COUNT], rotor_command[MOTOR_COUNT];
     app_motor_bus_stats_t bus[MOTOR_BUSES];
+    motor_trajectory_snapshot_t trajectory;
+    uint32_t feedback_limit_ms, stop_epoch, network_last_ms, network_loss;
+    uint8_t network_owned, emergency, cycle_overrun, stop_pending;
+    uint32_t calibration_ms;
+    uint16_t online;
+    uint8_t calibration_count, calibration_stable;
+    float zero_rad[MOTOR_COUNT];
 } app_motor_observation_t;
 
 typedef struct {
     motor_mode_t mode;
     uint32_t reference_age_ms;
+    /* 网络消费者传实际链路代际及测龄 Tick。零代际保留原本地调用语义。 */
+    uint32_t network_generation, reference_ms;
     bool enable;
     float q[MOTOR_COUNT];
 } app_motor_request_t;
 
 enum { MOTOR_REMOTE_MS=100, MOTOR_ATTITUDE_MS=8 };
+enum { MOTOR_NET_LINK=1, MOTOR_NET_TIMEOUT, MOTOR_NET_RELEASE, MOTOR_NET_SAFETY };
 typedef struct {
     uint32_t remote_ms, attitude_ms;
     uint8_t remote_mode;
@@ -139,8 +169,10 @@ typedef struct {
     motor_output_t published;
     motor_target_t requested;
     motor_local_t local;
-    bool pending_target, pending_fold;
+    bool pending_target, pending_fold, pending_network_start;
     uint16_t stop_sent, stop_confirmed;
+    uint32_t network_generation, network_last_ms, network_loss, network_stop_epoch, policy_switch_ms;
+    bool network_owned;
 } motor_manager_t;
 
 typedef struct {
@@ -151,6 +183,7 @@ typedef struct {
     uint32_t scanned, published_stop, runs, skipped, work_cycles, period_cycles;
     volatile uint32_t stop_epoch;
     volatile bool emergency_input;
+    bool cycle_overrun;
 } motor_runtime_t;
 
 typedef struct motor motor_t;
@@ -183,7 +216,14 @@ void app_motor_bus_thread(void *argument);
  * 返回整长或负错误码，写入成功仅表示目标已被邮箱接收。 */
 int app_motor_read(void *buf, size_t size);
 int app_motor_write(const void *buf, size_t size);
+#ifdef G2_SELF_TEST
 void app_motor_confirm_folded(void);
+#endif
+
+/* 链路代际为零时立即撤销网络授权。可在 RT-Thread 感知中断调用。
+ * 用非零代际恢复通信需要线程调用，恢复通信不会使能电机。 */
+void app_motor_network_link(uint32_t generation);
+void app_motor_network_revoke(bool timeout);
 #ifdef G2_SELF_TEST
 bool app_motor_bench_only(void);
 #endif

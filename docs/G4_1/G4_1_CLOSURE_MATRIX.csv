@@ -1,0 +1,4 @@
+编号,等级,整改前,整改后,离线证据,独立状态
+G4-01,P1,普通固件缺少十二轴校零入口,核准十二轴等待新鲜稳定 STOP 回读后自动单次校零并保持禁能,g4.log / dot-real-rs485.log / calibration-Debug.log / calibration-Release.log,待 Dot 定向复验
+G4-02,P2,冻结快照 8 ms 后仍报告 READY,按同一快照的十二轴有效性和许可映射 READY 且真实故障优先,dot-motor-before.log / dot-motor-after.log / g4.log,待 Dot 定向复验
+G4-03,P2,第二条同终点续租覆盖首次启动许可,独立许可单次消费并随 STOP epoch 作废,dot-baseline.log / dot-network.log / g4.log,待 Dot 定向复验

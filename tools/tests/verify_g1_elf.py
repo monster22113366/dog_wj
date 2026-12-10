@@ -31,6 +31,7 @@ def verify(build):
     source_names = {Path(entry['file']).name for entry in commands}
     g2 = 'rs485.c' in source_names
     g3 = 'bmi088.c' in source_names
+    g4 = 'usb_ecm.c' in source_names
     assert {'context_gcc.S', 'cpuport.c', 'telemetry_generated.c', 'reset.s'} <= source_names
     link = next(line for line in run('ninja', '-C', build, '-t', 'commands').splitlines()
                 if ' -o dog_wj.elf' in line)
@@ -70,6 +71,15 @@ def verify(build):
     system_size = (((counters_end + 12 + 7) // 8) + 2) * 8
     resources = [('o01_stack', 2560 if g2 else 1536, 'AXI'), ('rt_thread_stack', 384, 'AXI'),
                  ('telemetry_system', system_size, 'DTCM')]
+    if g4:
+        resources.append(('ecm_stack', 4096, 'AXI'))
+        assert {'dcd_dwc2.c', 'usbd.c', 'ecm_rndis_device.c', 'network_transport.c',
+                'mcu_udp.c', 'app_network.c'} <= source_names
+        assert not any('pcd' in name.lower() for name in source_names)
+        assert all(name in sym for name in ('OTG_HS_IRQHandler', 'ecm_thread', 'app_network_thread',
+                                             'usb_ops', 'network_ops', 'transport_ops',
+                                             'tud_ecm_xmit_checked', 'dcd_init', 'lwip_init'))
+        assert 0x08000000 <= addr['OTG_HS_IRQHandler'] < 0x08100000
     if g2:
         resources.extend([('g2ctrl_stack', 3072, 'DTCM'), ('g2bus_stack', 2048, 'DTCM')])
         assert re.search(r'\.dma_buffer\s+NOBITS\s+.*\s32\s*$', sections, re.M)

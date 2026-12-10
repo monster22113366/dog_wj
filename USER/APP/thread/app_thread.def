@@ -7,3 +7,6 @@ THREAD(g3imu,  app_attitude_thread,      3072, 10, 1, DTCM)
 THREAD(g1probe, app_probe_thread,    1024,  5, 1, DTCM)
 #endif
 THREAD(o01,     app_observer_thread, 2560, 20, 1, AXI)
+#ifdef G4_NETWORK
+THREAD(ecm,     app_network_thread,  4096, 16, 1, AXI)
+#endif

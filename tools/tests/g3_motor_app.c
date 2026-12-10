@@ -2,7 +2,9 @@
 #include <setjmp.h>
 #include <stdio.h>
 
+#ifndef G4_PRODUCTION_FIXTURE
 #define G2_SELF_TEST 1
+#endif
 #include "app_motor.c"
 
 typedef struct {
@@ -14,6 +16,9 @@ typedef struct {
 static fake_bus_t ports[MOTOR_BUSES];
 static uint32_t tick, cycles;
 static rt_base_t irq;
+#ifdef G4_TEST_FIXTURE
+static bool usb_loss_race;
+#endif
 static bool race, attitude_race, mailbox, bump, enqueued, one_cycle, one_bus_pass;
 static jmp_buf published_once;
 static jmp_buf bus_once;
@@ -49,6 +54,12 @@ rt_base_t rt_hw_interrupt_disable(void)
         attitude_race=false;
         app_motor_attitude(tick,false);
     }
+#ifdef G4_TEST_FIXTURE
+    if (usb_loss_race) {
+        usb_loss_race = false;
+        app_motor_network_link(0);
+    }
+#endif
     rt_base_t old=irq;irq=1;return old;
 }
 void rt_hw_interrupt_enable(rt_base_t level) { irq=level; }
@@ -391,4 +402,5 @@ int main(void)
     puts("PASS actual motor APP: snapshot clock/mailbox wrap, local permission, stale attitude, two STOP frames, SD race, epoch and O01 domains");
     attitude_stop_tests();
     puts("PASS Motion-to-Crouch: pre/post publication, serialized frame veto, in-flight cancellation, locked bus, no automatic restart, independent Stand");
+    return 0;
 }

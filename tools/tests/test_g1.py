@@ -103,7 +103,7 @@ class G1Test(unittest.TestCase):
         user = ROOT / 'USER'
         registry = user / 'APP/thread'
         exe = self.directory / 'g1_threads'
-        for flags in ([], ['-DG1_SELF_TEST']):
+        for flags in ([], ['-DG1_SELF_TEST'], ['-DG4_NETWORK'], ['-DG4_NETWORK', '-DG1_SELF_TEST']):
             command(os.environ.get('CC', 'cc'), '-std=gnu11', '-Wall', '-Wextra', '-Werror', *flags,
                     '-I', registry, '-I', user / 'BSP/rtthread', '-isystem', user / 'Component/RT-Thread/include',
                     ROOT / 'tools/tests/g1_threads.c', registry / 'app_thread.c', '-o', exe)
@@ -114,8 +114,9 @@ class G1Test(unittest.TestCase):
         self.assertIn('--probe {cmsis-dap,jlink}', help_text)
         self.assertIn('--down-hex', help_text)
         self.assertIn('directory', command(sys.executable, '-B', TOOLS / 'analyze.py', '--help').stdout)
-        for image in ('G3-Debug', 'G3-Release', 'G3-SelfTest', 'G3-SelfTest-Release'):
-            sha, crc, address = capture.elf_identity(ROOT / 'build' / image / 'dog_wj.elf')
+        prefix = os.environ.get('DOG_WJ_TEST_ARM_PREFIX', 'G3')
+        for image in ('Debug', 'Release', 'SelfTest', 'SelfTest-Release'):
+            sha, crc, address = capture.elf_identity(ROOT / 'build' / f'{prefix}-{image}' / 'dog_wj.elf')
             self.assertEqual(len(sha), 64)
             self.assertTrue(0 <= crc <= 0xffffffff)
             self.assertTrue(0x20000000 <= address < 0x2001fc00)

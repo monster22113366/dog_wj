@@ -1627,6 +1627,449 @@
       "headers": [
         "app_remote.h"
       ]
+    },
+    {
+      "id": 8,
+      "name": "network",
+      "hz": 10,
+      "enabled": true,
+      "owner": "cycle_end",
+      "when": null,
+      "headers": [
+        "app_observer.h"
+      ],
+      "fields": [
+        {
+          "name": "usb_connected",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "bool",
+          "meaning": "USB bus connected indication",
+          "source": "app_network_o01.usb_connected"
+        },
+        {
+          "name": "usb_configured",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "bool",
+          "meaning": "USB device configured",
+          "source": "app_network_o01.usb_configured"
+        },
+        {
+          "name": "link_up",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "bool",
+          "meaning": "ECM data link usable",
+          "source": "app_network_o01.link_up"
+        },
+        {
+          "name": "usb_disconnect_count",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Completed USB link loss episodes",
+          "source": "app_network_o01.usb_disconnect_count"
+        },
+        {
+          "name": "usb_generation",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "ECM link generation since boot",
+          "source": "app_network_o01.usb_generation"
+        },
+        {
+          "name": "usb_last_loss",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Last USB link loss reason",
+          "source": "app_network_o01.usb_last_loss"
+        },
+        {
+          "name": "usb_last_loss_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Last USB link loss RT Tick",
+          "source": "app_network_o01.usb_last_loss_ms"
+        },
+        {
+          "name": "udp_rx_count",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "UDP datagrams from configured peer",
+          "source": "app_network_o01.udp_rx_count"
+        },
+        {
+          "name": "udp_tx_count",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "STATE submitted to USB engine",
+          "source": "app_network_o01.udp_tx_count"
+        },
+        {
+          "name": "udp_tx_drop",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "STATE dropped due to unresolved ARP or backpressure",
+          "source": "app_network_o01.udp_tx_drop"
+        },
+        {
+          "name": "target_accept_count",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "TARGET accepted by Motor interface",
+          "source": "app_network_o01.target_accept_count"
+        },
+        {
+          "name": "target_reject_count",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "TARGET rejected",
+          "source": "app_network_o01.target_reject_count"
+        },
+        {
+          "name": "last_reject",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Last TARGET rejection reason",
+          "source": "app_network_o01.last_reject"
+        },
+        {
+          "name": "target_timeout_count",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Network command lease expirations",
+          "source": "app_network_o01.target_timeout_count"
+        },
+        {
+          "name": "last_target_age_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Current session command age or UINT32_MAX",
+          "source": "app_network_o01.last_target_age_ms"
+        },
+        {
+          "name": "host_session_id",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Bound session or zero",
+          "source": "app_network_o01.host_session_id"
+        },
+        {
+          "name": "ack_target_seq",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "seq",
+          "meaning": "Last accepted sequence in bound session",
+          "source": "app_network_o01.ack_target_seq"
+        },
+        {
+          "name": "network_enabled",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "bool",
+          "meaning": "Network authorization held",
+          "source": "app_network_o01.network_enabled"
+        },
+        {
+          "name": "network_stop_count",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Network authority stop events",
+          "source": "app_network_o01.network_stop_count"
+        },
+        {
+          "name": "last_stop_reason",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Last network authority stop reason",
+          "source": "app_network_o01.last_stop_reason"
+        },
+        {
+          "name": "last_stop_time_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Last network authority stop RT Tick",
+          "source": "app_network_o01.last_stop_time_ms"
+        },
+        {
+          "name": "last_stop_epoch",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Motor STOP epoch after release",
+          "source": "app_network_o01.last_stop_epoch"
+        },
+        {
+          "name": "retired_session_id",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Most recently retired host session",
+          "source": "app_network_o01.retired_session_id"
+        },
+        {
+          "name": "startup_failed",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "bool",
+          "meaning": "Local USBD or network start failed",
+          "source": "app_network_o01.startup_failed"
+        },
+        {
+          "name": "mcu_mode",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "UDP mode derived from published Motor state",
+          "source": "app_network_o01.mcu_mode"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "motor_trajectory",
+      "hz": 25,
+      "enabled": true,
+      "owner": "cycle_end",
+      "when": null,
+      "headers": [
+        "app_motor.h"
+      ],
+      "fields": [
+        {
+          "name": "kind",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Motor trajectory kind",
+          "source": "app_motor_observation.trajectory.kind"
+        },
+        {
+          "name": "done",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "bool",
+          "meaning": "Final pose and speed dwell satisfied",
+          "source": "app_motor_observation.trajectory.done"
+        },
+        {
+          "name": "start_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Trajectory start RT Tick",
+          "source": "app_motor_observation.trajectory.start_ms"
+        },
+        {
+          "name": "duration_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Quintic duration",
+          "source": "app_motor_observation.trajectory.duration_ms"
+        },
+        {
+          "name": "settled_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Current uninterrupted dwell",
+          "source": "app_motor_observation.trajectory.settled_ms"
+        },
+        {
+          "name": "progress",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ratio",
+          "meaning": "Quintic normalized time",
+          "source": "app_motor_observation.trajectory.progress"
+        },
+        {
+          "name": "arrived",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Joint reference and feedback at final target",
+          "source": "app_motor_observation.trajectory.arrived"
+        },
+        {
+          "name": "goal",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "rad",
+          "meaning": "Latched final joint angles",
+          "source": "app_motor_observation.trajectory.goal[]"
+        },
+        {
+          "name": "interpolated",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "rad",
+          "meaning": "Unconstrained quintic joint references",
+          "source": "app_motor_observation.trajectory.interpolated[]"
+        },
+        {
+          "name": "velocity",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "rad/s",
+          "meaning": "Rate limited reference velocity",
+          "source": "app_motor_observation.trajectory.velocity[]"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "motor_calibration",
+      "hz": 5,
+      "enabled": true,
+      "owner": "cycle_end",
+      "when": null,
+      "headers": [
+        "app_motor.h"
+      ],
+      "fields": [
+        {
+          "name": "online",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Axes with recent decoded bus responses",
+          "source": "app_motor_observation.online"
+        },
+        {
+          "name": "trusted",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Axes eligible for control at snapshot read",
+          "source": "app_motor_observation.raw_usable"
+        },
+        {
+          "name": "state",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Motor calibration or control state",
+          "source": "app_motor_observation.state"
+        },
+        {
+          "name": "reason",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Waiting or fault reason flags",
+          "source": "app_motor_observation.reason"
+        },
+        {
+          "name": "stable",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "bool",
+          "meaning": "Continuous STOP and stable rotor position window in progress",
+          "source": "app_motor_observation.calibration_stable"
+        },
+        {
+          "name": "calibrated",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "bool",
+          "meaning": "Folded reference is still valid",
+          "source": "app_motor_observation.calibrated"
+        },
+        {
+          "name": "count",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Successful calibrations in this boot",
+          "source": "app_motor_observation.calibration_count"
+        },
+        {
+          "name": "calibration_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "RT Tick",
+          "meaning": "Boot-relative calibration completion time",
+          "source": "app_motor_observation.calibration_ms"
+        },
+        {
+          "name": "zero_rad",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "rad",
+          "meaning": "Stored motor-side rotor reference",
+          "source": "app_motor_observation.zero_rad[]"
+        }
+      ]
     }
   ],
   "tasks": []

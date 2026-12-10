@@ -16,6 +16,7 @@ struct rt_event { unsigned flags; };
 rt_tick_t rt_tick_get(void);
 int rt_thread_delay_until(rt_tick_t *,rt_tick_t);
 int rt_thread_mdelay(int32_t);
+int rt_thread_delay(rt_tick_t);
 typedef int32_t rt_int32_t;
 void rt_enter_critical(void);
 void rt_exit_critical(void);

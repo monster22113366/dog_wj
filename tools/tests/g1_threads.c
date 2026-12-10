@@ -10,6 +10,9 @@ void app_motor_control_thread(void *argument) { (void)argument; }
 void app_motor_bus_thread(void *argument) { (void)argument; }
 void app_attitude_thread(void *argument) { (void)argument; }
 void app_remote_thread(void *argument) { (void)argument; }
+#ifdef G4_NETWORK
+void app_network_thread(void *argument) { (void)argument; }
+#endif
 #ifdef G1_SELF_TEST
 void app_probe_thread(void *argument) { (void)argument; }
 #endif
@@ -28,6 +31,9 @@ static const struct {
     { "g1probe", app_probe_thread, 1024, 5 },
 #endif
     { "o01", app_observer_thread, 2560, 20 },
+#ifdef G4_NETWORK
+    { "ecm", app_network_thread, 4096, 16 },
+#endif
 };
 
 enum { THREADS = sizeof(expected) / sizeof(expected[0]) };

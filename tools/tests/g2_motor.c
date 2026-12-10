@@ -16,6 +16,7 @@
 app_motor_observation_t app_motor_observation;
 app_attitude_snapshot_t app_attitude_o01;
 app_remote_snapshot_t app_remote_o01;
+app_network_snapshot_t app_network_o01;
 volatile telemetry_system_t telemetry_system;
 volatile app_runtime_stats_t app_runtime_stats;
 

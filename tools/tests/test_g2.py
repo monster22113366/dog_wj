@@ -42,8 +42,11 @@ def main():
                         raw, defines=(*flags, '-ffunction-sections', '-Wl,--gc-sections'))
             decoder = SchemaDecoder(schema)
             frames = list(decoder.feed(raw.read_bytes(), final=True))
-            assert not any(decoder.errors.values()) and [row.group_id for row in frames] == list(range(2,8))
-            ctrl, joints, _, feedback, _, _ = (row.fields for row in frames)
+            ids = [group['id'] for group in schema['groups'] if group['id'] >= 2]
+            assert not any(decoder.errors.values()) and [row.group_id for row in frames] == ids
+            historical = {row.group_id: row.fields for row in frames if row.group_id < 8}
+            assert sorted(historical) == list(range(2, 8))
+            ctrl, joints, feedback = (historical[i] for i in (2, 3, 5))
             assert ctrl['mode'] == 1 and ctrl['calibrated'] == 1 and ctrl['valid'] == 0xfff
             assert abs(joints['q.FR_roll'] - .1) < 1e-6 and feedback['voltage.FL_knee_motor'] == 48
             assert feedback['rotor_torque.FR_roll'] > 0 > feedback['rotor_torque.FR_hip']
