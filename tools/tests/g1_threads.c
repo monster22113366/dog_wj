@@ -65,14 +65,16 @@ rt_err_t rt_thread_startup(rt_thread_t thread)
 int main(void)
 {
     fail_init = THREADS;
-    assert(app_threads_prepare() == -RT_ERROR && init_count == THREADS && start_count == 0);
+    assert(app_threads_register() == -RT_ERROR && init_count == THREADS && start_count == 0);
     fail_init = 0;
     init_count = 0;
     fail_start = 1;
-    assert(app_threads_prepare() == -RT_ERROR && init_count == THREADS && start_count == 1);
+    assert(app_threads_register() == RT_EOK && init_count == THREADS && start_count == 0);
+    assert(app_threads_start() == -RT_ERROR && start_count == 1);
     fail_start = 0;
     init_count = start_count = 0;
-    assert(app_threads_prepare() == RT_EOK && init_count == THREADS && start_count == THREADS);
+    assert(app_threads_register() == RT_EOK && init_count == THREADS && start_count == 0);
+    assert(app_threads_start() == RT_EOK && start_count == THREADS);
     printf("PASS: %d static entries, distinct aligned stacks, priorities, slices and fail-fast startup\n", THREADS);
     return 0;
 }

@@ -43,9 +43,9 @@ void g2_test_poll(void)
     }
     __DMB();
     uint32_t operation = g2_probe.operation;
-    float q[MOTOR_COUNT];
+    app_motor_request_t request = {0};
     for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
-        q[i] = g2_probe.q[i];
+        request.q[i] = g2_probe.q[i];
     }
     __DMB();
     if (commit != g2_probe.commit) {
@@ -55,13 +55,15 @@ void g2_test_poll(void)
     bool accepted = true;
     switch (operation) {
     case REQUEST_STOP:
-        accepted = app_motor_target(MOTOR_DISABLE, NULL, 0, false);
+        accepted = app_motor_write(&request, sizeof(request)) > 0;
         break;
     case CONFIRM_FOLD:
         app_motor_confirm_folded();
         break;
     case REQUEST_PULSE:
-        accepted = app_motor_target(MOTOR_STAND, q, 0, true);
+        request.mode = MOTOR_STAND;
+        request.enable = true;
+        accepted = app_motor_write(&request, sizeof(request)) > 0;
         break;
     case ESTOP:
         app_motor_emergency(true);
@@ -71,7 +73,8 @@ void g2_test_poll(void)
         break;
     case REQUEST_CROUCH:
         /* Local crouch never serves as the enable operation for debugging. */
-        accepted = !motor_profile.bench_only && app_motor_target(MOTOR_CROUCH, NULL, 0, false);
+        request.mode = MOTOR_CROUCH;
+        accepted = !app_motor_bench_only() && app_motor_write(&request, sizeof(request)) > 0;
         break;
     default:
         accepted = false;

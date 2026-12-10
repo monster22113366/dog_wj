@@ -125,6 +125,7 @@ static void deadline_case(uint32_t begin, uint32_t elapsed, uint32_t thread_lag,
 
 int main(void)
 {
+    bmi088_register();
     regs[0][0]=0; regs[1][0]=0x0f;
     assert(!bmi088_start(delay,wake) && bmi088_stats().status==BMI088_IDENTIFICATION);
     regs[0][0]=0x1e;

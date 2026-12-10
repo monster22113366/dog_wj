@@ -5,7 +5,7 @@
 bool sbus_decode(const uint8_t f[SBUS_FRAME_LEN], sbus_frame_t *out)
 {
     if (f[0] != 0x0f || f[24] != 0x00 || (f[23] & 0xf0)) return false;
-    /* Same 16 little-endian 11-bit slots as dog_test's parser. */
+    /* 沿用 dog_test 的 16 个小端 11 位通道字段。 */
     for (unsigned i=0; i<SBUS_CHANNELS; ++i) {
         uint16_t value=0;
         for (unsigned b=0; b<11; ++b) {

@@ -8,8 +8,13 @@ static bool full;
 static uint8_t quality;
 static uint64_t system_stamp;
 
-uint32_t dwt_get_cycles(void) { return counter; }
-uint32_t dwt_elapsed_cycles(uint32_t start) { return counter-start; }
+static uint32_t fixture_cycles(void) { return counter; }
+__asm__(".pushsection .rodata.r1_o01,\"a\"\n"
+        ".global g_pfnVectors, __flash_resident_end__, _sidata, g3_data_end, g3_data_start\n"
+        "g_pfnVectors: .byte 0x5a\n"
+        "__flash_resident_end__: .byte 0xff\n"
+        "_sidata: g3_data_start: .byte 0xa5\n"
+        "g3_data_end:\n.popsection\n");
 const uint16_t telemetry_rate[TELEMETRY_GROUP_COUNT]={[0]=10,[1]=25};
 const uint16_t telemetry_payload_size[TELEMETRY_GROUP_COUNT]={[0]=1,[1]=1};
 const uint8_t telemetry_wire_id[TELEMETRY_GROUP_COUNT]={[1]=1};
@@ -33,8 +38,9 @@ static bool sink(void *arg,const uint8_t *frame,size_t n)
 
 int main(void)
 {
-    telemetry_system.clock_hz=550000000;
-    write_frame=sink;
+    assert(!telemetry_register(sink,NULL,NULL,550000000U));
+    assert(!telemetry_register(NULL,NULL,fixture_cycles,550000000U));
+    assert(telemetry_register(sink,NULL,fixture_cycles,550000000U));
     uint32_t tick=UINT32_MAX-20U;
     counter=UINT32_MAX-1000U;
     telemetry_poll(1,8191,tick);
@@ -42,16 +48,16 @@ int main(void)
     telemetry_poll(1,8191,tick); /* Normal DWT wrap. */
     tick+=10; counter+=3794967000U;
     telemetry_poll(1,8191,tick); /* Anomaly on a release with no due group. */
-    assert(!system_count && time_break_pending);
+    assert(!system_count && telemetry.time_break_pending);
     tick+=10; counter+=5500000;
     telemetry_poll(1,8191,tick); /* HAL wrap and recovered timestamp on a non-System frame. */
-    assert(telemetry_system.dwt_status==6 && time_break_pending);
+    assert(telemetry_system.dwt_status==6 && telemetry.time_break_pending);
     full=true;
     for (unsigned i=0;i<6;++i) {
         tick+=10; counter+=5500000;
         telemetry_poll(1,0,tick);
     }
-    assert(!system_count && time_break_pending && telemetry_system.rtt_drop[0]==1);
+    assert(!system_count && telemetry.time_break_pending && telemetry_system.rtt_drop[0]==1);
     tick+=10; counter+=1000000000U;
     telemetry_poll(1,0,tick);
     full=false;
@@ -59,7 +65,7 @@ int main(void)
         tick+=10; counter+=5500000;
         telemetry_poll(1,8191,tick);
     }
-    assert(system_count==1 && quality==6 && system_stamp==170000 && !time_break_pending);
+    assert(system_count==1 && quality==6 && system_stamp==170000 && !telemetry.time_break_pending);
     for (unsigned i=0;i<10;++i) {
         tick+=10; counter+=5500000;
         telemetry_poll(1,8191,tick);

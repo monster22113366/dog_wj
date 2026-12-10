@@ -10,4 +10,3 @@ uint32_t app_periodic_due(uint32_t now, uint32_t *deadline, uint32_t period)
     *deadline += releases * period;
     return releases;
 }
-

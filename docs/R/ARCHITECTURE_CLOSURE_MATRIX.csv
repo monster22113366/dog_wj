@@ -1,0 +1,12 @@
+ID,结论,阶段 R 实现,证据,遗留
+B-01,R.1 离线通过,四 APP 对象及五个有状态 BSP/Component 对象按职责归并,R.1 对象定义及五档 ELF 局部符号,待 Dot 定向复验
+B-02,R.1 离线通过,app_init 注入协议采样及 Observer 到 O01 到 DWT，RS485 两套通道资源,装配夹具、指针调用与 Dot 双总线验证,待 Dot 复验及物理 TC 与 DE 实机
+B-03,符合,app_init 独立及 app_thread.def 集中声明，注册和启动分离,装配失败注入与 ELF 启动入口,板上首次调度
+B-04,符合,Observer 持有镜像 ABI，生成绑定移入 app_observer.h,V1 schema 指纹及质量归档逐字节比较,实机 RTT
+B-05,符合,公共 HAL UART 错误单入口，BMI088 SPI EOT 和 DRDY 留在 BSP,双路 TC 与 DMA 截止等夹具，IRQ 反汇编,实际 IRQ 延迟
+B-06,保持安全边界,编码后检查与 DMA 接合持有原中断保护，STOP epoch 撤销优先,原 Dot 夹具前后发送字节及安全报告,板上最长临界区与高水位
+B-07,保留,PD ESKF SBUS 与周期计算继续使用自然函数接口,去注释源码对照及生产算法回归,板上扰动与性能
+B-08,符合,APP 接口统一并归并职责，自研生产注释中文,真实 APP C/H 和接口参考,待 Dot 代码审阅
+B-09,保留,上游和 CubeMX 生成结构沿用，main USER 区只调整启动符号,隔离 CubeMX 重生成与两档固件/schema 对照,实机待验
+R-A01,R.1 离线通过,五个有状态模块自身 Ops 接通生产入口,见 docs/R_1 的关闭矩阵及 ELF 证据,待 Dot 定向复验
+R-A02,R.1 离线通过,Observer 注入 O01 周期推进且 O01 注入 DWT 周期读取,见 docs/R_1 的关闭矩阵及原始帧,待 Dot 定向复验

@@ -116,29 +116,62 @@ im6014_decode_t im6014_decode(const uint8_t *frame, size_t length, uint8_t id,
     return IM6014_OK;
 }
 
-bool im6014_write(const im6014_link_t *link, const im6014_command_t *command)
+bool im6014_encode_limited(const im6014_command_t *command, uint8_t frame[IM6014_REQUEST_SIZE],
+                           uint16_t max_abs_counts)
 {
-    uint8_t frame[IM6014_REQUEST_SIZE];
-    return im6014_encode(command, frame) &&
-           link->begin(link->context, frame, sizeof(frame), IM6014_RESPONSE_SIZE);
-}
-
-bool im6014_write_limited(const im6014_link_t *link, const im6014_command_t *command, uint16_t max_abs_counts)
-{
-    uint8_t frame[IM6014_REQUEST_SIZE];
     int32_t positive = max_abs_counts > INT16_MAX ? INT16_MAX : max_abs_counts;
     int32_t negative = max_abs_counts > 32768U ? INT16_MIN : -(int32_t)max_abs_counts;
-    return encode(command, frame, negative, positive) &&
-           link->begin(link->context, frame, sizeof(frame), IM6014_RESPONSE_SIZE);
+    return encode(command, frame, negative, positive);
 }
 
-im6014_transfer_t im6014_read(const im6014_link_t *link, uint8_t id, im6014_feedback_t *feedback,
-                              im6014_decode_t *decode, bool *tx_complete)
+static im6014_wire_begin_fn lower_begin;
+static im6014_wire_take_fn lower_take;
+static im6014_wire_action_fn lower_cancel, lower_reject;
+static im6014_wire_ready_fn lower_ready;
+static im6014_wire_status_fn lower_status;
+static im6014_wire_rx_ms_fn lower_rx_ms;
+
+bool im6014_register(im6014_wire_begin_fn begin, im6014_wire_take_fn take,
+                     im6014_wire_action_fn cancel, im6014_wire_action_fn reject,
+                     im6014_wire_ready_fn ready, im6014_wire_status_fn status,
+                     im6014_wire_rx_ms_fn rx_ms)
+{
+    if (!begin || !take || !cancel || !reject || !ready || !status || !rx_ms) return false;
+    lower_begin = begin;
+    lower_take = take;
+    lower_cancel = cancel;
+    lower_reject = reject;
+    lower_ready = ready;
+    lower_status = status;
+    lower_rx_ms = rx_ms;
+    return true;
+}
+
+bool im6014_begin(unsigned channel, const uint8_t frame[IM6014_REQUEST_SIZE])
+{
+    return lower_begin(channel, frame, IM6014_REQUEST_SIZE, IM6014_RESPONSE_SIZE);
+}
+
+wire_result_t im6014_take(unsigned channel, uint8_t id, im6014_feedback_t *feedback,
+                          im6014_decode_t *decode, bool *tx_complete, uint32_t *rx_ms)
 {
     uint8_t frame[IM6014_RESPONSE_SIZE];
-    im6014_transfer_t result = link->take(link->context, frame, sizeof(frame), tx_complete);
-    if (result == IM6014_RECEIVED) {
+    wire_result_t result = lower_take(channel, frame, sizeof(frame), tx_complete);
+    if (result == WIRE_RECEIVED) {
         *decode = im6014_decode(frame, sizeof(frame), id, feedback);
+        if (*decode == IM6014_OK) *rx_ms = lower_rx_ms(channel);
+        else lower_reject(channel);
     }
     return result;
+}
+
+void im6014_cancel(unsigned channel)
+{
+    lower_cancel(channel);
+}
+
+wire_status_t im6014_status(unsigned channel, bool *ready)
+{
+    *ready = lower_ready(channel);
+    return lower_status(channel);
 }

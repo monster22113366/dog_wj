@@ -1,10 +1,11 @@
 #include "sbus_uart.h"
-#include "remote_logic.h"
+#include "app_remote.c"
 #include "usart.h"
 
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
+#include <setjmp.h>
 #include <string.h>
 
 static DMA_HandleTypeDef dma;
@@ -43,6 +44,29 @@ static void write_bytes(const uint8_t *data,unsigned n)
     }
 }
 
+static jmp_buf remote_pass;
+static bool motor_allowed, motor_estop;
+int rt_event_init(struct rt_event *e, const char *n, int flag)
+{ (void)n; (void)flag; e->flags=0; return RT_EOK; }
+int rt_event_send(struct rt_event *e, rt_uint32_t bits) { e->flags|=bits; return RT_EOK; }
+int rt_event_recv(struct rt_event *e, rt_uint32_t bits, int op, int timeout, rt_uint32_t *seen)
+{
+    (void)e; (void)bits; (void)op; (void)seen;
+    assert(timeout==5);
+    longjmp(remote_pass,1);
+}
+void rt_enter_critical(void) {}
+void rt_exit_critical(void) {}
+static void motor_permission(uint8_t mode, uint32_t stamp, bool allowed, bool estop)
+{
+    (void)mode; (void)stamp;
+    motor_allowed=allowed;
+    motor_estop=estop;
+}
+static void process_remote(void)
+{
+    if (!setjmp(remote_pass)) app_remote_thread(NULL);
+}
 static void pack(uint8_t *out,const uint16_t *channels,uint8_t flags)
 {
     memset(out,0,25);
@@ -70,7 +94,8 @@ int main(void)
     sbus_frame_t decoded;
     assert(sbus_decode(frame,&decoded) && decoded.ch17 && decoded.ch18);
     assert(!memcmp(ch,decoded.ch,sizeof(ch)));
-    sbus_uart_init(wake);
+    assert(!sbus_uart_register(NULL));
+    assert(sbus_uart_register(wake));
     bool broken;
     uint32_t received;
     assert(sbus_uart_read(bytes,&broken,&received)==0 && broken);
@@ -130,6 +155,25 @@ int main(void)
     decoded.failsafe=false; decoded.ch[1]=1030;
     for (unsigned i=0;i<3;++i) remote_decode(&state,&remote_config,&decoded,110+i);
     assert(!state.estop && state.valid && state.vx_ref==0);
+    assert(app_remote_register(sbus_uart_read, sbus_uart_stats, motor_permission, HAL_GetTick));
+    assert(sbus_uart_register(app_remote_notify));
+    app_remote_snapshot_t snapshot;
+    assert(app_remote_read(&snapshot,sizeof(snapshot)-1) == -EINVAL);
+    ch[8]=1695;
+    pack(frame,ch,0);
+    for (unsigned i=0;i<3;++i) {
+        tick+=5;
+        write_bytes(frame,25);
+        event(HAL_UART_RXEVENT_IDLE);
+        process_remote();
+    }
+    assert(app_remote_read(&snapshot,sizeof(snapshot)) == (int)sizeof(snapshot));
+    assert(snapshot.good==3 && snapshot.estop && !snapshot.verified && !motor_estop && !motor_allowed);
+    tick+=101;
+    process_remote();
+    assert(app_remote_read(&snapshot,sizeof(snapshot)) == (int)sizeof(snapshot));
+    assert(!snapshot.connected && !snapshot.valid && snapshot.vx_ref==0);
+    puts("PASS remote APP: injected stream, read contract, configuration gate, loss");
     frame[24]=1;
     assert(!sbus_decode(frame,&decoded));
     puts("PASS SBUS byte layout, truncation, DMA HT/TC/IDLE wrap, overrun, UART error, mode stability, velocity, loss and emergency");

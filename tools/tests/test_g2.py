@@ -25,19 +25,21 @@ def main():
         out = Path(work)
         user = ROOT / 'USER'
         rs485 = user / 'BSP/rs485'
-        compile_run(out/'rs485', [TESTS/'g2_rs485.c', rs485/'rs485.c'],
-                    [TESTS/'g2_stubs', user/'BSP/dwt', rs485])
+        compile_run(out/'rs485', [TESTS/'g2_rs485.c', rs485/'rs485.c', user/'BSP/system/uart_callbacks.c'],
+                    [TESTS/'g2_stubs', user/'BSP/dwt', rs485, user/'Component/transport'])
         generated = out/'generated'
         subprocess.run([sys.executable, '-B', O01/'generate.py', '--out', generated], check=True)
         app, im, pd = (user / p for p in ('APP/motor', 'Component/im6014', 'Component/pd'))
         schema = json.loads((generated/'schema.json').read_text())
         for flags in ((), ('-DG2_SELF_TEST',)):
             raw = out/'motor.bin'
-            compile_run(out/'motor', [TESTS/'g2_motor.c', app/'motor_policy.c', app/'motor_profile.c',
+            compile_run(out/'motor', [TESTS/'g2_motor.c',
                          im/'im6014.c', pd/'pd.c', generated/'telemetry_generated.c'],
-                        [generated, user/'APP/system', user/'Component/telemetry', app, im, pd,
-                         user/'APP/attitude', user/'APP/remote', user/'Component/sbus', user/'BSP/sbus_uart'],
-                        raw, defines=flags)
+                        [generated, TESTS/'g3_stubs', user/'APP/observer', user/'Component/telemetry', app, im, pd,
+                         user/'Component/transport', user/'Component/periodic', user/'BSP/dwt', user/'Tests/g2',
+                         user/'APP/attitude', user/'BSP/bmi088', user/'Component/eskf',
+                         user/'APP/remote', user/'Component/sbus', user/'BSP/sbus_uart'],
+                        raw, defines=(*flags, '-ffunction-sections', '-Wl,--gc-sections'))
             decoder = SchemaDecoder(schema)
             frames = list(decoder.feed(raw.read_bytes(), final=True))
             assert not any(decoder.errors.values()) and [row.group_id for row in frames] == list(range(2,8))

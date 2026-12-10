@@ -20,7 +20,7 @@ void bsp_rtos_tick(void)
 
 _Noreturn void bsp_rtos_start(void)
 {
-    /* The port enables IRQs after it has pended the first context switch. */
+    /* 移植层挂起首次上下文切换后打开中断。 */
     __disable_irq();
     tick_enabled = true;
     rt_system_scheduler_start();

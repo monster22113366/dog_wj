@@ -34,7 +34,7 @@ J-Link 改用 `--probe jlink`。Ctrl+C 后检查 `metadata.json` 的 firmware/sc
 
 | 阶段 | 操作 | 放行与记录 |
 |---|---|---|
-| 单电机 STOP 查询 | 在 `motor_profile.c` 确认实际端口与非广播 ID，其他轴仍为未映射。确认线路适用后设 `rs485_verified=true`，保留 `control_verified=false`。先连接一个不带负载的电机。 | profile=1。只发对应 ID 的 STOP，请求 CRC 对、RX 反馈 CRC/ID 匹配，反馈模式为 STOP。观察 `stop_sent` 与 `stop_confirmed`，记录 TC、DE、首返回位和全帧间隔。 |
+| 单电机 STOP 查询 | 在 `app_motor.c` 的 `motor_config`（G3.2 基线位于 `motor_profile.c`） 确认实际端口与非广播 ID，其他轴仍为未映射。确认线路适用后设 `rs485_verified=true`，保留 `control_verified=false`。先连接一个不带负载的电机。 | profile=1。只发对应 ID 的 STOP，请求 CRC 对、RX 反馈 CRC/ID 匹配，反馈模式为 STOP。观察 `stop_sent` 与 `stop_confirmed`，记录 TC、DE、首返回位和全帧间隔。 |
 | 编码器及方向 | 在 STOP 确认且实验夹具安全后，用已知方向和角度的外部参考移动轴，并连续采集。 | 对比原始转子角/速度方向、38/3、独立机械量、正负温度/电压、重复上电和多圈边界。明确机械安装方向和折叠参考。 |
 | 单电机低力矩 | 在独立空载夹具设 `bench_only=true`、正确 `bench_joint`、已核对的温压和软硬行程、低增益、速度、斜率及力矩，再设 `control_verified=true`。只映射此单轴，使用 `G2_SELF_TEST=ON` 镜像。 | 上电仍停机。显式确认夹具零位，等待稳定校准，再由用户发起一个受限脉冲。核对转子力矩符号、限幅、电机 FOC 反馈和目标超时后 STOP。 |
 | 异常、STOP 和恢复 | 单轴固定，按已审核方案分别查超时、急停、丢帧以及无法确认停止。模拟异常可先断开命令更新。通讯断链实验须准备独立动力切断，并留意电机固件超时。 | 验证处于 FAULT/ESTOP 的时期没有新 FOC 发出。观察 STOP 已发/已确认是否一致。反馈断续后不重放旧目标，必要时重新校准，稳定后再显式使能。 |
@@ -43,7 +43,7 @@ J-Link 改用 `--probe jlink`。Ctrl+C 后检查 `metadata.json` 的 firmware/sc
 | 组合行程及十二轴受限验证 | 使用机械量具、实物折叠夹具、CAD 和组合姿态核对每腿安全包络与折叠到工作域连续路径。确认全部轴真实参数并退出 `bench_only`，让操作者在防护条件下发起验证。 | 从小幅目标开始，记录单轴/组合裁剪、斜率与实际位置保护、Mode 3 安全折叠与保持。使用后续经过验证的本地或上位机控制入口进行持续目标测试。 |
 | 性能与栈 | 运行一段时间记录 `period_cycles`、`work_cycles`、`skipped`、总线最大处理用时和独立测得的线路时间。Ozone 读 RT 线程高水位及 PSP/MSP；复位、冷启动重复。 | 550 MHz 下 2 ms 约 1,100,000 周期。用逻辑分析仪核对真实时序，记录 Debug 与 Release 的最坏值、供电、探头设置和故障寄存器。 |
 
-`motor_profile.c` 的有源配置需要人工填写完整实测值。检查单轴方向时对照物理正方向和实际反馈，使用转子减速换算一次。正式十二轴保留 `FR/RR/RL/FL × roll/hip/knee_motor` 顺序。调试器暂停 MCU 可能会中止实时控制，涉及运动的验收使用独立急停，避免在电机输出期间用断点检查时序。
+`app_motor.c` 的 `motor_config`（G3.2 基线位于 `motor_profile.c`） 的有源配置需要人工填写完整实测值。检查单轴方向时对照物理正方向和实际反馈，使用转子减速换算一次。正式十二轴保留 `FR/RR/RL/FL × roll/hip/knee_motor` 顺序。调试器暂停 MCU 可能会中止实时控制，涉及运动的验收使用独立急停，避免在电机输出期间用断点检查时序。
 
 ### 自测操作
 

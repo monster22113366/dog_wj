@@ -31,7 +31,7 @@ static bool normalize(float q[4])
     return true;
 }
 
-/* Hamilton wxyz. Nominal rotation maps body coordinates into world. */
+/* Hamilton wxyz 约定，名义旋转将机体坐标转换为世界坐标。 */
 static bool inject(float q[4], const float angle[3])
 {
     float alpha = .5f * sqrtf(dot(angle, angle));
@@ -81,7 +81,7 @@ void eskf_gravity(const eskf_t *f, float down[3])
     down[2]=2*(x*x+y*y)-1;
 }
 
-/* Symmetric congruence, A P A^T. */
+/* 对称合同变换 A P A^T。 */
 static void congruence(float out[6][6], float a[6][6], float p[6][6])
 {
     float ap[6][6] = {{0}};
@@ -225,7 +225,7 @@ eskf_update_t eskf_accel(eskf_t *f, const float accel[3])
     for (unsigned i=0; i<6; ++i) {
         solve(K[i],l,ph[i]);
         if (i>=3 && f->config.adaptive) {
-            /* A questionable gravity reference should change bias more slowly than tilt. */
+            /* 重力方向可信度下降时，零偏修正应慢于倾角修正。 */
             for (unsigned j=0; j<3; ++j) K[i][j] /= f->r_scale*f->r_scale;
         }
         correction[i]=dot(K[i],innovation);
@@ -240,7 +240,7 @@ eskf_update_t eskf_accel(eskf_t *f, const float accel[3])
             p[j][i]=p[i][j];
         }
 
-    /* Reset the right-multiplicative error coordinates after injection. */
+    /* 注入误差后重置右乘误差坐标。 */
     skew(correction,cross);
     for (unsigned i=0; i<3; ++i) {
         for (unsigned j=0; j<3; ++j) reset[i][j]=(i==j)-.5f*cross[i][j];

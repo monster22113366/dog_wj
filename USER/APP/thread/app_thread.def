@@ -1,4 +1,4 @@
-/* ID, entry, stack bytes, priority, time slice ticks, stack memory */
+/* 标识，入口，栈字节数，优先级，时间片 Tick，栈区 */
 THREAD(g2ctrl, app_motor_control_thread, 3072, 4, 1, DTCM)
 THREAD(g2bus,  app_motor_bus_thread,     2048, 8, 1, DTCM)
 THREAD(g3rc,   app_remote_thread,        1536, 6, 1, DTCM)

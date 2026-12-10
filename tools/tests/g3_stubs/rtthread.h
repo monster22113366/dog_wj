@@ -3,7 +3,9 @@
 #include <stdint.h>
 typedef uint32_t rt_tick_t;
 typedef uint32_t rt_uint32_t;
+typedef uint8_t rt_uint8_t;
 typedef uintptr_t rt_base_t;
+typedef int rt_err_t;
 struct rt_event { unsigned flags; };
 #define RT_TICK_PER_SECOND 1000U
 #define RT_EOK 0

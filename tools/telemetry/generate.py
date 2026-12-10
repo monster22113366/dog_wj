@@ -129,7 +129,13 @@ def generate(schema, out):
     h = ['/* Generated from telemetry_config.json. */','#pragma once','#include "telemetry.h"',
          f'#define TELEMETRY_GROUP_COUNT {len(groups)}u','#define TELEMETRY_SYSTEM 0u',f'#define TELEMETRY_OWNER_HZ {schema["control_hz"]}u', 'typedef union {']
     c = ['#include "telemetry_generated.h"','#include "telemetry_wire.h"']
-    c.extend(f'#include "{header}"' for header in sorted({h for g in groups for h in g['headers']}))
+    # 保留 V1 schema 中的历史绑定名称及其指纹。
+    mirrors = {'app_runtime.h', 'app_motor.h', 'app_attitude.h', 'app_remote.h'}
+    headers = {h for group in groups for h in group['headers']}
+    if headers & mirrors:
+        headers.difference_update(mirrors)
+        headers.add('app_observer.h')
+    c.extend(f'#include "{header}"' for header in sorted(headers))
     checks = []
     capture = ['void telemetry_snapshot(uint8_t slot, telemetry_values_t *v) {','    switch (slot) {']
     encode = ['size_t telemetry_encode(uint8_t slot, const telemetry_values_t *v, uint8_t *out) {',

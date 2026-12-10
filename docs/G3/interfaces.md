@@ -42,4 +42,4 @@ Frame Lost 或 Failsafe 都不会刷新有效接收时间。观察量分别提�
 
 在 `/home/monster/Projects/rl-workspace/prj`、`/home/monster/Projects/ELECT/my_project/MATLAB_SIM/dog_sim/rl`、`dog_monster/dog_mujoco_sim`、`dog_test` 及 `/home/monster/Projects/ROSys` 按十二轴名、`stiffness/damping`、Kp/Kd、动作与 decimation 搜索。找到的 `ROSys/rosys/assets/robots/dog_test_8dof.json` 是八轴同轴五杆，`dog_mujoco_sim/model/dog_s06a.xml` 是旧八主动轴工作模型。MATLAB_SIM 的 X30 模型和公开 MuJoCo 训练示例对应其他机械构型。图中可辨识的三种轴名无法补出右侧数值。当前未能确认十二轴训练顺序文件、默认角、动作缩放、周期或 decimation、训练力矩阈值和训练轴侧语义。物理 IM6014 减速比仍沿用 G2 的 38/3。旧仿真中的 8 倍传动与被动闭链参数未写入固件。
 
-后续以对应十二轴模型和训练部署配置核对关节轴侧、Kp/Kd 单位、执行周期及命令力矩。只有经安全限值复核和低力矩台架验收的数据才填写生产 `motor_profile.c`，同时实测总线、ID、方向、零位与机械限制。
+后续以对应十二轴模型和训练部署配置核对关节轴侧、Kp/Kd 单位、执行周期及命令力矩。只有经安全限值复核和低力矩台架验收的数据才填写生产 `app_motor.c` 的 `motor_config`（G3.2 基线位于 `motor_profile.c`），同时实测总线、ID、方向、零位与机械限制。

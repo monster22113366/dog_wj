@@ -1,10 +1,9 @@
 target_sources(${PROJECT_NAME} PRIVATE
     USER/BSP/rs485/rs485.c
+    USER/BSP/system/uart_callbacks.c
     USER/Component/im6014/im6014.c
     USER/Component/pd/pd.c
     USER/APP/motor/app_motor.c
-    USER/APP/motor/motor_policy.c
-    USER/APP/motor/motor_profile.c
 )
 target_include_directories(${PROJECT_NAME} PRIVATE
     USER/BSP/rs485

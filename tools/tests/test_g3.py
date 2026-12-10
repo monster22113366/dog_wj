@@ -18,15 +18,19 @@ def main():
         remote=u/'APP/remote'
         dwt=u/'BSP/dwt'
         compile_run(out/'bmi',[TESTS/'g3_bmi088.c',bmi/'bmi088.c'],[stubs,bmi,dwt])
-        compile_run(out/'sbus',[TESTS/'g3_sbus.c',uart/'sbus_uart.c',sbus/'sbus.c',remote/'remote_logic.c'],
+        compile_run(out/'sbus',[TESTS/'g3_sbus.c',uart/'sbus_uart.c',sbus/'sbus.c'],
                     [stubs,uart,sbus,remote])
-        motor,im,pd,periodic=(u/p for p in ('APP/motor','Component/im6014','Component/pd','APP/scheduler'))
-        compile_run(out/'app',[TESTS/'g3_motor_app.c',motor/'motor_policy.c',motor/'motor_local.c',
+        motor,im,pd,periodic=(u/p for p in ('APP/motor','Component/im6014','Component/pd','Component/periodic'))
+        compile_run(out/'app',[TESTS/'g3_motor_app.c',
                                 im/'im6014.c',pd/'pd.c',periodic/'app_periodic.c'],
-                    [stubs,motor,im,pd,periodic,dwt,u/'Tests/g2',u/'BSP/rs485'])
+                    [stubs,motor,im,pd,periodic,dwt,u/'Tests/g2',u/'Component/transport'])
         attitude,eskf=(u/p for p in ('APP/attitude','Component/eskf'))
+        compile_run(out/'init',[TESTS/'r_app_init.c'],
+                    [stubs,u/'APP',u/'APP/thread',u/'APP/observer',motor,attitude,remote,im,eskf,
+                     bmi,uart,sbus,dwt,u/'BSP/rs485',u/'BSP/rtthread',
+                     u/'Component/transport',u/'Component/telemetry'])
         compile_run(out/'attitude',[TESTS/'g3_attitude_app.c',eskf/'eskf.c'],
-                    [stubs,attitude,eskf,motor,im,bmi,dwt],
+                    [stubs,attitude,eskf,motor,im,bmi,dwt,u/'Component/transport'],
                     defines=('-ffunction-sections','-Wl,--gc-sections'))
         generated=out/'telemetry'
         subprocess.run([sys.executable,'-B',O01/'generate.py','--out',generated],check=True)

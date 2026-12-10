@@ -5,13 +5,13 @@
 #define G2_SELF_TEST 1
 #include "app_motor.c"
 
-struct rs485_bus {
+typedef struct {
     bool busy, cancelled, complete, locked;
     unsigned started, cancels;
     uint8_t frame[IM6014_REQUEST_SIZE];
     uint32_t rx;
-};
-static rs485_bus_t ports[MOTOR_BUSES];
+} fake_bus_t;
+static fake_bus_t ports[MOTOR_BUSES];
 static uint32_t tick, cycles;
 static rt_base_t irq;
 static bool race, attitude_race, mailbox, bump, enqueued, one_cycle, one_bus_pass;
@@ -56,37 +56,42 @@ uint32_t dwt_get_cycles(void) { return ++cycles; }
 uint32_t dwt_elapsed_cycles(uint32_t start) { return ++cycles-start; }
 float dwt_cycles_to_us(uint32_t delta) { return (float)delta; }
 
-void rs485_init(void (*notify)(void),uint32_t (*ms)(void)) { (void)notify; (void)ms; }
-rs485_bus_t *rs485_bus(unsigned i) { return &ports[i]; }
-bool rs485_ready(rs485_bus_t *bus) { return !bus->busy && !bus->locked; }
-rs485_status_t rs485_status(const rs485_bus_t *bus)
+bool rs485_ready(unsigned channel) {
+    fake_bus_t *bus = &ports[channel];
+    return !bus->busy && !bus->locked; }
+wire_status_t rs485_status(unsigned channel)
 {
-    return bus->locked ? RS485_LOCKED : bus->busy ? RS485_ACTIVE : RS485_IDLE;
+    fake_bus_t *bus = &ports[channel];
+    return bus->locked ? WIRE_LOCKED : bus->busy ? WIRE_ACTIVE : WIRE_IDLE;
 }
-uint32_t rs485_rx_ms(const rs485_bus_t *bus) { return bus->rx; }
-bool rs485_begin(rs485_bus_t *bus,const uint8_t *tx,size_t n,size_t rx)
+uint32_t rs485_rx_ms(unsigned channel) {
+    fake_bus_t *bus = &ports[channel];
+    return bus->rx; }
+bool rs485_begin(unsigned channel,const uint8_t *tx,size_t n,size_t rx)
 {
+    fake_bus_t *bus = &ports[channel];
     assert(!bus->busy && irq && n==20 && rx==26);
     bus->busy=true;
     ++bus->started;
     memcpy(bus->frame,tx,n);
     return true;
 }
-static unsigned frame_mode(const rs485_bus_t *bus) { return (bus->frame[2]>>4)&7U; }
-static int frame_torque(const rs485_bus_t *bus)
+static unsigned frame_mode(const fake_bus_t *bus) { return (bus->frame[2]>>4)&7U; }
+static int frame_torque(const fake_bus_t *bus)
 {
     unsigned u=bus->frame[4]+256U*bus->frame[5];
     return u<=32767U ? (int)u : (int)u-65536;
 }
 
-rs485_result_t rs485_take(rs485_bus_t *bus,uint8_t *r,size_t size,bool *tx_complete)
+wire_result_t rs485_take(unsigned channel,uint8_t *r,size_t size,bool *tx_complete)
 {
-    if (!bus->complete && !bus->cancelled) return RS485_PENDING;
+    fake_bus_t *bus = &ports[channel];
+    if (!bus->complete && !bus->cancelled) return WIRE_PENDING;
     bus->busy=false;
     if (bus->cancelled) {
         bus->cancelled=false;
         *tx_complete=false;
-        return RS485_CANCELLED;
+        return WIRE_CANCELLED;
     }
     assert(size==26);
     memset(r,0,size);
@@ -94,11 +99,22 @@ rs485_result_t rs485_take(rs485_bus_t *bus,uint8_t *r,size_t size,bool *tx_compl
     uint32_t crc=im6014_crc32(r+2,5);
     for (unsigned i=0;i<4;++i) r[22+i]=(uint8_t)(crc>>(8*i));
     *tx_complete=true;bus->complete=false;bus->rx=tick;
-    return RS485_RECEIVED;
+    return WIRE_RECEIVED;
 }
-void rs485_cancel(rs485_bus_t *bus) { assert(bus->busy); bus->cancelled=true; ++bus->cancels; }
-void rs485_reject_response(rs485_bus_t *bus) { (void)bus; assert(false); }
+void rs485_cancel(unsigned channel) {
+    fake_bus_t *bus = &ports[channel];
+    assert(bus->busy); bus->cancelled=true; ++bus->cancels; }
+void rs485_reject_response(unsigned channel) {
+    fake_bus_t *bus = &ports[channel];
+    (void)bus; assert(false); }
 bool g2_test_protocol(void) { return true; }
+static bool app_motor_target(motor_mode_t mode, const float *q, uint32_t reference_age_ms, bool enable)
+{
+    app_motor_request_t r = { .mode=mode, .enable=enable, .reference_age_ms=reference_age_ms };
+    if (q) memcpy(r.q, q, sizeof(r.q));
+    return app_motor_write(&r, sizeof(r)) == (int)sizeof(r);
+}
+
 void g2_test_poll(void)
 {
     if (!mailbox) return;
@@ -110,7 +126,7 @@ void g2_test_poll(void)
 #define J(bus_,id_,sign_,cap_) {.bus=bus_,.id=id_,.sign=sign_,.ratio=38.0f/3.0f,.kp=10,.kd=1, \
  .torque_limit=cap_,.speed_limit=3,.target_rate=2,.angle={-.5f,.6f,-.6f,.7f}}
 #define LEG {1,1,{-.5f,.4f,-.7f,.5f}}
-const motor_profile_t motor_profile={
+static const motor_profile_t fixture_profile={
     .rs485_verified=true,.control_verified=true,.feedback_age_ms=6,.stable_ms=10,
     .fold_timeout_ms=30,.crouch_ms=100,.fold_speed=.05f,.fold_motion=.02f,
     .driver_max_c=80,.winding_max_c=105,.voltage_min=25,.voltage_max=55,
@@ -136,23 +152,28 @@ static void bus_pass(void)
 static void prime(uint32_t start)
 {
     tick=start;
-    memset(&local,0,sizeof local);
+    memset(&motor.manager.local,0,sizeof motor.manager.local);
     memset(ports,0,sizeof ports);
-    memset(motors,0,sizeof motors);
-    memset(feedback,0,sizeof feedback);
-    memset(&published,0,sizeof published);
-    stop_epoch=published_stop=0;
-    pending_target=pending_fold=false;
-    emergency_input=false;
-    scanned=0;
-    memset(bus_stats,0,sizeof bus_stats);
-    assert(app_motor_init() && policy.verified);
+    memset(motor.runtime.buses,0,sizeof motor.runtime.buses);
+    memset(motor.manager.feedback,0,sizeof motor.manager.feedback);
+    memset(&motor.manager.published,0,sizeof motor.manager.published);
+    motor.runtime.stop_epoch=motor.runtime.published_stop=0;
+    motor.manager.pending_target=motor.manager.pending_fold=false;
+    motor.runtime.emergency_input=false;
+    motor.runtime.scanned=0;
+    memset(motor.runtime.bus_stats,0,sizeof motor.runtime.bus_stats);
+    assert(im6014_register(rs485_begin, rs485_take, rs485_cancel, rs485_reject_response,
+                            rs485_ready, rs485_status, rs485_rx_ms));
+    assert(app_motor_register(im6014_begin, im6014_take, im6014_cancel, im6014_status,
+                              HAL_GetTick, dwt_get_cycles, dwt_cycles_to_us));
+    motor_policy_init(&motor.manager.policy, &fixture_profile);
+    assert(motor.manager.policy.verified);
     im6014_feedback_t stopped={.mode=IM6014_STOP,.voltage=48,.driver_c=20,.winding_c=20};
-    for (unsigned i=0;i<MOTOR_COUNT;++i) motor_feedback_update(&feedback[i],&stopped,tick,true,&motor_profile,i);
-    stop_confirmed=0xfff;
-    policy.output.calibrated=true;
-    policy.healthy=true;
-    policy.healthy_since=tick-12;
+    for (unsigned i=0;i<MOTOR_COUNT;++i) motor_feedback_update(&motor.manager.feedback[i],&stopped,tick,true,&fixture_profile,i);
+    motor.manager.stop_confirmed=0xfff;
+    motor.manager.policy.output.calibrated=true;
+    motor.manager.policy.healthy=true;
+    motor.manager.policy.healthy_since=tick-12;
 }
 
 static void mailbox_test(uint32_t start,bool tick_between)
@@ -161,9 +182,9 @@ static void mailbox_test(uint32_t start,bool tick_between)
     app_motor_remote(1,tick,true,false);
     mailbox=true;bump=tick_between;enqueued=false;
     cycle();
-    assert(enqueued && published.mode==MOTOR_STAND);
-    assert(requested.accepted_ms==start+(tick_between ? 1U : 0U));
-    assert(published.sample_ms==requested.accepted_ms && !pending_target);
+    assert(enqueued && motor.manager.published.mode==MOTOR_STAND);
+    assert(motor.manager.requested.accepted_ms==start+(tick_between ? 1U : 0U));
+    assert(motor.manager.published.sample_ms==motor.manager.requested.accepted_ms && !motor.manager.pending_target);
     mailbox=false;
 }
 
@@ -175,10 +196,10 @@ static void active_mode(motor_mode_t mode, uint32_t start)
     if (mode==MOTOR_MOTION) app_motor_attitude(tick,true);
     assert(app_motor_target(mode,q,0,true));
     cycle();
-    assert(published.mode==mode && stop_epoch==published_stop);
+    assert(motor.manager.published.mode==mode && motor.runtime.stop_epoch==motor.runtime.published_stop);
 }
 
-static void assert_stop(const rs485_bus_t *bus)
+static void assert_stop(const fake_bus_t *bus)
 {
     assert(bus->started && frame_mode(bus)==IM6014_STOP && frame_torque(bus)==0);
     const uint8_t *packet=bus->frame;
@@ -191,37 +212,37 @@ static void attitude_stop_tests(void)
     active_mode(MOTOR_MOTION,1200);
     app_motor_attitude(tick,false);
     app_motor_remote(0,tick,true,false);
-    assert(!app_motor_target(MOTOR_CROUCH,NULL,0,false) && stop_epoch==1U);
+    assert(!app_motor_target(MOTOR_CROUCH,NULL,0,false) && motor.runtime.stop_epoch==1U);
     bus_pass();
     assert_stop(&ports[0]);
     assert_stop(&ports[1]);
     cycle();
-    assert(published.mode==MOTOR_DISABLE);
+    assert(motor.manager.published.mode==MOTOR_DISABLE);
 
     active_mode(MOTOR_MOTION,1300);
     app_motor_remote(0,tick,true,false);
     assert(app_motor_target(MOTOR_CROUCH,NULL,0,false));
     cycle();
-    assert(published.mode==MOTOR_CROUCH && published.crouch_needs_attitude && stop_epoch==0U);
+    assert(motor.manager.published.mode==MOTOR_CROUCH && motor.manager.published.crouch_needs_attitude && motor.runtime.stop_epoch==0U);
     app_motor_attitude(tick,false);
-    assert(stop_epoch==1U && published_stop==0U);
+    assert(motor.runtime.stop_epoch==1U && motor.runtime.published_stop==0U);
     bus_pass();
     assert_stop(&ports[0]);
     assert_stop(&ports[1]);
     app_motor_attitude(tick,true);
     app_motor_remote(2,tick,true,false);
     cycle();
-    assert(published.mode==MOTOR_DISABLE);
-    assert(!published.crouch_needs_attitude && !pending_target);
+    assert(motor.manager.published.mode==MOTOR_DISABLE);
+    assert(!motor.manager.published.crouch_needs_attitude && !motor.manager.pending_target);
 
     active_mode(MOTOR_MOTION,1400);
     app_motor_remote(0,tick,true,false);
     cycle();
-    assert(published.crouch_needs_attitude);
+    assert(motor.manager.published.crouch_needs_attitude);
     /* 在生产编码已完成、begin 即将屏蔽中断时撤销姿态许可。 */
     attitude_race=true;
     assert(service_bus(0,1,false,false));
-    assert(!attitude_race && stop_epoch==1U && !ports[0].started && !ports[1].started);
+    assert(!attitude_race && motor.runtime.stop_epoch==1U && !ports[0].started && !ports[1].started);
     bus_pass();
     assert_stop(&ports[0]);
     assert_stop(&ports[1]);
@@ -235,14 +256,14 @@ static void attitude_stop_tests(void)
         tick+=MOTOR_ATTITUDE_MS+1;
         ports[0].locked=locked!=0;
         /* 有效位尚在，但样本已过期。实际总线发送前的检查仍必须拦截。 */
-        assert(local_limit(MOTOR_CROUCH,tick)==MOTOR_LIMIT_IMU);
-        uint32_t epoch=stop_epoch;
+        assert(local_limit(&motor,MOTOR_CROUCH,tick)==MOTOR_LIMIT_IMU);
+        uint32_t epoch=motor.runtime.stop_epoch;
         bus_pass();
-        assert(stop_epoch==epoch+1);
+        assert(motor.runtime.stop_epoch==epoch+1);
         assert(ports[0].cancels==1 && ports[1].cancels==1);
         assert_stop(&ports[1]);
         if (locked) {
-            assert(ports[0].started==1 && bus_stats[0].recovery==RS485_LOCKED);
+            assert(ports[0].started==1 && motor.runtime.bus_stats[0].recovery==WIRE_LOCKED);
         } else {
             assert_stop(&ports[0]);
         }
@@ -252,16 +273,16 @@ static void attitude_stop_tests(void)
     app_motor_remote(0,tick,true,false);
     cycle();
     im6014_feedback_t running={.mode=IM6014_FOC,.voltage=48,.driver_c=20,.winding_c=20};
-    for (unsigned elapsed=0;elapsed<=motor_profile.crouch_ms;elapsed+=MOTOR_PERIOD_MS) {
+    for (unsigned elapsed=0;elapsed<=fixture_profile.crouch_ms;elapsed+=MOTOR_PERIOD_MS) {
         tick+=MOTOR_PERIOD_MS;
         app_motor_attitude(tick,true);
         app_motor_remote(0,tick,true,false);
         for (unsigned i=0;i<MOTOR_COUNT;++i) {
-            motor_feedback_update(&feedback[i],&running,tick,false,&motor_profile,i);
+            motor_feedback_update(&motor.manager.feedback[i],&running,tick,false,&fixture_profile,i);
         }
         cycle();
     }
-    assert(published.state==MOTOR_HOLD_FOLD && published.crouch_needs_attitude);
+    assert(motor.manager.published.state==MOTOR_HOLD_FOLD && motor.manager.published.crouch_needs_attitude);
     app_motor_attitude(tick,false);
     bus_pass();
     assert_stop(&ports[0]);
@@ -270,12 +291,12 @@ static void attitude_stop_tests(void)
     active_mode(MOTOR_STAND,1600);
     app_motor_attitude(tick,false);
     bus_pass();
-    assert(stop_epoch==0U && frame_mode(&ports[0])==IM6014_FOC);
+    assert(motor.runtime.stop_epoch==0U && frame_mode(&ports[0])==IM6014_FOC);
     app_motor_remote(0,tick,true,false);
     cycle();
     app_motor_attitude(tick,false);
-    assert(published.mode==MOTOR_CROUCH && !published.crouch_needs_attitude && stop_epoch==0U);
-    assert(local_limit(MOTOR_CROUCH,tick)==0U);
+    assert(motor.manager.published.mode==MOTOR_CROUCH && !motor.manager.published.crouch_needs_attitude && motor.runtime.stop_epoch==0U);
+    assert(local_limit(&motor,MOTOR_CROUCH,tick)==0U);
 }
 
 int main(void)
@@ -286,6 +307,8 @@ int main(void)
 
     prime(300);
     float q[MOTOR_COUNT]={.02f};
+    assert(app_motor_write(NULL, sizeof(app_motor_request_t)) == -EINVAL);
+    assert(app_motor_write(q, sizeof(q)) == -EINVAL);
     assert(!app_motor_target(MOTOR_STAND,q,0,true));
     app_motor_remote(2,tick,true,false);
     assert(!app_motor_target(MOTOR_MOTION,q,0,true)); /* IMU uninitialized. */
@@ -295,16 +318,16 @@ int main(void)
     app_motor_remote(2,tick,false,false);
     app_motor_remote(2,tick,true,false);
     cycle();
-    assert(published.mode==MOTOR_DISABLE && !pending_target);
+    assert(motor.manager.published.mode==MOTOR_DISABLE && !motor.manager.pending_target);
     assert(!app_motor_target(MOTOR_CROUCH,NULL,0,true));
 
     prime(500);
     app_motor_remote(1,tick,true,false);
     assert(app_motor_target(MOTOR_STAND,q,0,true));
     cycle();
-    assert(published.mode==MOTOR_STAND);
-    published.rotor_tau[FR_ROLL]=.098f/motor_profile.joint[FR_ROLL].ratio;
-    published.rotor_tau[RL_ROLL]=-.3f/motor_profile.joint[RL_ROLL].ratio;
+    assert(motor.manager.published.mode==MOTOR_STAND);
+    motor.manager.published.rotor_tau[FR_ROLL]=.098f/fixture_profile.joint[FR_ROLL].ratio;
+    motor.manager.published.rotor_tau[RL_ROLL]=-.3f/fixture_profile.joint[RL_ROLL].ratio;
     assert(service_bus(0,1,false,false) && service_bus(1,1,false,false));
     assert(frame_mode(&ports[0])==IM6014_FOC && frame_torque(&ports[0])==19);
     assert(frame_mode(&ports[1])==IM6014_FOC && frame_torque(&ports[1])==-60);
@@ -317,7 +340,7 @@ int main(void)
     assert(service_bus(0,3,false,true));
     assert(frame_mode(&ports[0])==IM6014_STOP);
     cycle();
-    assert(published.mode==MOTOR_DISABLE);
+    assert(motor.manager.published.mode==MOTOR_DISABLE);
 
     prime(530);
     app_motor_remote(1,tick,true,false);
@@ -328,14 +351,14 @@ int main(void)
     app_motor_remote(1,tick,true,true);
     assert(!service_bus(0,2,true,true));
     assert(service_bus(1,2,true,true) && frame_mode(&ports[1])==IM6014_STOP);
-    assert(ports[0].started==1 && bus_stats[0].recovery==RS485_LOCKED);
+    assert(ports[0].started==1 && motor.runtime.bus_stats[0].recovery==WIRE_LOCKED);
 
     prime(550);
     app_motor_remote(1,tick,true,false);
     assert(app_motor_target(MOTOR_STAND,q,0,true)); cycle();
     app_motor_remote(0,tick,true,false);
     cycle();
-    assert(published.mode==MOTOR_CROUCH && published.state==MOTOR_CROUCHING);
+    assert(motor.manager.published.mode==MOTOR_CROUCH && motor.manager.published.state==MOTOR_CROUCHING);
     assert(service_bus(0,1,false,false) && frame_mode(&ports[0])==IM6014_FOC);
 
     prime(601);
@@ -344,24 +367,25 @@ int main(void)
     cycle();
     race=true;
     assert(service_bus(0,1,false,false));
-    assert(!ports[0].started && stop_epoch!=published_stop);
+    assert(!ports[0].started && motor.runtime.stop_epoch!=motor.runtime.published_stop);
 
     prime(900);
     app_motor_remote(2,tick,true,false);
     app_motor_attitude(tick,true);
     assert(app_motor_target(MOTOR_MOTION,q,0,true));
     cycle();
-    assert(published.mode==MOTOR_MOTION);
+    assert(motor.manager.published.mode==MOTOR_MOTION);
     tick+=9;
     assert(!app_motor_target(MOTOR_MOTION,q,0,false));
     app_motor_attitude(tick,false);
     cycle();
-    assert(published.mode==MOTOR_DISABLE && (published.reason&MOTOR_LIMIT_IMU));
+    assert(motor.manager.published.mode==MOTOR_DISABLE && (motor.manager.published.reason&MOTOR_LIMIT_IMU));
 
     prime(1100);
-    published.sample_ms=1096;
-    published.feedback_mask=0;
-    app_motor_observe();
+    motor.manager.published.sample_ms=1096;
+    motor.manager.published.feedback_mask=0;
+    app_motor_observation_t app_motor_observation;
+    assert(app_motor_read(&app_motor_observation, sizeof(app_motor_observation)) > 0);
     assert(app_motor_observation.raw_observed_ms==1100 && app_motor_observation.control_sample_ms==1096);
     assert(app_motor_observation.raw_usable==0xfff && app_motor_observation.valid==0);
     puts("PASS actual motor APP: snapshot clock/mailbox wrap, local permission, stale attitude, two STOP frames, SD race, epoch and O01 domains");

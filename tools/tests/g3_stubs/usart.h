@@ -1,10 +1,7 @@
 #ifndef G3_FAKE_UART_H
 #define G3_FAKE_UART_H
-#include <stdbool.h>
-#include <stdint.h>
-typedef enum { HAL_OK,HAL_ERROR } HAL_StatusTypeDef;
-typedef enum { HAL_DMA_STATE_READY,HAL_DMA_STATE_BUSY } HAL_DMA_StateTypeDef;
-typedef struct { HAL_DMA_StateTypeDef state; uint32_t left; bool pending_tc; } DMA_HandleTypeDef;
+#include "main.h"
+
 typedef struct { DMA_HandleTypeDef *hdmarx; int RxState; int event; } UART_HandleTypeDef;
 extern UART_HandleTypeDef huart5;
 extern uint32_t irq;

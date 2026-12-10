@@ -1,0 +1,5 @@
+ID,Dot 起点,阶段 R.1 生产实现,复验证据,Codex 结果
+R-A01,OPEN,五个模块各有自身静态对象与 const Ops/Config；H 内类型；BSP 的 DMA 缓冲和 O01 ABI 由对象引用唯一存储,五档 ELF 局部符号和入口间接调用；RS485/BMI088/SBUS/RTT/实际观察夹具,离线通过待 Dot
+R-A02,OPEN,app_init 注入 Observer 周期推进及 O01 计数读取；注册检查固定绑定,真实 Observer 周期调用计数 23 次；实际 DWT/观察原始帧等同；反汇编和生成 schema,离线通过待 Dot
+B-01,PARTIAL,阶段 R 的四 APP 加 R.1 的五个有状态 BSP/Component,私有对象与实际 Ops,离线通过待 Dot
+B-02,PARTIAL,保持通道值且关闭 Observer 和 Telemetry 的两处跨层直调,装配夹具和私有间接调用,离线通过待 Dot

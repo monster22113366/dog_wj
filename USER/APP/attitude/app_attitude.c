@@ -1,51 +1,58 @@
 #include "app_attitude.h"
 
-#include "app_motor.h"
-#include "bmi088.h"
-#include "dwt.h"
-#include "eskf.h"
-#include "main.h"
-
+#include <errno.h>
 #include <math.h>
-#include <rtthread.h>
 #include <string.h>
 
-/* Signed 1-based sensor axes for body X/Y/Z. Calibrate the actual installation. */
-static const int8_t mount_axes[3]={1,2,3};
-static const bool mount_verified=false;
-static const bool tilt_limit_verified=false;
-static const float motion_min_up_z=.70f; /* Candidate cos(tilt), disabled until the envelope is measured. */
+/* 机体 X/Y/Z 分别取带符号的传感器轴，需实机确认。 */
+static const attitude_config_t attitude_config = {
+    .mount_axes = {1, 2, 3},
+    .mount_verified = false,
+    .tilt_limit_verified = false,
+    .motion_min_up_z = .70f
+};
 
 enum { SAMPLE_MAX_MS=8, INIT_WINDOW_MS=350, ASSOCIATE_MS=3 };
-typedef struct {
-    eskf_t filter;
-    app_attitude_snapshot_t out;
-    uint32_t gyro_cycles, accel_cycles, init_start, n_gyro, n_accel;
-    float sum_gyro[3], sum_accel[3];
-    bool accel_pending, gyro_saturated, accel_saturated;
-} attitude_t;
+static int attitude_read(attitude_t *self, void *buf, size_t size);
+static const attitude_ops_t attitude_ops = { .read = attitude_read };
+static attitude_t attitude;
 
-static struct rt_event events;
-static app_attitude_snapshot_t published;
-app_attitude_snapshot_t app_attitude_o01;
+static attitude_start_fn lower_start;
+static attitude_poll_fn lower_poll;
+static attitude_stats_fn lower_stats;
+static attitude_safety_fn notify_motor;
+static uint32_t (*lower_clock_ms)(void);
+static uint32_t (*lower_cycles)(void);
 
-static void wake(void) { rt_event_send(&events,1U); }
+static void wake(void) { rt_event_send(&attitude.runtime.events, 1U); }
 static void delay(uint32_t ms) { rt_thread_mdelay((rt_int32_t)ms); }
 
-bool app_attitude_init(void)
+bool app_attitude_register(attitude_start_fn start, attitude_poll_fn poll, attitude_stats_fn stats,
+                           attitude_safety_fn safety, uint32_t (*clock_ms)(void),
+                           uint32_t (*cycles)(void), uint32_t core_hz)
 {
-    return rt_event_init(&events,"bmi088",RT_IPC_FLAG_PRIO)==RT_EOK;
+    if (!start || !poll || !stats || !safety || !clock_ms || !cycles || core_hz == 0U) return false;
+    attitude.ops = &attitude_ops;
+    attitude.manager.config = &attitude_config;
+    attitude.runtime.core_hz = core_hz;
+    lower_start = start;
+    lower_poll = poll;
+    lower_stats = stats;
+    notify_motor = safety;
+    lower_clock_ms = clock_ms;
+    lower_cycles = cycles;
+    return rt_event_init(&attitude.runtime.events, "bmi088", RT_IPC_FLAG_PRIO) == RT_EOK;
 }
 
-static void transform(float out[3],const float sensor[3])
+static void transform(const int8_t axes[3], float out[3], const float sensor[3])
 {
     for (unsigned i=0;i<3;++i) {
-        int8_t axis=mount_axes[i];
+        int8_t axis=axes[i];
         out[i]=axis<0 ? -sensor[-axis-1] : sensor[axis-1];
     }
 }
 
-static void clear_window(attitude_t *s)
+static void clear_window(attitude_manager_t *s)
 {
     s->n_gyro=s->n_accel=0;
     memset(s->sum_gyro,0,sizeof(s->sum_gyro));
@@ -57,7 +64,7 @@ static float norm(const float v[3])
     return sqrtf(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]);
 }
 
-static void try_initialize(attitude_t *s, const bmi088_sample_t *sample)
+static void try_initialize(attitude_manager_t *s, const bmi088_sample_t *sample)
 {
     app_attitude_snapshot_t *o=&s->out;
     if (!o->gyro_valid || !o->accel_valid || norm(o->gyro)>.12f ||
@@ -93,7 +100,7 @@ static void try_initialize(attitude_t *s, const bmi088_sample_t *sample)
     }
 }
 
-static void process(attitude_t *s,const bmi088_sample_t *sample)
+static void process(attitude_manager_t *s, const bmi088_sample_t *sample, uint32_t core_hz)
 {
     app_attitude_snapshot_t *o=&s->out;
     uint32_t gap=sample->cycles-s->gyro_cycles;
@@ -104,7 +111,7 @@ static void process(attitude_t *s,const bmi088_sample_t *sample)
             ++o->resets;
         }
         memcpy(o->raw_gyro,sample->value,sizeof(o->raw_gyro));
-        transform(o->gyro,sample->value);
+        transform(s->config->mount_axes,o->gyro,sample->value);
         s->gyro_cycles=sample->cycles;
         o->gyro_ms=sample->ms;
         s->gyro_saturated=sample->saturated;
@@ -112,7 +119,7 @@ static void process(attitude_t *s,const bmi088_sample_t *sample)
         ++o->gyro_samples;
     } else {
         memcpy(o->raw_accel,sample->value,sizeof(o->raw_accel));
-        transform(o->accel,sample->value);
+        transform(s->config->mount_axes,o->accel,sample->value);
         s->accel_cycles=sample->cycles;
         s->accel_pending=true;
         o->temperature=sample->temperature;
@@ -132,15 +139,15 @@ static void process(attitude_t *s,const bmi088_sample_t *sample)
         return;
     }
     if (sample->sensor==BMI088_GYRO &&
-        !eskf_predict(&s->filter,o->gyro,(float)gap/(float)SystemCoreClock)) {
+        !eskf_predict(&s->filter,o->gyro,(float)gap/(float)core_hz)) {
         s->filter.valid=false;
         ++o->resets;
     }
-    /* Associate each accel with the first prediction at or after that edge. */
+    /* 每个加速度样本配对其边沿当时或之后的第一次预测。 */
     uint32_t age=s->gyro_cycles-s->accel_cycles;
     if (s->filter.valid && s->accel_pending && age<0x80000000U) {
         s->accel_pending=false;
-        if (age <= (SystemCoreClock/1000U)*ASSOCIATE_MS && o->accel_valid) {
+        if (age <= (core_hz/1000U)*ASSOCIATE_MS && o->accel_valid) {
             if (eskf_accel(&s->filter,o->accel)==ESKF_ACCEPTED) ++o->updates;
             else ++o->rejections;
         } else {
@@ -149,13 +156,13 @@ static void process(attitude_t *s,const bmi088_sample_t *sample)
     }
 }
 
-static void publish(attitude_t *s, uint32_t cycles)
+static void publish(attitude_manager_t *s, uint32_t cycles)
 {
-    uint32_t now=HAL_GetTick();
+    uint32_t now=lower_clock_ms();
     app_attitude_snapshot_t *o=&s->out;
     o->gyro_age_ms=o->gyro_samples ? now-o->gyro_ms : UINT32_MAX;
     o->accel_age_ms=o->accel_samples ? now-o->accel_ms : UINT32_MAX;
-    bmi088_stats_t status=bmi088_stats();
+    bmi088_stats_t status=lower_stats();
     o->gyro_valid=o->gyro_age_ms<=SAMPLE_MAX_MS && !s->gyro_saturated && status.status==BMI088_RUNNING;
     o->accel_valid=o->accel_age_ms<=SAMPLE_MAX_MS && !s->accel_saturated && status.status==BMI088_RUNNING;
     if (!o->gyro_valid || !o->accel_valid) {
@@ -165,7 +172,7 @@ static void publish(attitude_t *s, uint32_t cycles)
         clear_window(s);
     }
     o->eskf_valid=s->filter.valid;
-    o->mount_verified=mount_verified;
+    o->mount_verified=s->config->mount_verified;
     o->status=status.status;
     o->spi_errors=status.spi_error;
     o->spi_timeouts=status.timeouts;
@@ -174,8 +181,8 @@ static void publish(attitude_t *s, uint32_t cycles)
     memcpy(o->quaternion,s->filter.q,sizeof(o->quaternion));
     memcpy(o->bias,s->filter.bias,sizeof(o->bias));
     eskf_gravity(&s->filter,o->gravity_body);
-    o->tilt_fault=o->eskf_valid && mount_verified && tilt_limit_verified &&
-                  -o->gravity_body[2]<motion_min_up_z;
+    o->tilt_fault=o->eskf_valid && s->config->mount_verified && s->config->tilt_limit_verified &&
+                  -o->gravity_body[2]<s->config->motion_min_up_z;
     for (unsigned i=0;i<6;++i) o->covariance[i]=s->filter.P[i][i];
     o->dt=s->filter.dt;
     o->nis=s->filter.nis;
@@ -183,55 +190,52 @@ static void publish(attitude_t *s, uint32_t cycles)
     o->accel_norm=s->filter.accel_norm;
     o->r_scale=s->filter.r_scale;
     o->correction=s->filter.update;
-    /* Freshness and installation gate G3 motion. Rejected accel updates alone do not. */
+    /* 运动许可要求数据新鲜、安装已确认。单次拒绝加速度观测不撤销许可。 */
     uint32_t older=o->gyro_age_ms>=o->accel_age_ms ? o->gyro_ms : o->accel_ms;
-    app_motor_attitude(older,o->eskf_valid && o->gyro_valid && o->accel_valid &&
+    notify_motor(older,o->eskf_valid && o->gyro_valid && o->accel_valid &&
                       o->mount_verified && !o->tilt_fault);
-    o->work_cycles=dwt_elapsed_cycles(cycles);
+    o->work_cycles=lower_cycles()-cycles;
     rt_enter_critical();
-    published=*o;
+    s->published=*o;
     rt_exit_critical();
 }
 
 void app_attitude_thread(void *parameter)
 {
     (void)parameter;
-    static attitude_t state;
-    eskf_reset(&state.filter,eskf_default);
-    if (!bmi088_start(delay,wake)) {
-        publish(&state,dwt_get_cycles());
+    attitude_manager_t *state = &attitude.manager;
+    eskf_reset(&state->filter,eskf_default);
+    if (!lower_start(delay,wake)) {
+        publish(state,lower_cycles());
         for (;;) rt_thread_mdelay(1000);
     }
     for (;;) {
-        uint32_t cycles=dwt_get_cycles();
+        uint32_t cycles=lower_cycles();
         bmi088_sample_t sample;
-        if (bmi088_poll(&sample)) process(&state,&sample);
-        publish(&state,cycles);
+        if (lower_poll(&sample)) process(state, &sample, attitude.runtime.core_hz);
+        publish(state,cycles);
         rt_uint32_t event;
-        rt_event_recv(&events,1U,RT_EVENT_FLAG_OR|RT_EVENT_FLAG_CLEAR,2,&event);
+        rt_event_recv(&attitude.runtime.events,1U,RT_EVENT_FLAG_OR|RT_EVENT_FLAG_CLEAR,2,&event);
     }
 }
 
-app_attitude_snapshot_t app_attitude_snapshot(void)
+static int attitude_read(attitude_t *self, void *buf, size_t size)
 {
+    if (!buf || size != sizeof(app_attitude_snapshot_t)) return -EINVAL;
     rt_enter_critical();
-    app_attitude_snapshot_t out=published;
-    uint32_t now=HAL_GetTick();
+    app_attitude_snapshot_t out=self->manager.published;
+    uint32_t now=lower_clock_ms();
     rt_exit_critical();
     out.gyro_age_ms=out.gyro_samples ? now-out.gyro_ms : UINT32_MAX;
     out.accel_age_ms=out.accel_samples ? now-out.accel_ms : UINT32_MAX;
     out.gyro_valid &= out.gyro_age_ms<=SAMPLE_MAX_MS;
     out.accel_valid &= out.accel_age_ms<=SAMPLE_MAX_MS;
     out.eskf_valid &= out.gyro_valid && out.accel_valid;
-    return out;
+    memcpy(buf, &out, sizeof(out));
+    return (int)size;
 }
 
-void app_attitude_observe(void)
+int app_attitude_read(void *buf, size_t size)
 {
-    app_attitude_o01=app_attitude_snapshot();
-    float *q=app_attitude_o01.quaternion;
-    float w=q[0], x=q[1], y=q[2], z=q[3];
-    app_attitude_o01.euler[0]=atan2f(2*(w*x+y*z),1-2*(x*x+y*y));
-    app_attitude_o01.euler[1]=asinf(fminf(1,fmaxf(-1,2*(w*y-z*x))));
-    app_attitude_o01.euler[2]=atan2f(2*(w*z+x*y),1-2*(y*y+z*z));
+    return attitude.ops->read(&attitude, buf, size);
 }

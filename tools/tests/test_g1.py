@@ -37,14 +37,15 @@ class G1Test(unittest.TestCase):
         transport = user / 'Component/transport'
         segger = user / 'Component/SEGGER_RTT/RTT'
         telemetry = user / 'Component/telemetry'
-        periodic = user / 'APP/scheduler'
+        periodic = user / 'Component/periodic'
         compile_command = [
             os.environ.get('CC', 'cc'), '-std=gnu11', '-Wall', '-Wextra', '-Werror',
             '-D_sdata=g1_data_start', '-D_edata=g1_data_end',
         ]
-        for inc in (cls.generated, transport, segger, telemetry, periodic, user / 'APP/system',
+        for inc in (ROOT / 'tools/tests/g3_stubs', cls.generated, transport, segger, telemetry, periodic, user / 'APP/observer',
                     user / 'BSP/dwt', user / 'APP/motor', user / 'Component/im6014',
-                    user / 'APP/attitude', user / 'APP/remote', user / 'Component/sbus',
+                    user / 'APP/attitude', user / 'BSP/bmi088', user / 'Component/eskf',
+                    user / 'APP/remote', user / 'Component/sbus',
                     user / 'BSP/sbus_uart'):
             compile_command += ['-I', inc]
         exe = cls.directory / 'g1_logic'
@@ -100,7 +101,7 @@ class G1Test(unittest.TestCase):
 
     def test_thread_registration_with_and_without_probe(self):
         user = ROOT / 'USER'
-        registry = user / 'APP/scheduler'
+        registry = user / 'APP/thread'
         exe = self.directory / 'g1_threads'
         for flags in ([], ['-DG1_SELF_TEST']):
             command(os.environ.get('CC', 'cc'), '-std=gnu11', '-Wall', '-Wextra', '-Werror', *flags,

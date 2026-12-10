@@ -78,8 +78,8 @@ def verify(build):
         g2_selftest = any('-DG2_SELF_TEST' in c['command'] for c in commands)
         assert ('g2_probe' in sym) == g2_selftest and ('g2_test_poll' in sym) == g2_selftest
         assert all(name in sym for name in ('app_motor_control_thread', 'app_motor_bus_thread',
-                                            'im6014_read', 'pd_torque'))
-        assert ('im6014_write_limited' if g3 else 'im6014_encode') in sym
+                                            'im6014_take', 'pd_torque'))
+        assert ('im6014_encode_limited' if g3 else 'im6014_encode') in sym
     if g3:
         resources.extend([('g3rc_stack', 1536, 'DTCM'), ('g3imu_stack', 3072, 'DTCM')])
         dma = [('buffers',128), ('bmi088_tx',32), ('bmi088_rx',32), ('sbus_dma',128)]
@@ -93,7 +93,7 @@ def verify(build):
         self_g3 = any('-DG3_SELF_TEST' in c['command'] for c in commands)
         assert ('g3_self_test_result' in sym) == self_g3
         assert all(name in sym for name in ('eskf_accel','eskf_predict','bmi088_poll','sbus_uart_read',
-                                            'app_attitude_thread','app_remote_thread','im6014_write_limited'))
+                                            'app_attitude_thread','app_remote_thread','im6014_encode_limited'))
     if selftest:
         resources.append(('g1probe_stack', 1024, 'DTCM'))
     assert ('g1probe_thread' in sym) == selftest and ('app_probe_thread' in sym) == selftest
@@ -102,7 +102,7 @@ def verify(build):
         assert addr[name] % 8 == 0 and origin <= addr[name] <= origin + capacity - size
         assert sym[name][1] == size
     assert 'rt_thread_create' not in sym and 'rt_malloc' not in sym and 'rt_thread_control' not in sym
-    assert all(name in sym for name in ('app_threads_prepare', 'o01_thread', 'app_observer_thread',
+    assert all(name in sym for name in ('app_threads_register', 'app_threads_start', 'app_init_start', 'o01_thread', 'app_observer_thread',
                                          'rt_thread_init', 'rt_system_scheduler_start', 'rt_tick_increase',
                                          'telemetry_snapshot', 'telemetry_encode', 'rt_thread_idle_init'))
     assert ('rtt_transport_read' in sym) == selftest
@@ -166,8 +166,34 @@ def verify(build):
                         ('buffers', 'USART2_IRQHandler', 'USART3_IRQHandler')))
     first = asm('rt_hw_context_switch_to').lower()
     assert all(op in first for op in ('msp', 'cpsie', 'dsb', 'isb'))
-    prepare = asm('app_threads_prepare')
-    assert prepare.index('rt_thread_init') < prepare.index('rt_thread_startup')
+    assert 'rt_thread_init' in asm('app_threads_register')
+    assert 'rt_thread_startup' in asm('app_threads_start')
+    init = asm('app_init_start')
+    startup = [init.index('<' + name + '>') for name in (
+        'rtt_transport_register', 'telemetry_register', 'rt_system_scheduler_init', 'bmi088_register', 'im6014_register', 'app_motor_register', 'app_attitude_register',
+        'app_remote_register', 'app_observer_register', 'rs485_register', 'sbus_uart_register',
+        'app_threads_register', 'app_threads_start', 'rt_thread_idle_init', 'bsp_rtos_start')]
+    # Release 可把条件跳转的各基本块重排，完整路径由宿主装配夹具复验。
+    if any('-O0' in c['command'] for c in commands):
+        assert startup == sorted(startup)
+    assert all(sym[name][2].islower() for name in ('motor', 'attitude', 'remote', 'observer',
+                                                  'bmi088', 'sbus_uart', 'rs485', 'rtt', 'telemetry'))
+    ops_symbols = ('bmi088_ops', 'sbus_uart_ops', 'rs485_ops', 'rtt_ops', 'telemetry_ops')
+    assert all(sym[name][2] == 'r' for name in ops_symbols)
+    entries = ('bmi088_start', 'bmi088_poll', 'bmi088_stats', 'sbus_uart_read', 'sbus_uart_stats',
+               'rs485_begin', 'rs485_take', 'rs485_cancel', 'rs485_status', 'rs485_ready',
+               'rs485_reject_response', 'rs485_rx_ms', 'rtt_transport_write', 'rtt_transport_stats',
+               'telemetry_poll')
+    if selftest:
+        entries += ('rtt_transport_read',)
+    for name in entries:
+        assert re.search(r'\bbl?x(?:\.\w+)?\s+(?:r\d+|ip)\b', asm(name)), name
+    observer = asm('app_observer_thread')
+    assert '<telemetry_poll>' not in observer
+    assert re.search(r'\bblx\s+r\d+\b', observer)
+    assert all(fn not in asm('poll') for fn in ('<dwt_get_cycles>', '<dwt_elapsed_cycles>'))
+    assert re.search(r'\bblx\s+r\d+\b', asm('poll'))
+    assert not ({'rs485_bus', 'app_runtime_start', 'motor_profile'} & sym.keys())
     if selftest:
         assert 'rtt_transport_write' not in asm('app_probe_thread')
     headers = run('arm-none-eabi-readelf', '-lW', elf)
@@ -179,7 +205,8 @@ def verify(build):
     for name in (*rtt_objects, *(name for name, _, _ in resources), 'o01_thread',
                  '_estack', 'PendSV_Handler', 'HardFault_Handler', 'SVC_Handler', 'SysTick_Handler'):
         print(f'{name:22} 0x{addr[name]:08x} {sym[name][1]:5} bytes')
-    print(headers, reset, systick, prepare, first, exceptions, sep='\n\n')
+    print(headers, reset, systick, init, asm('app_threads_register'),
+          asm('app_threads_start'), first, exceptions, sep='\n\n')
     if selftest:
         for name in (('wait_until',) if 'wait_until' in sym else ('app_probe_thread', 'app_observer_thread')):
             fp = asm(name)

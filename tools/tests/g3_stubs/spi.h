@@ -1,10 +1,7 @@
 #ifndef G3_FAKE_SPI_H
 #define G3_FAKE_SPI_H
-#include <stdint.h>
+#include "main.h"
 
-typedef enum { HAL_OK, HAL_ERROR } HAL_StatusTypeDef;
-typedef enum { HAL_DMA_STATE_READY, HAL_DMA_STATE_BUSY } HAL_DMA_StateTypeDef;
-typedef struct { HAL_DMA_StateTypeDef state; } DMA_HandleTypeDef;
 typedef struct { DMA_HandleTypeDef *hdmarx,*hdmatx; int ready; } SPI_HandleTypeDef;
 extern SPI_HandleTypeDef hspi2;
 extern uint32_t SystemCoreClock, irq;

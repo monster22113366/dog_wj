@@ -5,7 +5,7 @@
 #include "SEGGER_RTT.h"
 #include "SEGGER_RTT_Conf.h"
 #include "app_periodic.h"
-#include "app_runtime.h"
+#include "app_observer.h"
 #include "dwt.h"
 #include "app_motor.h"
 #include "app_attitude.h"
@@ -51,7 +51,7 @@ static uint8_t test_buffer[BUFFER_SIZE_UP];
 
 static void transport_test(void)
 {
-    rtt_transport_init();
+    rtt_transport_register();
     assert(strcmp(_SEGGER_RTT.acID, "SEGGER RTT") == 0);
     assert(rtt_transport_stats().up_free == BUFFER_SIZE_UP - 1U);
     assert(((uintptr_t)&_SEGGER_RTT & 31U) == 0U);
@@ -90,7 +90,7 @@ static void telemetry_test(FILE *output)
 {
     uint32_t ms = 0U;
     cycles = UINT32_MAX - 5000000U;
-    telemetry_init(rtt_transport_write, NULL, 550000000U);
+    assert(telemetry_register(rtt_transport_write, NULL, dwt_get_cycles, 550000000U));
     app_runtime_stats.core_hz = 550000000U;
     app_runtime_stats.started = 1U;
     for (unsigned i = 0; i < 40U; ++i) {

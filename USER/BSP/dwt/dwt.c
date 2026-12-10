@@ -2,7 +2,7 @@
 
 #include "stm32h7xx.h"
 
-/* CoreSight software lock status; this CMSIS version has no DWT LSR masks. */
+/* CoreSight 软件锁状态位。当前 CMSIS 未提供 DWT LSR 掩码。 */
 #define DWT_LSR_LOCKED (1UL << 1)
 #define DWT_LAR_UNLOCK_KEY 0xC5ACCE55UL
 
@@ -14,7 +14,7 @@ void dwt_init(void)
     if ((DWT->LSR & DWT_LSR_LOCKED) != 0U) {
         DWT->LAR = DWT_LAR_UNLOCK_KEY;
     }
-    /* Preserve the free-running count, including when a debugger enabled it. */
+    /* 保留自由运行计数，包含调试器已启用计数器的情形。 */
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
     __DSB();
     __ISB();

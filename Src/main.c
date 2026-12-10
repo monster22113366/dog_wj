@@ -27,7 +27,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "system.h"
-#include "app_runtime.h"
+#include "app_init.h"
 #ifdef S01_SELF_TEST
 #include "s01_test.h"
 #endif
@@ -104,7 +104,7 @@ int main(void)
 #ifdef S01_SELF_TEST
   s01_test_run();
 #endif
-  app_runtime_start();
+  app_init_start();
   /* USER CODE END 2 */
 
   /* Infinite loop */

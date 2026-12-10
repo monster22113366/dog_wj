@@ -39,7 +39,7 @@ static inline uint16_t telemetry_crc16(const uint8_t *data, size_t length) {
     }
     return crc;
 }
-/* Caller supplies space for the checked payload size plus the 20-byte V1 overhead. */
+/* 调用者需为校验后的载荷及 20 字节 V1 帧开销提供空间。 */
 static inline uint8_t *wire_header(uint8_t *frame, uint8_t group, uint16_t length,
                                    uint32_t sequence, uint64_t timestamp_us) {
     uint8_t *p = frame;

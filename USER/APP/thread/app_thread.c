@@ -11,22 +11,14 @@
 #include "app_thread.def"
 #undef THREAD
 
-static const struct {
-    struct rt_thread *thread;
-    const char *name;
-    void (*entry)(void *);
-    rt_uint8_t *stack;
-    rt_uint32_t size;
-    rt_uint8_t priority;
-    rt_uint32_t slice;
-} app_threads[] = {
+static const app_thread_resource_t app_threads[] = {
 #define THREAD(id, entry, bytes, priority, slice, memory) \
     { &id##_thread, #id, entry, id##_stack, sizeof(id##_stack), priority, slice },
 #include "app_thread.def"
 #undef THREAD
 };
 
-rt_err_t app_threads_prepare(void)
+rt_err_t app_threads_register(void)
 {
     for (rt_size_t i = 0; i < sizeof(app_threads) / sizeof(app_threads[0]); ++i) {
         rt_err_t result = rt_thread_init(app_threads[i].thread, app_threads[i].name,
@@ -36,6 +28,11 @@ rt_err_t app_threads_prepare(void)
             return result;
         }
     }
+    return RT_EOK;
+}
+
+rt_err_t app_threads_start(void)
+{
     for (rt_size_t i = 0; i < sizeof(app_threads) / sizeof(app_threads[0]); ++i) {
         rt_err_t result = rt_thread_startup(app_threads[i].thread);
         if (result != RT_EOK) {

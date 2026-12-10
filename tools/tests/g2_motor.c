@@ -1,5 +1,5 @@
-#include "app_motor.h"
-#include "app_runtime.h"
+#include "app_motor.c"
+#include "app_observer.h"
 #include "app_attitude.h"
 #include "app_remote.h"
 #include "pd.h"
@@ -183,7 +183,7 @@ static void calibrate_ok(motor_policy_t *p, uint32_t now)
 static void policy_test(void)
 {
     motor_policy_t p;
-    motor_policy_init(&p, &motor_profile);
+    motor_policy_init(&p, &motor_config);
     assert(!p.verified && !p.mapped);
     motor_policy_step(&p, motors, 0, NULL, true, false);
     assert(p.output.state == MOTOR_INHIBITED && !p.output.calibrated);
@@ -348,9 +348,11 @@ typedef struct {
     uint8_t reply[IM6014_RESPONSE_SIZE];
 } mock_link_t;
 
-static bool motor_begin(void *context, const uint8_t *tx, size_t tx_size, size_t rx_size)
+static mock_link_t mock[MOTOR_BUSES];
+
+static bool motor_begin(unsigned channel, const uint8_t *tx, size_t tx_size, size_t rx_size)
 {
-    mock_link_t *m = context;
+    mock_link_t *m = &mock[channel];
     if (m->pending) return false;
     assert(tx_size == sizeof(stop_vector) && rx_size == sizeof(response_vector));
     assert(tx[0] == 0xfe && tx[1] == 0xee && (tx[2] & 0x0f) <= IM6014_MAX_ID);
@@ -376,31 +378,42 @@ static bool motor_begin(void *context, const uint8_t *tx, size_t tx_size, size_t
     return true;
 }
 
-static im6014_transfer_t motor_read(void *context, uint8_t *rx, size_t size, bool *tx_complete)
+static wire_result_t mock_read(unsigned channel, uint8_t *rx, size_t size, bool *tx_complete)
 {
-    mock_link_t *m = context;
-    if (!m->pending) return IM6014_PENDING;
+    mock_link_t *m = &mock[channel];
+    if (!m->pending) return WIRE_PENDING;
     assert(size == sizeof(m->reply));
     memcpy(rx, m->reply, size);
     *tx_complete = true;
     m->pending = false;
-    return IM6014_RECEIVED;
+    return WIRE_RECEIVED;
+}
+
+static void no_action(unsigned channel) { (void)channel; }
+static bool mock_ready(unsigned channel) { return !mock[channel].pending; }
+static wire_status_t mock_status(unsigned channel) { return mock_ready(channel) ? WIRE_IDLE : WIRE_ACTIVE; }
+static uint32_t mock_stamp(unsigned channel) { return channel; }
+
+static bool encode_and_send(unsigned channel, const im6014_command_t *cmd, uint16_t counts)
+{
+    uint8_t frame[IM6014_REQUEST_SIZE];
+    return im6014_encode_limited(cmd, frame, counts) && im6014_begin(channel, frame);
 }
 
 static void integer_limit_test(void)
 {
     const float limits[]={ .098f,.300f,.0001f,32767.0f/2560.0f,32768.0f/2560.0f };
     const float ratios[]={38.0f/3.0f,38.0f/3.0f,38.0f/3.0f,1.0f,1.0f};
-    mock_link_t mock={0};
-    im6014_link_t link={.context=&mock,.begin=motor_begin,.take=motor_read};
+    memset(mock, 0, sizeof(mock));
+    assert(im6014_register(motor_begin, mock_read, no_action, no_action, mock_ready, mock_status, mock_stamp));
     for (unsigned i=0;i<sizeof(limits)/sizeof(*limits);++i) {
         uint16_t bound=motor_torque_bound(limits[i],ratios[i]);
         for (int direction=-1;direction<=1;direction+=2) {
             im6014_command_t cmd={.id=0,.mode=IM6014_FOC,.torque=direction*limits[i]/ratios[i]};
-            assert(im6014_write_limited(&link,&cmd,bound));
-            assert(fabs(mock.torque/2560.0*ratios[i]) <= (double)limits[i]);
-            assert(mock.torque==(direction==1 && bound==32768 ? 32767 : direction*bound));
-            mock.pending=false;
+            assert(encode_and_send(0,&cmd,bound));
+            assert(fabs(mock[0].torque/2560.0*ratios[i]) <= (double)limits[i]);
+            assert(mock[0].torque==(direction==1 && bound==32768 ? 32767 : direction*bound));
+            mock[0].pending=false;
         }
         if (i==0) assert(bound==19);
         if (i==1) assert(bound==60);
@@ -412,11 +425,7 @@ static void integrated_round(motor_policy_t *p, uint32_t now, motor_target_t *ta
 {
     motor_policy_step(p, motors, now, target, fold, false);
     const motor_profile_t *cfg = p->profile;
-    mock_link_t mock[MOTOR_BUSES] = {0};
-    im6014_link_t link[MOTOR_BUSES] = {
-        { .context = &mock[0], .begin = motor_begin, .take = motor_read },
-        { .context = &mock[1], .begin = motor_begin, .take = motor_read },
-    };
+    memset(mock, 0, sizeof(mock));
     for (unsigned i = 0; i < 6; ++i) {
         for (unsigned b = 0; b < MOTOR_BUSES; ++b) {
             unsigned j = 6 * b + i;
@@ -424,16 +433,18 @@ static void integrated_round(motor_policy_t *p, uint32_t now, motor_target_t *ta
                 .id = cfg->joint[j].id, .mode = p->output.mode ? IM6014_FOC : IM6014_STOP,
                 .watchdog = p->output.mode != MOTOR_DISABLE, .torque = p->output.rotor_tau[j],
             };
-            assert(im6014_write_limited(&link[b], &cmd, p->torque_counts[j]));
-            assert(!im6014_write_limited(&link[b], &cmd, p->torque_counts[j]));
+            assert(encode_and_send(b, &cmd, p->torque_counts[j]));
+            assert(!encode_and_send(b, &cmd, p->torque_counts[j]));
         }
         for (unsigned b = 0; b < MOTOR_BUSES; ++b) {
             unsigned j = 6 * b + i;
             im6014_decode_t decode;
             bool sent;
             im6014_feedback_t value;
-            assert(im6014_read(&link[b], cfg->joint[j].id, &value,
-                               &decode, &sent) == IM6014_RECEIVED);
+            uint32_t receive_ms;
+            assert(im6014_take(b, cfg->joint[j].id, &value,
+                               &decode, &sent, &receive_ms) == WIRE_RECEIVED);
+            assert(receive_ms == b);
             assert(decode == IM6014_OK && sent && mock[b].received_id == i);
             motor_feedback_update(&motors[j], &value, now, p->output.mode==MOTOR_DISABLE, cfg, j);
         }
