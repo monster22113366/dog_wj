@@ -1,0 +1,6 @@
+编号,等级,状态,生产改动,定向复验,证据
+HW-R01.1-P2-01,P2,离线修复通过待Dot复验,快照复制后按 STOP epoch 统一结算并提交诊断,发布前 4/0x2000；发布后保留 1/0；双路 STOP,original-decode.log；current-decode.log；current-run.log
+HW-R01-P2-03,P2,残余场景离线修复通过,同一缺口不重复统计,保留超时 2/0x4000；连续两次 RTT 丢帧后诊断仍可解码,current-decode.log；dot-regressions.log
+HW-R01-P2-01,P2,历史关闭回归通过,沿用 HW-R01.1,5/6/7 ms；无效续租不推进 ACK 或延租,g4.log；dot-regressions.log
+HW-R01-P2-02,P2,历史关闭回归通过,沿用 HW-R01.1,独立 RNG 夹具重放与 20 ms 边界,dot-regressions.log
+G4.1-O01-01,P2,已接受遗留,无,不属于本轮整改,HW-R01.1 独立审核报告

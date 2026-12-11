@@ -84,7 +84,12 @@ static void update(unsigned remote)
             .voltage = 48, .driver_c = 20, .winding_c = 30,
             .position = joint->sign * joint->ratio * simulated_q[i],
         };
-        motor_feedback_update(&motor.manager.feedback[i], &feedback, tick, feedback.mode == IM6014_STOP, &g4_profile, i);
+        motor_bus_t transaction = {
+            .sent_stop = feedback.mode == IM6014_STOP,
+            .sent_entry = motor.manager.published.state == MOTOR_ENTER_FOC,
+            .tx_epoch = motor.runtime.stop_epoch,
+        };
+        apply_feedback(i, &feedback, tick, &transaction);
     }
     control_step(&observed_stop);
     step(&network);

@@ -38,6 +38,7 @@ def main():
         compile_run(Path(tmp) / 'integration', [TESTS / 'g4_integration.c', *motor_sources],
                     motor_headers, args.evidence / 'trajectory.csv', defines=SAN)
         compile_run(Path(tmp) / 'g4_1', [TESTS / 'g4_1.c', *motor_sources], motor_headers, defines=SAN)
+        compile_run(Path(tmp) / 'hw_r01', [TESTS / 'hw_r01_motor.c', *motor_sources], motor_headers, defines=SAN)
         usb = u / 'BSP/usb'
         compile_run(Path(tmp) / 'usb',
                     [TESTS / 'g4_usb_ecm.c', usb / 'usb_ecm.c'],

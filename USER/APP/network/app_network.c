@@ -186,16 +186,22 @@ void app_network_receive(const uint8_t *data, uint16_t size)
     }
 }
 
+static uint32_t joint_sample_age(const app_motor_observation_t *motor, unsigned joint)
+{
+    return motor->state == MOTOR_ENTER_FOC ? motor->entry_position_age_ms[joint] : motor->control_age_ms[joint];
+}
+
 static bool joint_age_valid(const app_motor_observation_t *motor, unsigned joint, uint32_t elapsed)
 {
     return (motor->joint_valid & (1U << joint)) && elapsed <= motor->feedback_limit_ms &&
-           motor->control_age_ms[joint] <= motor->feedback_limit_ms - elapsed &&
+           joint_sample_age(motor, joint) <= motor->feedback_limit_ms - elapsed &&
            isfinite(motor->q[joint]) && isfinite(motor->dq[joint]);
 }
 
 static uint8_t state_mode(const app_motor_observation_t *motor, bool joints_fresh)
 {
     if (motor->emergency || motor->state == MOTOR_ESTOP || motor->state == MOTOR_FAULT) return MCU_FAULT;
+    if (motor->state == MOTOR_ENTER_FOC) return MCU_RISING;
     switch (motor->mode) {
     case MOTOR_STAND:
         return motor->trajectory.done && joints_fresh && !motor->stand_limit && !motor->stop_pending ?
@@ -246,7 +252,7 @@ static network_reference_t make_state(network_t *self, const app_motor_observati
             state->joint_valid_mask |= (uint16_t)bit;
             state->q[i] = motor->q[i];
             state->dq[i] = motor->dq[i];
-            uint32_t age = since_control + motor->control_age_ms[i];
+            uint32_t age = since_control + joint_sample_age(motor, i);
             if (age > joint_age) joint_age = age;
         }
     }
@@ -338,6 +344,11 @@ static void step(network_t *self)
         }
     }
     m->stats.last_target_age_ms = m->stats.host_session_id ? rt_tick_get() - m->last_target_ms : UINT32_MAX;
+    m->stats.boot_id = m->boot_id;
+    m->stats.boot_source = USB_BOOT_SOURCE_RNG;
+    m->stats.boot_status = usb.boot_status;
+    m->stats.boot_error = usb.boot_error;
+    m->stats.boot_restarts = usb.boot_restarts;
     m->stats.usb_generation = usb.generation;
     m->stats.usb_connected = usb.connected;
     m->stats.usb_configured = usb.configured;

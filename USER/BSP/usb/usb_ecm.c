@@ -108,9 +108,7 @@ static bool start(usb_ecm_t *self)
     HAL_NVIC_SetPriority(OTG_HS_IRQn, self->config->irq_priority, 0);
 
     __HAL_RCC_HSI48_ENABLE();
-    __HAL_RCC_RNG_CONFIG(RCC_RNGCLKSOURCE_HSI48);
-    __HAL_RCC_RNG_CLK_ENABLE();
-    RNG->CR = RNG_CR_RNGEN;
+    self->status.boot_status = USB_BOOT_WAIT_CLOCK;
 
     /* VBUS 接线待实机确认。总线事件与 Motor 独立租约均可撤销许可。 */
     tud_configure_dwc2_t cfg = CFG_TUD_CONFIGURE_DWC2_DEFAULT;
@@ -158,12 +156,61 @@ static usb_ecm_status_t status(usb_ecm_t *self)
     return snapshot;
 }
 
+static bool restart_rng(usb_ecm_t *self, uint32_t now)
+{
+    enum { RNG_RETRY_MS = 20 };
+    if (self->rng_started && now - self->rng_since < RNG_RETRY_MS) return false;
+    __HAL_RCC_RNG_CONFIG(RCC_RNGCLKSOURCE_HSI48);
+    __HAL_RCC_RNG_CLK_ENABLE();
+    __HAL_RCC_RNG_FORCE_RESET();
+    __HAL_RCC_RNG_RELEASE_RESET();
+    SET_BIT(RNG->CR, RNG_CR_RNGEN);
+    if (self->rng_started) ++self->status.boot_restarts;
+    self->rng_started = true;
+    self->rng_since = now;
+    return true;
+}
+
 static uint32_t nonce(usb_ecm_t *self)
 {
-    (void)self;
+    /* 每次调用最多处理一次采样或复位，USB 与控制线程无需等待随机数。 */
+    usb_ecm_status_t *status = &self->status;
+    const uint32_t now = rt_tick_get();
+    if (!__HAL_RCC_GET_FLAG(RCC_FLAG_HSI48RDY)) {
+        status->boot_status = status->boot_error = USB_BOOT_WAIT_CLOCK;
+        return 0;
+    }
+    if (!self->rng_started || status->boot_status == USB_BOOT_WAIT_CLOCK) {
+        if (restart_rng(self, now)) status->boot_status = USB_BOOT_WAIT_DATA;
+        return 0;
+    }
+
     uint32_t sr = RNG->SR;
-    if (!(sr & (RNG_SR_CECS | RNG_SR_SECS | RNG_SR_CEIS | RNG_SR_SEIS)) && (sr & RNG_SR_DRDY))
-        return RNG->DR;
+    const uint32_t error_flags = RNG_SR_CECS | RNG_SR_SECS | RNG_SR_CEIS | RNG_SR_SEIS;
+    bool sampled = !(sr & error_flags) && (RNG->CR & RNG_CR_RNGEN) && (sr & RNG_SR_DRDY);
+    uint32_t id = 0;
+    if (sampled) {
+        id = RNG->DR;
+        sr = RNG->SR;
+    }
+    if (sr & (RNG_SR_CECS | RNG_SR_SECS)) {
+        status->boot_status = status->boot_error =
+            (sr & RNG_SR_CECS) ? USB_BOOT_CLOCK_ERROR : USB_BOOT_SEED_ERROR;
+    } else if (sr & (RNG_SR_CEIS | RNG_SR_SEIS)) {
+        /* 外设复位清历史标志，并丢弃错误期间积留的全部数据。 */
+        status->boot_status = status->boot_error = USB_BOOT_HISTORY_DISCARDED;
+    } else if (sampled) {
+        if (id) {
+            status->boot_status = USB_BOOT_READY;
+            return id;
+        }
+        status->boot_status = status->boot_error = USB_BOOT_ZERO;
+    } else {
+        status->boot_status = USB_BOOT_WAIT_DATA;
+    }
+    if (restart_rng(self, now) && status->boot_status == USB_BOOT_WAIT_DATA) {
+        status->boot_error = USB_BOOT_WAIT_DATA;
+    }
     return 0;
 }
 

@@ -132,7 +132,7 @@ static motor_profile_t test_profile(void)
 {
     motor_profile_t p = {
         .rs485_verified = true, .control_verified = true, .feedback_age_ms = 6, .stable_ms = 10,
-        .fold_timeout_ms = 24, .crouch_ms = 100, .fold_speed = .05f, .fold_motion = .02f,
+        .fold_timeout_ms = 24, .crouch_ms = 100, .foc_enter_ms = 40, .fold_speed = .05f, .fold_motion = .02f,
         .driver_max_c = 80, .winding_max_c = 105, .voltage_min = 24, .voltage_max = 55,
     };
     for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
@@ -156,7 +156,7 @@ static void live(uint32_t now)
         motors[i] = (motor_feedback_t) {
             .received = true, .valid = true, .decoded = true, .mode_matches = true,
             .position_received = true, .control_received = true, .position_usable = true,
-            .rx_ms = now, .control_ms = now, .position_ms = now,
+            .rx_ms = now, .control_ms = now, .position_ms = now, .last_position = (float)i,
             .value = {.position = (float)i, .voltage = 48, .driver_c = 20, .winding_c = 20},
         };
     }
@@ -169,6 +169,15 @@ static void step(motor_policy_t *p, uint32_t now, motor_target_t *target, bool f
         target->accepted_ms = now;
     }
     motor_policy_step(p, motors, now, target, fold, false);
+    if (p->output.state == MOTOR_ENTER_FOC) {
+        for (unsigned i=0; i<MOTOR_COUNT; ++i) {
+            if (!active(p,i)) continue;
+            im6014_feedback_t feedback = motors[i].value;
+            feedback.mode = IM6014_FOC;
+            motor_feedback_update(&motors[i], &feedback, now, MOTOR_WIRE_ENTER_FOC, p->profile, i);
+        }
+        motor_policy_step(p, motors, now, NULL, false, false);
+    }
 }
 
 static void calibrate_ok(motor_policy_t *p, uint32_t now)
@@ -447,7 +456,9 @@ static void integrated_round(motor_policy_t *p, uint32_t now, motor_target_t *ta
                                &decode, &sent, &receive_ms) == WIRE_RECEIVED);
             assert(receive_ms == b);
             assert(decode == IM6014_OK && sent && mock[b].received_id == i);
-            motor_feedback_update(&motors[j], &value, now, p->output.mode==MOTOR_DISABLE, cfg, j);
+            motor_wire_mode_t request = p->output.mode == MOTOR_DISABLE ? MOTOR_WIRE_STOP :
+                p->output.state == MOTOR_ENTER_FOC ? MOTOR_WIRE_ENTER_FOC : MOTOR_WIRE_FOC;
+            motor_feedback_update(&motors[j], &value, now, request, cfg, j);
         }
     }
 }
@@ -463,10 +474,13 @@ static void integration(FILE *stream)
     motor_target_t target = { .mode = MOTOR_STAND, .enable = true, .accepted_ms = 14 };
     for (unsigned i = 0; i < MOTOR_COUNT; ++i) target.q[i] = .2f;
     integrated_round(&p, 14, &target, false);
-    assert(p.output.mode == MOTOR_STAND && motors[0].value.mode == IM6014_FOC);
+    assert(p.output.state == MOTOR_ENTER_FOC && motors[0].value.mode == IM6014_FOC &&
+           motors[0].value.torque == 0);
+    integrated_round(&p, 16, NULL, false);
+    assert(p.output.state == MOTOR_ACTIVE);
     assert(motors[0].value.torque > 0 && motors[1].value.torque < 0);
     assert(fabsf(motors[0].value.torque - p.output.rotor_tau[0]) <= 1.0f / 2560.0f);
-    integrated_round(&p, 16, NULL, false);
+    integrated_round(&p, 18, NULL, false);
     for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
         app_motor_observation.encoder[i] = motors[i].value.position;
         app_motor_observation.q[i] = p.output.q[i];

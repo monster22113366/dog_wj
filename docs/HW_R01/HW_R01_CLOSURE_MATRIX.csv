@@ -1,0 +1,7 @@
+项目,根因或判定,修改,离线结果,证据
+首次FOC回STOP,原严格匹配触发链路撤权,新增同epoch逐轴零力矩进入和统一ACTIVE,通过,repro-foc.log与foc.log
+RNG启动,未等HSI48且历史错误无恢复,保留RNG并限频复位和O01诊断,通过寄存器替身,g4.log
+控制约束,台架固定试验边界与正式配置不同,保持正式保护与V2契约,通过,HW_R01_FIX_REPORT.md
+双路通信,生产已具备TC与RX边界及静默恢复,保持BSP与编解码器,通过,dot-history.log
+ECM生命周期,生产已具备代际隔离及非阻塞恢复,保持网络线程和协议,通过,g4.log
+整机实机,单轴结果不能推出多轴性能,沿用H0至H6,待验,HW_R01_HARDWARE_PENDING.md

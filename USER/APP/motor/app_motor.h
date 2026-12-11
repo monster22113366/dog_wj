@@ -15,14 +15,21 @@ enum { MOTOR_PERIOD_MS = 2, MOTOR_REFERENCE_MS = 40, MOTOR_COMMAND_MS = 60 };
 typedef enum { MOTOR_DISABLE, MOTOR_STAND, MOTOR_MOTION, MOTOR_CROUCH } motor_mode_t;
 typedef enum {
     MOTOR_INHIBITED, MOTOR_WAIT_FEEDBACK, MOTOR_WAIT_FOLD, MOTOR_CALIBRATING,
-    MOTOR_READY, MOTOR_ACTIVE, MOTOR_CROUCHING, MOTOR_HOLD_FOLD, MOTOR_FAULT, MOTOR_ESTOP
+    MOTOR_READY, MOTOR_ACTIVE, MOTOR_CROUCHING, MOTOR_HOLD_FOLD, MOTOR_FAULT, MOTOR_ESTOP, MOTOR_ENTER_FOC
 } motor_state_t;
+typedef enum {
+    MOTOR_FOC_NONE, MOTOR_FOC_ACTIVE, MOTOR_FOC_TIMED_OUT, MOTOR_FOC_FAILED, MOTOR_FOC_STOPPED
+} motor_foc_result_t;
+typedef struct {
+    uint32_t attempts, timeouts, reason;
+    uint8_t result;
+} motor_foc_diagnostic_t;
 enum {
     MOTOR_LIMIT_PROFILE = 1U, MOTOR_LIMIT_LINK = 2U, MOTOR_LIMIT_DRIVE = 4U,
     MOTOR_LIMIT_TEMP = 8U, MOTOR_LIMIT_VOLTAGE = 16U, MOTOR_LIMIT_TRAVEL = 32U,
     MOTOR_LIMIT_SPEED = 64U, MOTOR_LIMIT_TARGET_TIMEOUT = 128U, MOTOR_LIMIT_ESTOP = 256U,
     MOTOR_LIMIT_FOLD = 512U, MOTOR_LIMIT_REMOTE = 1024U, MOTOR_LIMIT_IMU = 2048U,
-    MOTOR_LIMIT_TRAJECTORY = 4096U, MOTOR_LIMIT_NETWORK = 8192U,
+    MOTOR_LIMIT_TRAJECTORY = 4096U, MOTOR_LIMIT_NETWORK = 8192U, MOTOR_LIMIT_FOC_TIMEOUT = 16384U,
 };
 
 typedef struct {
@@ -50,15 +57,20 @@ typedef struct {
     motor_joint_config_t joint[MOTOR_COUNT];
     motor_coupling_t leg[MOTOR_LEGS];
     uint32_t feedback_age_ms, stable_ms, fold_timeout_ms, crouch_ms;
-    uint32_t stand_ms, settle_ms, travel_grace_ms;
+    uint32_t stand_ms, settle_ms, travel_grace_ms, foc_enter_ms;
     float fold_speed, fold_motion, driver_max_c, winding_max_c, voltage_min, voltage_max;
 } motor_profile_t;
+
+typedef enum {
+    MOTOR_WIRE_FOC, MOTOR_WIRE_STOP, MOTOR_WIRE_ENTER_FOC
+} motor_wire_mode_t;
 
 typedef struct {
     im6014_feedback_t value;
     uint32_t rx_ms, control_ms, position_ms;
     float last_position;
-    uint32_t reference_events;
+    uint32_t reference_events, foc_epoch;
+    bool entry_reply;
     bool received, decoded, mode_matches, valid, position_received, control_received, position_usable;
 } motor_feedback_t;
 
@@ -87,8 +99,9 @@ typedef struct {
 typedef struct {
     motor_state_t state;
     motor_mode_t mode;
-    uint32_t reason, sample_ms, calibration_ms;
-    uint32_t feedback_age_ms[MOTOR_COUNT];
+    uint32_t reason, sample_ms, calibration_ms, foc_since, foc_elapsed;
+    uint16_t foc_confirmed, foc_waiting;
+    uint32_t feedback_age_ms[MOTOR_COUNT], entry_position_age_ms[MOTOR_COUNT];
     uint16_t feedback_mask, joint_mask, clipped_mask, limited_mask;
     bool calibrated, crouch_needs_attitude;
     uint8_t calibration_count;
@@ -99,7 +112,7 @@ typedef struct {
 
 typedef struct {
     const motor_profile_t *profile;
-    bool mapped, verified, healthy, folding, stable, calibration_tracking;
+    bool mapped, verified, healthy, folding, stable, calibration_tracking, network_entry;
     uint32_t healthy_since, fold_since, stable_since, command_ms;
     uint32_t reference_events[MOTOR_COUNT];
     uint16_t torque_counts[MOTOR_COUNT];
@@ -134,6 +147,11 @@ typedef struct {
     motor_trajectory_snapshot_t trajectory;
     uint32_t feedback_limit_ms, stop_epoch, network_last_ms, network_loss;
     uint8_t network_owned, emergency, cycle_overrun, stop_pending;
+    uint32_t foc_since, foc_elapsed, entry_position_age_ms[MOTOR_COUNT];
+    uint16_t foc_confirmed, foc_waiting;
+    motor_foc_diagnostic_t foc_diagnostic;
+    uint8_t request_mode[MOTOR_COUNT];
+    int16_t sent_torque_counts[MOTOR_COUNT];
     uint32_t calibration_ms;
     uint16_t online;
     uint8_t calibration_count, calibration_stable;
@@ -158,19 +176,20 @@ typedef struct {
 } motor_local_t;
 
 typedef struct {
-    uint32_t scan, start_cycle;
+    uint32_t scan, start_cycle, tx_epoch;
     uint8_t next, in_flight;
-    bool sent_stop;
+    bool sent_stop, sent_entry;
 } motor_bus_t;
 
 typedef struct {
     motor_policy_t policy;
     motor_feedback_t feedback[MOTOR_COUNT];
     motor_output_t published;
+    motor_foc_diagnostic_t foc_diagnostic;
     motor_target_t requested;
     motor_local_t local;
     bool pending_target, pending_fold, pending_network_start;
-    uint16_t stop_sent, stop_confirmed;
+    uint16_t stop_sent, stop_confirmed, foc_seen;
     uint32_t network_generation, network_last_ms, network_loss, network_stop_epoch, policy_switch_ms;
     bool network_owned;
 } motor_manager_t;
@@ -181,6 +200,8 @@ typedef struct {
     app_motor_bus_stats_t bus_stats[MOTOR_BUSES];
     uint32_t joint_timeout[MOTOR_COUNT], joint_crc_error[MOTOR_COUNT];
     uint32_t scanned, published_stop, runs, skipped, work_cycles, period_cycles;
+    uint8_t request_mode[MOTOR_COUNT];
+    int16_t sent_torque_counts[MOTOR_COUNT];
     volatile uint32_t stop_epoch;
     volatile bool emergency_input;
     bool cycle_overrun;

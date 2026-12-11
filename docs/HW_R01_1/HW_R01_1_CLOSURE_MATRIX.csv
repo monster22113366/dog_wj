@@ -1,0 +1,4 @@
+缺陷,原始复现,局部修复,整改后可观察结果,离线结果,前后证据
+HW-R01-P2-01,116 ms 末次反馈；122 ms 切换；123 ms 仍报掩码 0xfff 和 ACK 2,根据同一控制拍快照初始化位置年龄,6 ms 报 6000 us；7 ms 掩码 0 且年龄 UINT32_MAX；ACK 仍为 1,通过,logs/dot-ages-before.log / dot-after/ages.log
+HW-R01-P2-02,8 ms 内四次复位,首次就绪立即初始化；其余复位统一最小 20 ms；保留 DR 后错误分类,抖动刺激内零次复位；19 ms 等待；20 ms 复位；21 ms 可取合法字,通过寄存器替身,logs/rng-before.log / dot-after/rng.log
+HW-R01-P2-03,无丢包时 25 Hz 采样只见 elapsed=40 和 reason=0,Motor Manager 按状态转换锁存结果和原因并计数,原对照中采得 last_result=2 和 last_reason=0x4000；含满环跳帧恢复,通过,logs/o01-before.log / dot-after/o01.log

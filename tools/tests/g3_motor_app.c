@@ -12,6 +12,9 @@ typedef struct {
     unsigned started, cancels;
     uint8_t frame[IM6014_REQUEST_SIZE];
     uint32_t rx;
+    uint8_t reply_fault;
+    uint16_t reply_position;
+    bool reply_stop, force_timeout;
 } fake_bus_t;
 static fake_bus_t ports[MOTOR_BUSES];
 static uint32_t tick, cycles;
@@ -104,9 +107,17 @@ wire_result_t rs485_take(unsigned channel,uint8_t *r,size_t size,bool *tx_comple
         *tx_complete=false;
         return WIRE_CANCELLED;
     }
+    if (bus->force_timeout) {
+        bus->force_timeout = bus->complete = false;
+        *tx_complete = true;
+        return WIRE_TIMEOUT;
+    }
     assert(size==26);
     memset(r,0,size);
-    r[0]=0xfc;r[1]=0xee;r[2]=bus->frame[2]&0x7f;r[3]=20;r[4]=30;r[5]=96;
+    r[0]=0xfc;r[1]=0xee;r[2]=bus->frame[2] & (bus->reply_stop ? 0x0f : 0x7f);
+    r[3]=20;r[4]=30;r[5]=96;
+    r[10]=(uint8_t)bus->reply_position;r[11]=(uint8_t)(bus->reply_position>>8);
+    r[14]=bus->reply_fault;
     uint32_t crc=im6014_crc32(r+2,5);
     for (unsigned i=0;i<4;++i) r[22+i]=(uint8_t)(crc>>(8*i));
     *tx_complete=true;bus->complete=false;bus->rx=tick;
@@ -139,18 +150,32 @@ void g2_test_poll(void)
 #define LEG {1,1,{-.5f,.4f,-.7f,.5f}}
 static const motor_profile_t fixture_profile={
     .rs485_verified=true,.control_verified=true,.feedback_age_ms=6,.stable_ms=10,
-    .fold_timeout_ms=30,.crouch_ms=100,.fold_speed=.05f,.fold_motion=.02f,
+    .fold_timeout_ms=30,.crouch_ms=100,.foc_enter_ms=40,.fold_speed=.05f,.fold_motion=.02f,
     .driver_max_c=80,.winding_max_c=105,.voltage_min=25,.voltage_max=55,
     .joint={J(0,0,1,.098f),J(0,1,1,.3f),J(0,2,1,.3f),J(0,3,1,.3f),J(0,4,1,.3f),J(0,5,1,.3f),
             J(1,0,-1,.3f),J(1,1,1,.3f),J(1,2,1,.3f),J(1,3,1,.3f),J(1,4,1,.3f),J(1,5,1,.3f)},
     .leg={LEG,LEG,LEG,LEG},
 };
 
+/* 旧 ACTIVE 专项用例以同拍到达的全轴反馈推进新增切换阶段。 */
 static void cycle(void)
 {
     one_cycle=true;
     if (!setjmp(published_once)) app_motor_control_thread(NULL);
     one_cycle=false;
+    if (motor.manager.published.state == MOTOR_ENTER_FOC) {
+        for (unsigned i=0; i<MOTOR_COUNT; ++i) {
+            im6014_feedback_t reply = motor.manager.feedback[i].value;
+            reply.mode = IM6014_FOC;
+            motor_bus_t transaction = {.sent_entry = true, .tx_epoch = motor.runtime.stop_epoch};
+            apply_feedback(i, &reply, tick, &transaction);
+        }
+        uint32_t stop = motor.runtime.published_stop;
+        bool pending_mailbox = mailbox;
+        mailbox = false;
+        control_step(&stop);
+        mailbox = pending_mailbox;
+    }
 }
 
 static void bus_pass(void)
@@ -170,6 +195,7 @@ static void prime(uint32_t start)
     memset(&motor.manager.published,0,sizeof motor.manager.published);
     motor.runtime.stop_epoch=motor.runtime.published_stop=0;
     motor.manager.pending_target=motor.manager.pending_fold=false;
+    motor.manager.foc_seen=0;
     motor.runtime.emergency_input=false;
     motor.runtime.scanned=0;
     memset(motor.runtime.bus_stats,0,sizeof motor.runtime.bus_stats);

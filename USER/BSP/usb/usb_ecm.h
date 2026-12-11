@@ -23,7 +23,8 @@ struct usb_ecm {
     const usb_ecm_ops_t *ops;
     const usb_ecm_config_t *config;
     usb_ecm_status_t status;
-    uint32_t loss_event;
+    uint32_t loss_event, rng_since;
+    bool rng_started;
     bool alt, renew, loss_latched;
 };
 

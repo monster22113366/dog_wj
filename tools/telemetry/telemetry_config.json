@@ -2070,6 +2070,247 @@
           "source": "app_motor_observation.zero_rad[]"
         }
       ]
+    },
+    {
+      "id": 11,
+      "name": "motor_foc_entry",
+      "hz": 25,
+      "enabled": true,
+      "owner": "cycle_end",
+      "when": null,
+      "headers": [
+        "app_motor.h"
+      ],
+      "fields": [
+        {
+          "name": "mode",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Business control mode",
+          "source": "app_motor_observation.mode"
+        },
+        {
+          "name": "state",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Motor state 10 is ENTER_FOC",
+          "source": "app_motor_observation.state"
+        },
+        {
+          "name": "request_mode",
+          "type": "u8",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Last submitted IM6014 request mode",
+          "source": "app_motor_observation.request_mode[]"
+        },
+        {
+          "name": "feedback_mode",
+          "type": "u8",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Last decoded IM6014 feedback mode",
+          "source": "app_motor_observation.drive_mode[]"
+        },
+        {
+          "name": "waiting",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Axes pending current entry confirmation",
+          "source": "app_motor_observation.foc_waiting"
+        },
+        {
+          "name": "confirmed",
+          "type": "u16",
+          "axes": [],
+          "enabled": true,
+          "unit": "mask",
+          "meaning": "Fresh entry confirmations in this epoch",
+          "source": "app_motor_observation.foc_confirmed"
+        },
+        {
+          "name": "started_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "RT Tick",
+          "meaning": "FOC entry starts at this tick",
+          "source": "app_motor_observation.foc_since"
+        },
+        {
+          "name": "elapsed_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Current or most recent FOC entry elapsed time",
+          "source": "app_motor_observation.foc_elapsed"
+        },
+        {
+          "name": "reason",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "bitmask",
+          "meaning": "Motor reason 0x4000 means FOC entry timeout",
+          "source": "app_motor_observation.reason"
+        },
+        {
+          "name": "stop_epoch",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Current STOP epoch",
+          "source": "app_motor_observation.stop_epoch"
+        },
+        {
+          "name": "sent_torque_counts",
+          "type": "i16",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Last submitted signed IM6014 torque integer",
+          "source": "app_motor_observation.sent_torque_counts[]"
+        },
+        {
+          "name": "last_result",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Last completed FOC entry: 0 none, 1 active, 2 timeout, 3 fault, 4 stopped",
+          "source": "app_motor_observation.foc_diagnostic.result"
+        },
+        {
+          "name": "last_reason",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "bitmask",
+          "meaning": "Latched MOTOR_LIMIT bits at last FOC entry exit",
+          "source": "app_motor_observation.foc_diagnostic.reason"
+        },
+        {
+          "name": "attempts",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Cumulative FOC entry attempts",
+          "source": "app_motor_observation.foc_diagnostic.attempts"
+        },
+        {
+          "name": "timeouts",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "Cumulative FOC entries ended by entry timeout",
+          "source": "app_motor_observation.foc_diagnostic.timeouts"
+        },
+        {
+          "name": "entry_position_age_ms",
+          "type": "u32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "ms",
+          "meaning": "Position age at Motor control snapshot; UINT32_MAX means missing",
+          "source": "app_motor_observation.entry_position_age_ms[]"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "network_boot",
+      "hz": 5,
+      "enabled": true,
+      "owner": "cycle_end",
+      "when": null,
+      "headers": [
+        "app_observer.h"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "id",
+          "meaning": "Nonzero V2 boot ID once ready",
+          "source": "app_network_o01.boot_id"
+        },
+        {
+          "name": "source",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "1 is STM32 RNG",
+          "source": "app_network_o01.boot_source"
+        },
+        {
+          "name": "status",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Boot ID acquisition status",
+          "source": "app_network_o01.boot_status"
+        },
+        {
+          "name": "last_error",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Last boot ID acquisition error",
+          "source": "app_network_o01.boot_error"
+        },
+        {
+          "name": "restarts",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "count",
+          "meaning": "RNG peripheral restarts after initial enable",
+          "source": "app_network_o01.boot_restarts"
+        },
+        {
+          "name": "usb_start_failed",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "bool",
+          "meaning": "USB or transport initialization failed",
+          "source": "app_network_o01.startup_failed"
+        },
+        {
+          "name": "last_target_reject",
+          "type": "u8",
+          "axes": [],
+          "enabled": true,
+          "unit": "enum",
+          "meaning": "Last UDP V2 target rejection",
+          "source": "app_network_o01.last_reject"
+        }
+      ]
     }
   ],
   "tasks": []

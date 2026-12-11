@@ -159,8 +159,13 @@ static void startup_permit(void)
     ++tick;
     update(MOTOR_STAND);
     assert(!motor.manager.pending_network_start && motor.manager.published.mode == MOTOR_STAND);
-    uint32_t start = motor.manager.published.trajectory.start_ms;
+    assert(motor.manager.published.state == MOTOR_ENTER_FOC && !motor.manager.published.trajectory.kind);
+    uint32_t entry = motor.manager.published.foc_since;
     command(81, 6, MCU_REQ_STAND, .1f);
+    advance(4, MOTOR_STAND);
+    assert(motor.manager.published.state == MOTOR_ACTIVE && motor.manager.published.foc_since == entry);
+    uint32_t start = motor.manager.published.trajectory.start_ms;
+    command(81, 7, MCU_REQ_STAND, .1f);
     advance(4, MOTOR_STAND);
     assert(motor.manager.published.trajectory.start_ms == start);
 
