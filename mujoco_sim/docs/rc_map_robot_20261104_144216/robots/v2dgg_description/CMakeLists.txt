@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.8)
+project(v2dgg_description)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY urdf meshes config mjcf DESTINATION share/${PROJECT_NAME})
+ament_package()

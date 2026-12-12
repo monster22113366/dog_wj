@@ -522,7 +522,51 @@ static void bench_test(void)
     assert(policy.output.rotor_tau[RR_ROLL] == 0);
     step(&policy, 74, NULL, false);
     assert(policy.output.mode == MOTOR_DISABLE);
-    p.joint[FR_ROLL].torque_limit = 1.0f;
+    p.joint[FR_ROLL].torque_limit = 0.5f;
+    p.joint[FR_ROLL].speed_limit = 5.0f;
+    motor_policy_init(&policy, &p);
+    assert(policy.mapped && policy.verified);
+
+    p.joint[FR_ROLL].torque_limit = 10.0f;
+    motor_policy_init(&policy, &p);
+    assert(policy.mapped && policy.verified);
+
+    p.joint[FR_ROLL].torque_limit = 10.01f;
+    motor_policy_init(&policy, &p);
+    assert(policy.mapped && !policy.verified);
+
+    p.joint[FR_ROLL].torque_limit = 10.0f;
+    p.joint[FR_ROLL].speed_limit = 5.01f;
+    motor_policy_init(&policy, &p);
+    assert(policy.mapped && !policy.verified);
+
+    /* 连续旋转台架配置及行程边界。 */
+    p.joint[FR_ROLL].fold_q = 0.0f;
+    p.joint[FR_ROLL].torque_limit = 5.0f;
+    p.joint[FR_ROLL].speed_limit = 5.0f;
+    p.joint[FR_ROLL].target_rate = 2.0f;
+    p.joint[FR_ROLL].angle =
+        (motor_range_t){-100.0f, 100.0f, -105.0f, 105.0f};
+
+    motor_policy_init(&policy, &p);
+    assert(policy.mapped && policy.verified);
+
+    p.joint[FR_ROLL].angle.soft_max = 100.01f;
+    motor_policy_init(&policy, &p);
+    assert(policy.mapped && !policy.verified);
+
+    p.joint[FR_ROLL].angle.soft_max = 100.0f;
+    p.joint[FR_ROLL].angle.soft_min = -100.01f;
+    motor_policy_init(&policy, &p);
+    assert(policy.mapped && !policy.verified);
+
+    p.joint[FR_ROLL].angle.soft_min = -100.0f;
+    p.joint[FR_ROLL].angle.hard_max = 105.01f;
+    motor_policy_init(&policy, &p);
+    assert(policy.mapped && !policy.verified);
+
+    p.joint[FR_ROLL].angle.hard_max = 105.0f;
+    p.joint[FR_ROLL].angle.hard_min = -105.01f;
     motor_policy_init(&policy, &p);
     assert(policy.mapped && !policy.verified);
 }

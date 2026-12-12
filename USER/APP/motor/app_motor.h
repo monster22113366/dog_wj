@@ -156,6 +156,10 @@ typedef struct {
     uint16_t online;
     uint8_t calibration_count, calibration_stable;
     float zero_rad[MOTOR_COUNT];
+#ifdef G2_SELF_TEST
+    /* 已核准的单电机网络台架掩码，零表示不启用。 */
+    uint16_t bench_network_mask;
+#endif
 } app_motor_observation_t;
 
 typedef struct {

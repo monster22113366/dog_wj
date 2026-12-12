@@ -1,0 +1,16 @@
+#零位校准
+openocd-rosys -f interface/cmsis-dap.cfg \
+  -c "transport select swd" \
+  -f target/stm32h7x.cfg \
+  -c "adapter speed 4000" \
+  -c 'init; targets stm32h7x.cpu0; set m [read_memory 0x20002778 32 5]; if {$m eq "0x0 0x0 0x0 0x0 0x1"} {mww 0x20002780 2; mww 0x20002778 1; sleep 1000; echo [read_memory 0x20002778 32 5]} else {echo "Unexpected mailbox: $m"}; shutdown'
+
+#遥测采集
+python3 -B tools/telemetry/capture.py \
+  --name host_mcu_joint_test \
+  --elf build/H3-Bench-UDP/dog_wj.elf \
+  --openocd /usr/local/bin/openocd-rosys \
+  --probe cmsis-dap \
+  --swd-khz 4000
+
+  

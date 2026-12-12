@@ -1,0 +1,131 @@
+{
+  "passed": true,
+  "created_local": "2026-11-04T14:42:19.502300+08:00",
+  "layout": "reference_clockwise_20261103",
+  "obstacles": 8,
+  "source_files_copied": 87,
+  "resource_references_checked": 296,
+  "missing_resources": 0,
+  "robot_mesh_files": 56,
+  "urdf_links": 26,
+  "urdf_joints": 25,
+  "urdf_joint_types": {
+    "revolute": 20,
+    "fixed": 5
+  },
+  "urdf_tree_connected": true,
+  "mujoco_version": "3.17.0",
+  "compiled_models": [
+    {
+      "path": "scenes/arena.xml",
+      "nbody": 18,
+      "nq": 0,
+      "nv": 0,
+      "nu": 0,
+      "neq": 0,
+      "nmesh": 5
+    },
+    {
+      "path": "scenes/obstacle_01.xml",
+      "nbody": 4,
+      "nq": 0,
+      "nv": 0,
+      "nu": 0,
+      "neq": 0,
+      "nmesh": 5
+    },
+    {
+      "path": "scenes/obstacle_02.xml",
+      "nbody": 4,
+      "nq": 0,
+      "nv": 0,
+      "nu": 0,
+      "neq": 0,
+      "nmesh": 5
+    },
+    {
+      "path": "scenes/obstacle_03.xml",
+      "nbody": 4,
+      "nq": 0,
+      "nv": 0,
+      "nu": 0,
+      "neq": 0,
+      "nmesh": 5
+    },
+    {
+      "path": "scenes/obstacle_04.xml",
+      "nbody": 4,
+      "nq": 0,
+      "nv": 0,
+      "nu": 0,
+      "neq": 0,
+      "nmesh": 5
+    },
+    {
+      "path": "scenes/obstacle_05.xml",
+      "nbody": 4,
+      "nq": 0,
+      "nv": 0,
+      "nu": 0,
+      "neq": 0,
+      "nmesh": 5
+    },
+    {
+      "path": "scenes/obstacle_06.xml",
+      "nbody": 4,
+      "nq": 0,
+      "nv": 0,
+      "nu": 0,
+      "neq": 0,
+      "nmesh": 5
+    },
+    {
+      "path": "scenes/obstacle_07.xml",
+      "nbody": 4,
+      "nq": 0,
+      "nv": 0,
+      "nu": 0,
+      "neq": 0,
+      "nmesh": 5
+    },
+    {
+      "path": "scenes/obstacle_08.xml",
+      "nbody": 4,
+      "nq": 0,
+      "nv": 0,
+      "nu": 0,
+      "neq": 0,
+      "nmesh": 5
+    },
+    {
+      "path": "robots/v2dgg_description/mjcf/v2dgg_fixed.xml",
+      "nbody": 27,
+      "nq": 20,
+      "nv": 20,
+      "nu": 12,
+      "neq": 4,
+      "nmesh": 56
+    },
+    {
+      "path": "robots/v2dgg_description/mjcf/v2dgg_floating.xml",
+      "nbody": 27,
+      "nq": 27,
+      "nv": 26,
+      "nu": 12,
+      "neq": 4,
+      "nmesh": 56
+    },
+    {
+      "path": "robots/v2dgg_description/urdf/v2dgg_relative.urdf",
+      "nbody": 27,
+      "nq": 20,
+      "nv": 20,
+      "nu": 0,
+      "neq": 0,
+      "nmesh": 56
+    }
+  ],
+  "original_urdf_sha256": "3e77054cfe1bd09616108f399982d22da4b36317d66a0ab3df85fd2b6180c7c8",
+  "relative_urdf_changes": "Only mesh URI prefix and MuJoCo strippath; no geometry, joint or inertia changes.",
+  "scope": "Resource completeness and native model loading only; no new locomotion or obstacle acceptance."
+}

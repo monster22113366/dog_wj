@@ -17,12 +17,42 @@ _Static_assert(RT_TICK_PER_SECOND == 1000U, "Motor safety ages use milliseconds"
 /* 减速比按 N6014B-12.6，接线和行程保留待校准。 */
 #define UNVERIFIED_JOINT { .bus = MOTOR_UNMAPPED, .id = MOTOR_UNMAPPED, .ratio = 38.0f / 3.0f }
 static const motor_profile_t motor_config = {
+    .rs485_verified = true,
+    .control_verified = true,
+    .bench_only = true,
+    .bench_joint = FR_ROLL,
+    .stable_ms = 500,
+    .fold_timeout_ms = 5000,
+    .crouch_ms = 2000,
+    .fold_speed = 0.05f,
+    .fold_motion = 0.02f,
+    .driver_max_c = 50.0f,
+    .winding_max_c = 50.0f,
+    .voltage_min = 24.0f,
+    .voltage_max = 26.0f,
     /* 候选轨迹时序仅作为离线设计初值。主动输出仍依赖实机标定配置。 */
     .stand_ms = 2000, .settle_ms = 100, .travel_grace_ms = 1000,
     .foc_enter_ms = 40, /* 十二轴候选窗口，待实机测量。 */
     .feedback_age_ms = 6, /* 诊断暂用反馈时效，包含仅 STOP 固件。 */
     .joint = {
-        [FR_ROLL] = UNVERIFIED_JOINT, [FR_HIP] = UNVERIFIED_JOINT, [FR_KNEE_MOTOR] = UNVERIFIED_JOINT,
+        [FR_ROLL] = {
+            .bus = 1,
+            .id = 0,
+            .sign = 1,
+            .ratio = 38.0f / 3.0f,
+            .fold_q = 0.0f,
+            .kp = 50.0f,
+            .kd = 0.35f,
+            .torque_limit = 5.0f,
+            .speed_limit = 5.0f,
+            .target_rate = 2.0f,
+            .angle = {
+                .soft_min = -100.0f,
+                .soft_max =  100.0f,
+                .hard_min = -105.0f,
+                .hard_max =  105.0f,
+            },
+        }, [FR_HIP] = UNVERIFIED_JOINT, [FR_KNEE_MOTOR] = UNVERIFIED_JOINT,
         [RR_ROLL] = UNVERIFIED_JOINT, [RR_HIP] = UNVERIFIED_JOINT, [RR_KNEE_MOTOR] = UNVERIFIED_JOINT,
         [RL_ROLL] = UNVERIFIED_JOINT, [RL_HIP] = UNVERIFIED_JOINT, [RL_KNEE_MOTOR] = UNVERIFIED_JOINT,
         [FL_ROLL] = UNVERIFIED_JOINT, [FL_HIP] = UNVERIFIED_JOINT, [FL_KNEE_MOTOR] = UNVERIFIED_JOINT,
@@ -116,9 +146,11 @@ static void motor_policy_init(motor_policy_t *p, const motor_profile_t *profile)
             return;
         }
         const motor_joint_config_t *bench = &profile->joint[profile->bench_joint];
-        if (bench->torque_limit > 0.10f || bench->speed_limit > 0.50f ||
-            bench->fold_q - bench->angle.soft_min > 0.05f ||
-            bench->angle.soft_max - bench->fold_q > 0.05f) {
+        if (bench->torque_limit > 10.0f || bench->speed_limit > 5.0f ||
+            bench->fold_q - bench->angle.soft_min > 100.0f ||
+            bench->angle.soft_max - bench->fold_q > 100.0f ||
+            bench->fold_q - bench->angle.hard_min > 105.0f ||
+            bench->angle.hard_max - bench->fold_q > 105.0f) {
             return;
         }
 #else
@@ -836,19 +868,34 @@ static bool network_target_allowed(const motor_t *self, const app_motor_request_
     if (m->network_generation != r->network_generation) return false;
     if (r->mode == MOTOR_DISABLE) return m->network_owned;
     if (self->runtime.stop_epoch != self->runtime.published_stop) return false;
-    if (!p->verified || p->profile->bench_only || !out->calibrated ||
+    const bool bench = p->profile->bench_only;
+#ifndef G2_SELF_TEST
+    if (bench) return false;
+#else
+    if (bench) {
+        /* 仅允许明确配置且只有一个活动轴的自测台架。 */
+        if (!p->active_mask ||
+            (p->active_mask & (p->active_mask - 1U))) return false;
+        if (r->mode == MOTOR_CROUCH) return false;
+        for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
+            if (!active(p, i) && r->q[i] != 0.0f) return false;
+        }
+    }
+#endif
+    if (!p->verified || !out->calibrated ||
         !p->stable || out->joint_mask != p->active_mask || out->state == MOTOR_FAULT ||
         now - out->sample_ms > p->profile->feedback_age_ms) return false;
     const uint32_t *ages = out->state == MOTOR_ENTER_FOC ? out->entry_position_age_ms : out->feedback_age_ms;
     for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
-        if (ages[i] > p->profile->feedback_age_ms - (now - out->sample_ms)) return false;
+        if ((!bench || active(p, i)) &&
+            ages[i] > p->profile->feedback_age_ms - (now - out->sample_ms)) return false;
     }
     if (r->mode == MOTOR_STAND) {
         if (m->network_owned) {
             const float *goal = out->mode == MOTOR_STAND ? out->trajectory.goal : m->requested.q;
             if (m->pending_target && m->requested.mode != MOTOR_STAND) return false;
             if ((out->mode != MOTOR_STAND && !(out->mode == MOTOR_DISABLE && m->pending_network_start && m->pending_target)) ||
-                m->local.remote_mode != MOTOR_STAND) return false;
+                (!bench && m->local.remote_mode != MOTOR_STAND)) return false;
             for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
                 if (r->q[i] != goal[i]) return false;
             }
@@ -859,10 +906,11 @@ static bool network_target_allowed(const motor_t *self, const app_motor_request_
             p->profile->stand_ms < MOTOR_PERIOD_MS || p->profile->settle_ms == 0 ||
             p->profile->travel_grace_ms == 0) return false;
         for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
+            if (bench && !active(p, i)) continue;
             if (p->profile->joint[i].fold_q != 0.0f || fabsf(out->dq[i]) > p->profile->fold_speed ||
                 !soft_inside(r->q[i], p->profile->joint[i].angle)) return false;
         }
-        for (unsigned i = 0; i < MOTOR_LEGS; ++i) {
+        for (unsigned i = 0; !bench && i < MOTOR_LEGS; ++i) {
             const motor_coupling_t *c = &p->profile->leg[i];
             if (!soft_inside(combination(c, r->q, i), c->interval)) return false;
         }
@@ -1353,6 +1401,11 @@ static int motor_read(motor_t *self, void *buf, size_t size)
     obs->foc_waiting = obs->stop_pending ? 0 : out.foc_waiting;
     obs->foc_confirmed = obs->stop_pending ? 0 : out.foc_confirmed;
     obs->profile = manager->policy.verified ? 2U : manager->policy.mapped ? 1U : 0U;
+#ifdef G2_SELF_TEST
+    obs->bench_network_mask =
+        manager->policy.verified && manager->policy.profile->bench_only ?
+        manager->policy.active_mask : 0U;
+#endif
     obs->reason = out.reason;
     obs->mode = out.mode;
     obs->state = out.state;

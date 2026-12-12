@@ -1,0 +1,7293 @@
+[
+  {
+    "part_id": 0,
+    "cad_name": "roll前安装加工件 v1-铨州cnc:1",
+    "cad_path": [
+      1,
+      1,
+      1
+    ],
+    "link": "base_link",
+    "volume_mm3": 19565.636527817103,
+    "estimated_mass_kg": 0.052827218625106184
+  },
+  {
+    "part_id": 1,
+    "cad_name": "六面螺母:1",
+    "cad_path": [
+      1,
+      1,
+      2
+    ],
+    "link": "base_link",
+    "volume_mm3": 826.1262568624061,
+    "estimated_mass_kg": 0.006485091116369888
+  },
+  {
+    "part_id": 2,
+    "cad_name": "六面螺母 (1):1",
+    "cad_path": [
+      1,
+      1,
+      3
+    ],
+    "link": "base_link",
+    "volume_mm3": 826.126256862406,
+    "estimated_mass_kg": 0.006485091116369888
+  },
+  {
+    "part_id": 3,
+    "cad_name": "狗架子上板-铨州cnc:1",
+    "cad_path": [
+      1,
+      1,
+      4
+    ],
+    "link": "base_link",
+    "volume_mm3": 61760.991655549245,
+    "estimated_mass_kg": 0.166754677469983
+  },
+  {
+    "part_id": 4,
+    "cad_name": "狗架子底板 (1)-铨州cnc:1",
+    "cad_path": [
+      1,
+      1,
+      5
+    ],
+    "link": "base_link",
+    "volume_mm3": 29118.778507407325,
+    "estimated_mass_kg": 0.07862070196999979
+  },
+  {
+    "part_id": 5,
+    "cad_name": "roll填充打印件-3d打印:2",
+    "cad_path": [
+      1,
+      1,
+      6
+    ],
+    "link": "base_link",
+    "volume_mm3": 53908.4886350119,
+    "estimated_mass_kg": 0.04851763977151071
+  },
+  {
+    "part_id": 6,
+    "cad_name": "电池侧打印件 :1",
+    "cad_path": [
+      1,
+      1,
+      7,
+      1
+    ],
+    "link": "base_link",
+    "volume_mm3": 26686.749719297834,
+    "estimated_mass_kg": 0.02401807474736805
+  },
+  {
+    "part_id": 7,
+    "cad_name": "4mm-侧盖板1-玻纤:1",
+    "cad_path": [
+      1,
+      1,
+      7,
+      2,
+      1
+    ],
+    "link": "base_link",
+    "volume_mm3": 15370.354071297454,
+    "estimated_mass_kg": 0.02843515503190029
+  },
+  {
+    "part_id": 8,
+    "cad_name": "4mm-侧盖板2-玻纤:1",
+    "cad_path": [
+      1,
+      1,
+      7,
+      2,
+      2
+    ],
+    "link": "base_link",
+    "volume_mm3": 15370.35407129765,
+    "estimated_mass_kg": 0.028435155031900656
+  },
+  {
+    "part_id": 9,
+    "cad_name": "电池侧打印件 (镜像):1",
+    "cad_path": [
+      1,
+      1,
+      7,
+      3
+    ],
+    "link": "base_link",
+    "volume_mm3": 26686.74971929786,
+    "estimated_mass_kg": 0.024018074747368074
+  },
+  {
+    "part_id": 10,
+    "cad_name": "链接件 v2:1",
+    "cad_path": [
+      1,
+      1,
+      8
+    ],
+    "link": "base_link",
+    "volume_mm3": 1270.3539967061513,
+    "estimated_mass_kg": 0.0034299557911066088
+  },
+  {
+    "part_id": 11,
+    "cad_name": "roll2-铨州cnc:1",
+    "cad_path": [
+      1,
+      1,
+      9
+    ],
+    "link": "base_link",
+    "volume_mm3": 36981.59634659234,
+    "estimated_mass_kg": 0.09985031013579933
+  },
+  {
+    "part_id": 12,
+    "cad_name": "roll后侧安装cnc-铨州cnc:2",
+    "cad_path": [
+      1,
+      1,
+      10
+    ],
+    "link": "base_link",
+    "volume_mm3": 17827.977938167915,
+    "estimated_mass_kg": 0.04813554043305337
+  },
+  {
+    "part_id": 13,
+    "cad_name": "侧下连接打印件-3d打印:2",
+    "cad_path": [
+      1,
+      1,
+      11
+    ],
+    "link": "base_link",
+    "volume_mm3": 8507.616258111168,
+    "estimated_mass_kg": 0.007656854632300051
+  },
+  {
+    "part_id": 14,
+    "cad_name": "电池侧打印件  (1):1",
+    "cad_path": [
+      1,
+      1,
+      12,
+      1
+    ],
+    "link": "base_link",
+    "volume_mm3": 26686.74971929784,
+    "estimated_mass_kg": 0.024018074747368057
+  },
+  {
+    "part_id": 15,
+    "cad_name": "4mm-侧盖板1 (1)-玻纤:1",
+    "cad_path": [
+      1,
+      1,
+      12,
+      2,
+      1
+    ],
+    "link": "base_link",
+    "volume_mm3": 15370.35407129745,
+    "estimated_mass_kg": 0.028435155031900285
+  },
+  {
+    "part_id": 16,
+    "cad_name": "4mm-侧盖板2 (1)-玻纤:1",
+    "cad_path": [
+      1,
+      1,
+      12,
+      2,
+      2
+    ],
+    "link": "base_link",
+    "volume_mm3": 15370.354071297645,
+    "estimated_mass_kg": 0.028435155031900642
+  },
+  {
+    "part_id": 17,
+    "cad_name": "2mm-零部件549-玻纤:1",
+    "cad_path": [
+      1,
+      1,
+      12,
+      2,
+      3
+    ],
+    "link": "base_link",
+    "volume_mm3": 12188.221253270589,
+    "estimated_mass_kg": 0.022548209318550592
+  },
+  {
+    "part_id": 18,
+    "cad_name": "电池侧打印件  (1)(镜像):1",
+    "cad_path": [
+      1,
+      1,
+      12,
+      3
+    ],
+    "link": "base_link",
+    "volume_mm3": 26686.749719297848,
+    "estimated_mass_kg": 0.024018074747368064
+  },
+  {
+    "part_id": 19,
+    "cad_name": "安装下层连接 铨州cnc:1",
+    "cad_path": [
+      1,
+      1,
+      13
+    ],
+    "link": "base_link",
+    "volume_mm3": 17123.86074603817,
+    "estimated_mass_kg": 0.04623442401430307
+  },
+  {
+    "part_id": 20,
+    "cad_name": "roll前安装加工件 v1-铨州cnc:2",
+    "cad_path": [
+      1,
+      1,
+      14
+    ],
+    "link": "base_link",
+    "volume_mm3": 19565.636527817103,
+    "estimated_mass_kg": 0.052827218625106184
+  },
+  {
+    "part_id": 21,
+    "cad_name": "roll填充打印件-3d打印:1",
+    "cad_path": [
+      1,
+      1,
+      15
+    ],
+    "link": "base_link",
+    "volume_mm3": 53908.48863501189,
+    "estimated_mass_kg": 0.048517639771510704
+  },
+  {
+    "part_id": 22,
+    "cad_name": "roll后侧安装cnc-铨州cnc:1",
+    "cad_path": [
+      1,
+      1,
+      16
+    ],
+    "link": "base_link",
+    "volume_mm3": 17827.97793816792,
+    "estimated_mass_kg": 0.04813554043305338
+  },
+  {
+    "part_id": 23,
+    "cad_name": "狗架子底板 (1)-铨州cnc:2",
+    "cad_path": [
+      1,
+      1,
+      17
+    ],
+    "link": "base_link",
+    "volume_mm3": 29118.778507407325,
+    "estimated_mass_kg": 0.07862070196999979
+  },
+  {
+    "part_id": 24,
+    "cad_name": "roll2-铨州cnc:2",
+    "cad_path": [
+      1,
+      1,
+      18
+    ],
+    "link": "base_link",
+    "volume_mm3": 36981.59634659234,
+    "estimated_mass_kg": 0.09985031013579933
+  },
+  {
+    "part_id": 25,
+    "cad_name": "侧下连接打印件-3d打印:3",
+    "cad_path": [
+      1,
+      1,
+      19
+    ],
+    "link": "base_link",
+    "volume_mm3": 8507.616258111168,
+    "estimated_mass_kg": 0.007656854632300051
+  },
+  {
+    "part_id": 26,
+    "cad_name": "侧下连接打印件-3d打印:4",
+    "cad_path": [
+      1,
+      1,
+      20
+    ],
+    "link": "base_link",
+    "volume_mm3": 8507.61625811117,
+    "estimated_mass_kg": 0.007656854632300053
+  },
+  {
+    "part_id": 27,
+    "cad_name": "侧下连接打印件-3d打印:1",
+    "cad_path": [
+      1,
+      1,
+      21
+    ],
+    "link": "base_link",
+    "volume_mm3": 8507.61625811117,
+    "estimated_mass_kg": 0.007656854632300053
+  },
+  {
+    "part_id": 28,
+    "cad_name": "链接件 v2:10",
+    "cad_path": [
+      1,
+      1,
+      22
+    ],
+    "link": "base_link",
+    "volume_mm3": 1270.3539967061513,
+    "estimated_mass_kg": 0.0034299557911066088
+  },
+  {
+    "part_id": 29,
+    "cad_name": "链接件 v2:11",
+    "cad_path": [
+      1,
+      1,
+      23
+    ],
+    "link": "base_link",
+    "volume_mm3": 1270.353996706151,
+    "estimated_mass_kg": 0.0034299557911066083
+  },
+  {
+    "part_id": 30,
+    "cad_name": "六面螺母 (1):8",
+    "cad_path": [
+      1,
+      1,
+      24
+    ],
+    "link": "base_link",
+    "volume_mm3": 826.1262568624062,
+    "estimated_mass_kg": 0.006485091116369889
+  },
+  {
+    "part_id": 31,
+    "cad_name": "链接件 v2:12",
+    "cad_path": [
+      1,
+      1,
+      25
+    ],
+    "link": "base_link",
+    "volume_mm3": 1270.353996706151,
+    "estimated_mass_kg": 0.0034299557911066083
+  },
+  {
+    "part_id": 32,
+    "cad_name": "链接件 v2:13",
+    "cad_path": [
+      1,
+      1,
+      26
+    ],
+    "link": "base_link",
+    "volume_mm3": 1270.353996706151,
+    "estimated_mass_kg": 0.0034299557911066083
+  },
+  {
+    "part_id": 33,
+    "cad_name": "六面螺母:14",
+    "cad_path": [
+      1,
+      1,
+      27
+    ],
+    "link": "base_link",
+    "volume_mm3": 826.1262568624062,
+    "estimated_mass_kg": 0.006485091116369889
+  },
+  {
+    "part_id": 34,
+    "cad_name": "六面螺母:15",
+    "cad_path": [
+      1,
+      1,
+      28
+    ],
+    "link": "base_link",
+    "volume_mm3": 826.126256862406,
+    "estimated_mass_kg": 0.006485091116369888
+  },
+  {
+    "part_id": 35,
+    "cad_name": "六面螺母:16",
+    "cad_path": [
+      1,
+      1,
+      29
+    ],
+    "link": "base_link",
+    "volume_mm3": 826.1262568624061,
+    "estimated_mass_kg": 0.006485091116369888
+  },
+  {
+    "part_id": 36,
+    "cad_name": "六面螺母 (1):9",
+    "cad_path": [
+      1,
+      1,
+      30
+    ],
+    "link": "base_link",
+    "volume_mm3": 826.1262568624061,
+    "estimated_mass_kg": 0.006485091116369888
+  },
+  {
+    "part_id": 37,
+    "cad_name": "六面螺母 (1):10",
+    "cad_path": [
+      1,
+      1,
+      31
+    ],
+    "link": "base_link",
+    "volume_mm3": 826.1262568624061,
+    "estimated_mass_kg": 0.006485091116369888
+  },
+  {
+    "part_id": 38,
+    "cad_name": "链接件 v2:14",
+    "cad_path": [
+      1,
+      1,
+      32
+    ],
+    "link": "base_link",
+    "volume_mm3": 1270.3539967061513,
+    "estimated_mass_kg": 0.0034299557911066088
+  },
+  {
+    "part_id": 39,
+    "cad_name": "链接件 v2:15",
+    "cad_path": [
+      1,
+      1,
+      33
+    ],
+    "link": "base_link",
+    "volume_mm3": 1270.353996706151,
+    "estimated_mass_kg": 0.0034299557911066083
+  },
+  {
+    "part_id": 40,
+    "cad_name": "链接件 v2:16",
+    "cad_path": [
+      1,
+      1,
+      34
+    ],
+    "link": "base_link",
+    "volume_mm3": 1270.353996706151,
+    "estimated_mass_kg": 0.0034299557911066083
+  },
+  {
+    "part_id": 41,
+    "cad_name": "六面螺母:17",
+    "cad_path": [
+      1,
+      1,
+      35
+    ],
+    "link": "base_link",
+    "volume_mm3": 826.1262568624061,
+    "estimated_mass_kg": 0.006485091116369888
+  },
+  {
+    "part_id": 42,
+    "cad_name": "六面螺母:18",
+    "cad_path": [
+      1,
+      1,
+      36
+    ],
+    "link": "base_link",
+    "volume_mm3": 826.1262568624061,
+    "estimated_mass_kg": 0.006485091116369888
+  },
+  {
+    "part_id": 43,
+    "cad_name": "六面螺母 (1):11",
+    "cad_path": [
+      1,
+      1,
+      37
+    ],
+    "link": "base_link",
+    "volume_mm3": 826.1262568624061,
+    "estimated_mass_kg": 0.006485091116369888
+  },
+  {
+    "part_id": 44,
+    "cad_name": "六面螺母 (1):12",
+    "cad_path": [
+      1,
+      1,
+      38
+    ],
+    "link": "base_link",
+    "volume_mm3": 826.1262568624061,
+    "estimated_mass_kg": 0.006485091116369888
+  },
+  {
+    "part_id": 45,
+    "cad_name": "mid360安装:1",
+    "cad_path": [
+      1,
+      2,
+      1
+    ],
+    "link": "base_link",
+    "volume_mm3": 14901.992051448235,
+    "estimated_mass_kg": 0.04023537853891024
+  },
+  {
+    "part_id": 46,
+    "cad_name": "感知舱外壳:1",
+    "cad_path": [
+      1,
+      2,
+      2
+    ],
+    "link": "base_link",
+    "volume_mm3": 102102.5830619465,
+    "estimated_mass_kg": 0.09189232475575186
+  },
+  {
+    "part_id": 47,
+    "cad_name": "MID-360_4_1:1",
+    "cad_path": [
+      1,
+      2,
+      3,
+      1
+    ],
+    "link": "mid360_link",
+    "volume_mm3": 35161.169750358895,
+    "estimated_mass_kg": 0.06568629361677372
+  },
+  {
+    "part_id": 48,
+    "cad_name": "MID-360_4_2:1",
+    "cad_path": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "link": "mid360_link",
+    "volume_mm3": 15330.805973933426,
+    "estimated_mass_kg": 0.028640225275079218
+  },
+  {
+    "part_id": 49,
+    "cad_name": "MID-360_4_3:1",
+    "cad_path": [
+      1,
+      2,
+      3,
+      3
+    ],
+    "link": "mid360_link",
+    "volume_mm3": 1905.5562351895287,
+    "estimated_mass_kg": 0.0035598624066440704
+  },
+  {
+    "part_id": 50,
+    "cad_name": "MID-360_4_4:1",
+    "cad_path": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "link": "mid360_link",
+    "volume_mm3": 0.0003338970150558664,
+    "estimated_mass_kg": 6.237692751533127e-10
+  },
+  {
+    "part_id": 51,
+    "cad_name": "MID-360_4_5:1",
+    "cad_path": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "link": "mid360_link",
+    "volume_mm3": 0.00033389701505587884,
+    "estimated_mass_kg": 6.237692751533361e-10
+  },
+  {
+    "part_id": 52,
+    "cad_name": "MID-360_4_6:1",
+    "cad_path": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "link": "mid360_link",
+    "volume_mm3": 0.0003338970148535403,
+    "estimated_mass_kg": 6.237692747753376e-10
+  },
+  {
+    "part_id": 53,
+    "cad_name": "MID-360_4_7:1",
+    "cad_path": [
+      1,
+      2,
+      3,
+      7
+    ],
+    "link": "mid360_link",
+    "volume_mm3": 0.00033389701485345483,
+    "estimated_mass_kg": 6.237692747751779e-10
+  },
+  {
+    "part_id": 54,
+    "cad_name": "=>[0:1:1:39]",
+    "cad_path": [
+      1,
+      2,
+      3,
+      8
+    ],
+    "link": "mid360_link",
+    "volume_mm3": 89454.12967447426,
+    "estimated_mass_kg": 0.16711361620642587
+  },
+  {
+    "part_id": 55,
+    "cad_name": "前支撑梁-3d打印:1",
+    "cad_path": [
+      1,
+      3
+    ],
+    "link": "base_link",
+    "volume_mm3": 104838.16670172819,
+    "estimated_mass_kg": 0.09435435003155537
+  },
+  {
+    "part_id": 56,
+    "cad_name": "上盖板-3d打印:1",
+    "cad_path": [
+      1,
+      4,
+      1
+    ],
+    "link": "base_link",
+    "volume_mm3": 292037.2922049586,
+    "estimated_mass_kg": 0.26283356298446275
+  },
+  {
+    "part_id": 57,
+    "cad_name": "侧壳-3d打印:1",
+    "cad_path": [
+      1,
+      4,
+      2
+    ],
+    "link": "base_link",
+    "volume_mm3": 171906.80566760286,
+    "estimated_mass_kg": 0.1547161251008426
+  },
+  {
+    "part_id": 58,
+    "cad_name": "上安装导轨-铨州cnc:1",
+    "cad_path": [
+      1,
+      4,
+      3
+    ],
+    "link": "base_link",
+    "volume_mm3": 2922.921832705989,
+    "estimated_mass_kg": 0.007891888948306171
+  },
+  {
+    "part_id": 59,
+    "cad_name": "侧壳-3d打印:3",
+    "cad_path": [
+      1,
+      4,
+      4
+    ],
+    "link": "base_link",
+    "volume_mm3": 171906.80566760286,
+    "estimated_mass_kg": 0.1547161251008426
+  },
+  {
+    "part_id": 60,
+    "cad_name": "上安装导轨-铨州cnc:3",
+    "cad_path": [
+      1,
+      4,
+      5
+    ],
+    "link": "base_link",
+    "volume_mm3": 2922.921832705989,
+    "estimated_mass_kg": 0.007891888948306171
+  },
+  {
+    "part_id": 61,
+    "cad_name": "上安装导轨-铨州cnc:2",
+    "cad_path": [
+      1,
+      4,
+      6
+    ],
+    "link": "base_link",
+    "volume_mm3": 2922.921832705989,
+    "estimated_mass_kg": 0.007891888948306171
+  },
+  {
+    "part_id": 62,
+    "cad_name": "上安装导轨-铨州cnc:4",
+    "cad_path": [
+      1,
+      4,
+      7
+    ],
+    "link": "base_link",
+    "volume_mm3": 2922.9218327059893,
+    "estimated_mass_kg": 0.007891888948306173
+  },
+  {
+    "part_id": 63,
+    "cad_name": "8-14-4轴承(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      1
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 444.44742307786237,
+    "estimated_mass_kg": 0.00348891227116122
+  },
+  {
+    "part_id": 64,
+    "cad_name": "8-14-4轴承 (1)(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      2
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 444.4474230778626,
+    "estimated_mass_kg": 0.0034889122711612213
+  },
+  {
+    "part_id": 65,
+    "cad_name": "大腿铝壳 铨州cnc(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      3
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 62331.08857897924,
+    "estimated_mass_kg": 0.16829393916324395
+  },
+  {
+    "part_id": 66,
+    "cad_name": "输出连杆下 jlccnc打样(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      4
+    ],
+    "link": "fr_rocker",
+    "volume_mm3": 4147.438772981468,
+    "estimated_mass_kg": 0.011198084687049964
+  },
+  {
+    "part_id": 67,
+    "cad_name": "直拉连杆 铨州cnc(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      5
+    ],
+    "link": "fr_rod",
+    "volume_mm3": 13340.276004575202,
+    "estimated_mass_kg": 0.03601874521235304
+  },
+  {
+    "part_id": 68,
+    "cad_name": "输出连杆上 铨州cnc(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      6
+    ],
+    "link": "fr_rocker",
+    "volume_mm3": 3663.614714809356,
+    "estimated_mass_kg": 0.009891759729985261
+  },
+  {
+    "part_id": 69,
+    "cad_name": "定轴打印件(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      7
+    ],
+    "link": "fr_rocker",
+    "volume_mm3": 2861.044569129472,
+    "estimated_mass_kg": 0.002574940112216525
+  },
+  {
+    "part_id": 70,
+    "cad_name": "大腿外板 铨州cnc(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      8
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 27979.03168609704,
+    "estimated_mass_kg": 0.07554338555246201
+  },
+  {
+    "part_id": 71,
+    "cad_name": "保护盖1 打印(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      9
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 7462.645373009973,
+    "estimated_mass_kg": 0.006716380835708976
+  },
+  {
+    "part_id": 72,
+    "cad_name": "足端 橡胶(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      10
+    ],
+    "link": "fr_foot",
+    "volume_mm3": 30467.445943059873,
+    "estimated_mass_kg": 0.03351419053736586
+  },
+  {
+    "part_id": 73,
+    "cad_name": "铜套 6-10-6 (1)(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      11
+    ],
+    "link": "fr_rod",
+    "volume_mm3": 301.5928966218868,
+    "estimated_mass_kg": 0.0025635396212860375
+  },
+  {
+    "part_id": 74,
+    "cad_name": "铜套 6-10-6(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      12
+    ],
+    "link": "fr_rod",
+    "volume_mm3": 301.5928947446201,
+    "estimated_mass_kg": 0.0025635396053292707
+  },
+  {
+    "part_id": 75,
+    "cad_name": "6014前卡箍 铨州cnc (2)(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      13
+    ],
+    "link": "base_link",
+    "volume_mm3": 5294.663653892288,
+    "estimated_mass_kg": 0.014295591865509178
+  },
+  {
+    "part_id": 76,
+    "cad_name": "6014后卡箍 铨州cnc (3)(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      14
+    ],
+    "link": "base_link",
+    "volume_mm3": 4992.839156128585,
+    "estimated_mass_kg": 0.01348066572154718
+  },
+  {
+    "part_id": 77,
+    "cad_name": "j1支撑  打印(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      15
+    ],
+    "link": "base_link",
+    "volume_mm3": 17413.58908727416,
+    "estimated_mass_kg": 0.015672230178546746
+  },
+  {
+    "part_id": 78,
+    "cad_name": "零部件46(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      16,
+      1
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 12711.123002551589,
+    "estimated_mass_kg": 0.03836485585182169
+  },
+  {
+    "part_id": 79,
+    "cad_name": "零部件47(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      16,
+      2
+    ],
+    "link": "base_link",
+    "volume_mm3": 164546.17812300945,
+    "estimated_mass_kg": 0.49663514414817833
+  },
+  {
+    "part_id": 80,
+    "cad_name": "零部件57(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      17,
+      1
+    ],
+    "link": "fr_shank",
+    "volume_mm3": 4757.520525044831,
+    "estimated_mass_kg": 0.012845305417621045
+  },
+  {
+    "part_id": 81,
+    "cad_name": "零部件58(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      17,
+      2
+    ],
+    "link": "fr_shank",
+    "volume_mm3": 91023.63200982666,
+    "estimated_mass_kg": 0.24576380642653198
+  },
+  {
+    "part_id": 82,
+    "cad_name": "后侧抱紧 v1(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      18,
+      1
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 24684.325938453643,
+    "estimated_mass_kg": 0.06664768003382485
+  },
+  {
+    "part_id": 83,
+    "cad_name": "6014前卡箍 v1(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      18,
+      2
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 11752.285007841048,
+    "estimated_mass_kg": 0.03173116952117083
+  },
+  {
+    "part_id": 84,
+    "cad_name": "=>[0:1:1:70]",
+    "cad_path": [
+      1,
+      5,
+      18,
+      3
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 214394.65127706714,
+    "estimated_mass_kg": 0.535
+  },
+  {
+    "part_id": 85,
+    "cad_name": "IM6014_roll钣金 jlc(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      19
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 16370.894072085432,
+    "estimated_mass_kg": 0.04420141399463067
+  },
+  {
+    "part_id": 86,
+    "cad_name": "后侧抱紧 v1 (1)(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      20,
+      1
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 11075.803930388674,
+    "estimated_mass_kg": 0.029904670612049423
+  },
+  {
+    "part_id": 87,
+    "cad_name": "6014前卡箍 v1 (1)(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      20,
+      2
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 11752.285007841117,
+    "estimated_mass_kg": 0.03173116952117102
+  },
+  {
+    "part_id": 88,
+    "cad_name": "=>[0:1:1:75]",
+    "cad_path": [
+      1,
+      5,
+      20,
+      3
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 214394.65127706778,
+    "estimated_mass_kg": 0.535
+  },
+  {
+    "part_id": 89,
+    "cad_name": "扁头m4 l8(镜像) (1):1",
+    "cad_path": [
+      1,
+      5,
+      21
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 130.47440032165306,
+    "estimated_mass_kg": 0.0010242240425249766
+  },
+  {
+    "part_id": 90,
+    "cad_name": "沉头螺母m5d8l20:1",
+    "cad_path": [
+      1,
+      5,
+      22
+    ],
+    "link": "fr_shank",
+    "volume_mm3": 1009.3413592782631,
+    "estimated_mass_kg": 0.007923329670334366
+  },
+  {
+    "part_id": 91,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (39):1",
+    "cad_path": [
+      1,
+      5,
+      23
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 92,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (40):1",
+    "cad_path": [
+      1,
+      5,
+      24
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 232.46099747061803,
+    "estimated_mass_kg": 0.0018248188301443517
+  },
+  {
+    "part_id": 93,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (41):1",
+    "cad_path": [
+      1,
+      5,
+      25
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 94,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (42):1",
+    "cad_path": [
+      1,
+      5,
+      26
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 95,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (43):1",
+    "cad_path": [
+      1,
+      5,
+      27
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 232.46099747061803,
+    "estimated_mass_kg": 0.0018248188301443517
+  },
+  {
+    "part_id": 96,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (44):1",
+    "cad_path": [
+      1,
+      5,
+      28
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 232.46099747061803,
+    "estimated_mass_kg": 0.0018248188301443517
+  },
+  {
+    "part_id": 97,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (45):1",
+    "cad_path": [
+      1,
+      5,
+      29
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 232.46099747061803,
+    "estimated_mass_kg": 0.0018248188301443517
+  },
+  {
+    "part_id": 98,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (46):1",
+    "cad_path": [
+      1,
+      5,
+      30
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 232.46099747061803,
+    "estimated_mass_kg": 0.0018248188301443517
+  },
+  {
+    "part_id": 99,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (47):1",
+    "cad_path": [
+      1,
+      5,
+      31
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 232.46099747061794,
+    "estimated_mass_kg": 0.001824818830144351
+  },
+  {
+    "part_id": 100,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (48):1",
+    "cad_path": [
+      1,
+      5,
+      32
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 232.4609974706181,
+    "estimated_mass_kg": 0.0018248188301443523
+  },
+  {
+    "part_id": 101,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (49):1",
+    "cad_path": [
+      1,
+      5,
+      33
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 232.46099747061803,
+    "estimated_mass_kg": 0.0018248188301443517
+  },
+  {
+    "part_id": 102,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (50):1",
+    "cad_path": [
+      1,
+      5,
+      34
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 232.46099747061803,
+    "estimated_mass_kg": 0.0018248188301443517
+  },
+  {
+    "part_id": 103,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (51):1",
+    "cad_path": [
+      1,
+      5,
+      35
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 104,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (63):1",
+    "cad_path": [
+      1,
+      5,
+      36
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.1626065074215,
+    "estimated_mass_kg": 0.001139526461083259
+  },
+  {
+    "part_id": 105,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (64):1",
+    "cad_path": [
+      1,
+      5,
+      37
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 106,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (65):1",
+    "cad_path": [
+      1,
+      5,
+      38
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 107,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (66):1",
+    "cad_path": [
+      1,
+      5,
+      39
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 108,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (67):1",
+    "cad_path": [
+      1,
+      5,
+      40
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 109,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (68):1",
+    "cad_path": [
+      1,
+      5,
+      41
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 110,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (69):1",
+    "cad_path": [
+      1,
+      5,
+      42
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 111,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (70):1",
+    "cad_path": [
+      1,
+      5,
+      43
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 112,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (71):1",
+    "cad_path": [
+      1,
+      5,
+      44
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 113,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (72):1",
+    "cad_path": [
+      1,
+      5,
+      45
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 114,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (73):1",
+    "cad_path": [
+      1,
+      5,
+      46
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 115,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (12):1",
+    "cad_path": [
+      1,
+      5,
+      47
+    ],
+    "link": "fr_rocker",
+    "volume_mm3": 265.11225826895696,
+    "estimated_mass_kg": 0.0020811312274113124
+  },
+  {
+    "part_id": 116,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (13):1",
+    "cad_path": [
+      1,
+      5,
+      48
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 265.11225826895696,
+    "estimated_mass_kg": 0.0020811312274113124
+  },
+  {
+    "part_id": 117,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (14):1",
+    "cad_path": [
+      1,
+      5,
+      49
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 265.112258268957,
+    "estimated_mass_kg": 0.002081131227411313
+  },
+  {
+    "part_id": 118,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (15):1",
+    "cad_path": [
+      1,
+      5,
+      50
+    ],
+    "link": "fr_rocker",
+    "volume_mm3": 265.11225826895696,
+    "estimated_mass_kg": 0.0020811312274113124
+  },
+  {
+    "part_id": 119,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (76):1",
+    "cad_path": [
+      1,
+      5,
+      51
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 120,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (77):1",
+    "cad_path": [
+      1,
+      5,
+      52
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 121,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x20 钢等级 2 平的 v1 (9):1",
+    "cad_path": [
+      1,
+      5,
+      53
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 139.8657325374379,
+    "estimated_mass_kg": 0.0010979460004188878
+  },
+  {
+    "part_id": 122,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x20 钢等级 2 平的 v1 (10):1",
+    "cad_path": [
+      1,
+      5,
+      54
+    ],
+    "link": "fr_rocker",
+    "volume_mm3": 139.86573253743788,
+    "estimated_mass_kg": 0.0010979460004188874
+  },
+  {
+    "part_id": 123,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x20 钢等级 2 平的 v1 (11):1",
+    "cad_path": [
+      1,
+      5,
+      55
+    ],
+    "link": "fr_rocker",
+    "volume_mm3": 139.8657325374379,
+    "estimated_mass_kg": 0.0010979460004188878
+  },
+  {
+    "part_id": 124,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (78):1",
+    "cad_path": [
+      1,
+      5,
+      56
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.1626065074216,
+    "estimated_mass_kg": 0.0011395264610832598
+  },
+  {
+    "part_id": 125,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (79):1",
+    "cad_path": [
+      1,
+      5,
+      57
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 126,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (80):1",
+    "cad_path": [
+      1,
+      5,
+      58
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.1626065074216,
+    "estimated_mass_kg": 0.0011395264610832598
+  },
+  {
+    "part_id": 127,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (81):1",
+    "cad_path": [
+      1,
+      5,
+      59
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 128,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (33):1",
+    "cad_path": [
+      1,
+      5,
+      60
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 129,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (34):1",
+    "cad_path": [
+      1,
+      5,
+      61
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 130,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (35):1",
+    "cad_path": [
+      1,
+      5,
+      62
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 131,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (36):1",
+    "cad_path": [
+      1,
+      5,
+      63
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 132,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (37):1",
+    "cad_path": [
+      1,
+      5,
+      64
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 133,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (38):1",
+    "cad_path": [
+      1,
+      5,
+      65
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 134,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (39):1",
+    "cad_path": [
+      1,
+      5,
+      66
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 135,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (40):1",
+    "cad_path": [
+      1,
+      5,
+      67
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 136,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (41):1",
+    "cad_path": [
+      1,
+      5,
+      68
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 137,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (42):1",
+    "cad_path": [
+      1,
+      5,
+      69
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 138,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (43):1",
+    "cad_path": [
+      1,
+      5,
+      70
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 64.1861795460854,
+    "estimated_mass_kg": 0.0005038615094367704
+  },
+  {
+    "part_id": 139,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (82):1",
+    "cad_path": [
+      1,
+      5,
+      71
+    ],
+    "link": "fr_shank",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 140,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (83):1",
+    "cad_path": [
+      1,
+      5,
+      72
+    ],
+    "link": "fr_rocker",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 141,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M5x8 钢等级 2 平的 v1 (3):1",
+    "cad_path": [
+      1,
+      5,
+      73
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 201.1290455144364,
+    "estimated_mass_kg": 0.0015788630072883258
+  },
+  {
+    "part_id": 142,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1 (6):1",
+    "cad_path": [
+      1,
+      5,
+      74
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 77.64370846975045,
+    "estimated_mass_kg": 0.0006095031114875412
+  },
+  {
+    "part_id": 143,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1 (7):1",
+    "cad_path": [
+      1,
+      5,
+      75
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 77.64370846975045,
+    "estimated_mass_kg": 0.0006095031114875412
+  },
+  {
+    "part_id": 144,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 10 钢等级 2 平的 v1 (3):1",
+    "cad_path": [
+      1,
+      5,
+      76
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 176.65383118704133,
+    "estimated_mass_kg": 0.0013867325748182747
+  },
+  {
+    "part_id": 145,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1 (9):1",
+    "cad_path": [
+      1,
+      5,
+      77
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 152.66390083476466,
+    "estimated_mass_kg": 0.0011984116215529026
+  },
+  {
+    "part_id": 146,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1 (10):1",
+    "cad_path": [
+      1,
+      5,
+      78
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 152.6639008347647,
+    "estimated_mass_kg": 0.001198411621552903
+  },
+  {
+    "part_id": 147,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1 (11):1",
+    "cad_path": [
+      1,
+      5,
+      79
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 152.66390083476466,
+    "estimated_mass_kg": 0.0011984116215529026
+  },
+  {
+    "part_id": 148,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 6 钢等级 2 平的 v1 (9):1",
+    "cad_path": [
+      1,
+      5,
+      80
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 128.6739704824509,
+    "estimated_mass_kg": 0.0010100906682872397
+  },
+  {
+    "part_id": 149,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 6 钢等级 2 平的 v1 (10):1",
+    "cad_path": [
+      1,
+      5,
+      81
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 128.6739704824509,
+    "estimated_mass_kg": 0.0010100906682872397
+  },
+  {
+    "part_id": 150,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 6 钢等级 2 平的 v1 (11):1",
+    "cad_path": [
+      1,
+      5,
+      82
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 128.67397048245093,
+    "estimated_mass_kg": 0.00101009066828724
+  },
+  {
+    "part_id": 151,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (12):1",
+    "cad_path": [
+      1,
+      5,
+      83
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.4408581752297,
+    "estimated_mass_kg": 0.0022014607366755536
+  },
+  {
+    "part_id": 152,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (13):1",
+    "cad_path": [
+      1,
+      5,
+      84
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.44085817522966,
+    "estimated_mass_kg": 0.002201460736675553
+  },
+  {
+    "part_id": 153,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (14):1",
+    "cad_path": [
+      1,
+      5,
+      85
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.4408581752297,
+    "estimated_mass_kg": 0.0022014607366755536
+  },
+  {
+    "part_id": 154,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (15):1",
+    "cad_path": [
+      1,
+      5,
+      86
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.4408581752298,
+    "estimated_mass_kg": 0.002201460736675554
+  },
+  {
+    "part_id": 155,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 12 钢等级 2 平的 v1 (6):1",
+    "cad_path": [
+      1,
+      5,
+      87
+    ],
+    "link": "base_link",
+    "volume_mm3": 200.64376153938048,
+    "estimated_mass_kg": 0.0015750535280841368
+  },
+  {
+    "part_id": 156,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 12 钢等级 2 平的 v1 (7):1",
+    "cad_path": [
+      1,
+      5,
+      88
+    ],
+    "link": "base_link",
+    "volume_mm3": 200.64376153938042,
+    "estimated_mass_kg": 0.0015750535280841364
+  },
+  {
+    "part_id": 157,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2 (3):1",
+    "cad_path": [
+      1,
+      5,
+      89
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.63363748735964,
+    "estimated_mass_kg": 0.001017624054275773
+  },
+  {
+    "part_id": 158,
+    "cad_name": "实体161(镜像):1",
+    "cad_path": [
+      1,
+      5,
+      90
+    ],
+    "link": "fr_thigh",
+    "volume_mm3": 27996.30292971199,
+    "estimated_mass_kg": 0.07559001791022238
+  },
+  {
+    "part_id": 159,
+    "cad_name": "扁头m4 l8(镜像) (1):2",
+    "cad_path": [
+      1,
+      5,
+      91
+    ],
+    "link": "fr_carrier",
+    "volume_mm3": 130.47440032165312,
+    "estimated_mass_kg": 0.0010242240425249773
+  },
+  {
+    "part_id": 160,
+    "cad_name": "8-14-4轴承(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      1
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 444.44742307786225,
+    "estimated_mass_kg": 0.003488912271161219
+  },
+  {
+    "part_id": 161,
+    "cad_name": "8-14-4轴承 (1)(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      2
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 444.44742307786265,
+    "estimated_mass_kg": 0.0034889122711612218
+  },
+  {
+    "part_id": 162,
+    "cad_name": "大腿铝壳 铨州cnc(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      3
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 62331.08857897918,
+    "estimated_mass_kg": 0.16829393916324378
+  },
+  {
+    "part_id": 163,
+    "cad_name": "输出连杆下 jlccnc打样(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      4
+    ],
+    "link": "rr_rocker",
+    "volume_mm3": 4147.438772981471,
+    "estimated_mass_kg": 0.011198084687049973
+  },
+  {
+    "part_id": 164,
+    "cad_name": "直拉连杆 铨州cnc(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      5
+    ],
+    "link": "rr_rod",
+    "volume_mm3": 13340.276004575204,
+    "estimated_mass_kg": 0.03601874521235306
+  },
+  {
+    "part_id": 165,
+    "cad_name": "输出连杆上 铨州cnc(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      6
+    ],
+    "link": "rr_rocker",
+    "volume_mm3": 3663.6147148093564,
+    "estimated_mass_kg": 0.009891759729985263
+  },
+  {
+    "part_id": 166,
+    "cad_name": "定轴打印件(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      7
+    ],
+    "link": "rr_rocker",
+    "volume_mm3": 2861.0445691294744,
+    "estimated_mass_kg": 0.0025749401122165273
+  },
+  {
+    "part_id": 167,
+    "cad_name": "大腿外板 铨州cnc(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      8
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 27979.03168609703,
+    "estimated_mass_kg": 0.07554338555246198
+  },
+  {
+    "part_id": 168,
+    "cad_name": "保护盖 打印(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      9
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 4194.279232418345,
+    "estimated_mass_kg": 0.003774851309176511
+  },
+  {
+    "part_id": 169,
+    "cad_name": "保护盖1 打印(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      10
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 7462.645373009979,
+    "estimated_mass_kg": 0.006716380835708981
+  },
+  {
+    "part_id": 170,
+    "cad_name": "足端 橡胶(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      11
+    ],
+    "link": "rr_foot",
+    "volume_mm3": 30467.44594305986,
+    "estimated_mass_kg": 0.03351419053736585
+  },
+  {
+    "part_id": 171,
+    "cad_name": "铜套 6-10-6 (1)(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      12
+    ],
+    "link": "rr_rod",
+    "volume_mm3": 301.59289662188723,
+    "estimated_mass_kg": 0.002563539621286042
+  },
+  {
+    "part_id": 172,
+    "cad_name": "铜套 6-10-6(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      13
+    ],
+    "link": "rr_rod",
+    "volume_mm3": 301.59289474462014,
+    "estimated_mass_kg": 0.002563539605329271
+  },
+  {
+    "part_id": 173,
+    "cad_name": "6014前卡箍 铨州cnc (2)(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      14
+    ],
+    "link": "base_link",
+    "volume_mm3": 5294.663653892284,
+    "estimated_mass_kg": 0.014295591865509168
+  },
+  {
+    "part_id": 174,
+    "cad_name": "6014后卡箍 铨州cnc (3)(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      15
+    ],
+    "link": "base_link",
+    "volume_mm3": 4992.839156128581,
+    "estimated_mass_kg": 0.01348066572154717
+  },
+  {
+    "part_id": 175,
+    "cad_name": "j1支撑  打印(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      16
+    ],
+    "link": "base_link",
+    "volume_mm3": 17413.58908727416,
+    "estimated_mass_kg": 0.015672230178546746
+  },
+  {
+    "part_id": 176,
+    "cad_name": "零部件46(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      17,
+      1
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 12711.123002551587,
+    "estimated_mass_kg": 0.03836485585182169
+  },
+  {
+    "part_id": 177,
+    "cad_name": "零部件47(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      17,
+      2
+    ],
+    "link": "base_link",
+    "volume_mm3": 164546.17812300942,
+    "estimated_mass_kg": 0.49663514414817833
+  },
+  {
+    "part_id": 178,
+    "cad_name": "零部件57(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      18,
+      1
+    ],
+    "link": "rr_shank",
+    "volume_mm3": 4757.520525044832,
+    "estimated_mass_kg": 0.012845305417621047
+  },
+  {
+    "part_id": 179,
+    "cad_name": "零部件58(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      18,
+      2
+    ],
+    "link": "rr_shank",
+    "volume_mm3": 91023.63200982664,
+    "estimated_mass_kg": 0.24576380642653195
+  },
+  {
+    "part_id": 181,
+    "cad_name": "后侧抱紧 v1(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      20,
+      1
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 24684.325938453658,
+    "estimated_mass_kg": 0.06664768003382487
+  },
+  {
+    "part_id": 182,
+    "cad_name": "6014前卡箍 v1(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      20,
+      2
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 11752.285007841045,
+    "estimated_mass_kg": 0.03173116952117082
+  },
+  {
+    "part_id": 183,
+    "cad_name": "=>[0:1:1:173]",
+    "cad_path": [
+      1,
+      6,
+      20,
+      3
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 214394.6512770678,
+    "estimated_mass_kg": 0.535
+  },
+  {
+    "part_id": 184,
+    "cad_name": "IM6014_roll钣金 jlc(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      21
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 16370.894072085408,
+    "estimated_mass_kg": 0.04420141399463061
+  },
+  {
+    "part_id": 185,
+    "cad_name": "后侧抱紧 v1 (1)(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      22,
+      1
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 11075.803930388667,
+    "estimated_mass_kg": 0.029904670612049405
+  },
+  {
+    "part_id": 186,
+    "cad_name": "6014前卡箍 v1 (1)(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      22,
+      2
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 11752.285007841117,
+    "estimated_mass_kg": 0.03173116952117102
+  },
+  {
+    "part_id": 187,
+    "cad_name": "=>[0:1:1:178]",
+    "cad_path": [
+      1,
+      6,
+      22,
+      3
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 214394.65127706766,
+    "estimated_mass_kg": 0.535
+  },
+  {
+    "part_id": 188,
+    "cad_name": "扁头m4 l8(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      23
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 130.4744003216531,
+    "estimated_mass_kg": 0.0010242240425249768
+  },
+  {
+    "part_id": 189,
+    "cad_name": "零部件68(镜像):1",
+    "cad_path": [
+      1,
+      6,
+      24
+    ],
+    "link": "rr_shank",
+    "volume_mm3": 1009.3413592782631,
+    "estimated_mass_kg": 0.0027252216700513108
+  },
+  {
+    "part_id": 190,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      6,
+      25
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 191,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (1):1",
+    "cad_path": [
+      1,
+      6,
+      26
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 192,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (2):1",
+    "cad_path": [
+      1,
+      6,
+      27
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 193,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (3):1",
+    "cad_path": [
+      1,
+      6,
+      28
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 232.46099747061808,
+    "estimated_mass_kg": 0.001824818830144352
+  },
+  {
+    "part_id": 194,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (4):1",
+    "cad_path": [
+      1,
+      6,
+      29
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 195,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (5):1",
+    "cad_path": [
+      1,
+      6,
+      30
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 232.46099747061808,
+    "estimated_mass_kg": 0.001824818830144352
+  },
+  {
+    "part_id": 196,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (6):1",
+    "cad_path": [
+      1,
+      6,
+      31
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 232.46099747061808,
+    "estimated_mass_kg": 0.001824818830144352
+  },
+  {
+    "part_id": 197,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (7):1",
+    "cad_path": [
+      1,
+      6,
+      32
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 198,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (8):1",
+    "cad_path": [
+      1,
+      6,
+      33
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 199,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (9):1",
+    "cad_path": [
+      1,
+      6,
+      34
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 232.46099747061808,
+    "estimated_mass_kg": 0.001824818830144352
+  },
+  {
+    "part_id": 200,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (10):1",
+    "cad_path": [
+      1,
+      6,
+      35
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 201,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (11):1",
+    "cad_path": [
+      1,
+      6,
+      36
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 202,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (12):1",
+    "cad_path": [
+      1,
+      6,
+      37
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 232.4609974706181,
+    "estimated_mass_kg": 0.0018248188301443523
+  },
+  {
+    "part_id": 203,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      6,
+      38
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 204,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (1):1",
+    "cad_path": [
+      1,
+      6,
+      39
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 205,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (2):1",
+    "cad_path": [
+      1,
+      6,
+      40
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 206,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (3):1",
+    "cad_path": [
+      1,
+      6,
+      41
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 207,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (4):1",
+    "cad_path": [
+      1,
+      6,
+      42
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 208,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (5):1",
+    "cad_path": [
+      1,
+      6,
+      43
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 209,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (6):1",
+    "cad_path": [
+      1,
+      6,
+      44
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 210,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (7):1",
+    "cad_path": [
+      1,
+      6,
+      45
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 211,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (8):1",
+    "cad_path": [
+      1,
+      6,
+      46
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 212,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (9):1",
+    "cad_path": [
+      1,
+      6,
+      47
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 213,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (10):1",
+    "cad_path": [
+      1,
+      6,
+      48
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 214,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (11):1",
+    "cad_path": [
+      1,
+      6,
+      49
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 215,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      6,
+      50
+    ],
+    "link": "rr_rocker",
+    "volume_mm3": 265.112258268957,
+    "estimated_mass_kg": 0.002081131227411313
+  },
+  {
+    "part_id": 216,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (1):1",
+    "cad_path": [
+      1,
+      6,
+      51
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 265.11225826895696,
+    "estimated_mass_kg": 0.0020811312274113124
+  },
+  {
+    "part_id": 217,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (2):1",
+    "cad_path": [
+      1,
+      6,
+      52
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 265.1122582689569,
+    "estimated_mass_kg": 0.0020811312274113115
+  },
+  {
+    "part_id": 218,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (3):1",
+    "cad_path": [
+      1,
+      6,
+      53
+    ],
+    "link": "rr_rocker",
+    "volume_mm3": 265.11225826895696,
+    "estimated_mass_kg": 0.0020811312274113124
+  },
+  {
+    "part_id": 219,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (13):1",
+    "cad_path": [
+      1,
+      6,
+      54
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 220,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (14):1",
+    "cad_path": [
+      1,
+      6,
+      55
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 221,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x20 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      6,
+      56
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 139.86573253743794,
+    "estimated_mass_kg": 0.001097946000418888
+  },
+  {
+    "part_id": 222,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x20 钢等级 2 平的 v1 (1):1",
+    "cad_path": [
+      1,
+      6,
+      57
+    ],
+    "link": "rr_rocker",
+    "volume_mm3": 139.8657325374379,
+    "estimated_mass_kg": 0.0010979460004188878
+  },
+  {
+    "part_id": 223,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x20 钢等级 2 平的 v1 (2):1",
+    "cad_path": [
+      1,
+      6,
+      58
+    ],
+    "link": "rr_rocker",
+    "volume_mm3": 139.86573253743794,
+    "estimated_mass_kg": 0.001097946000418888
+  },
+  {
+    "part_id": 224,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (15):1",
+    "cad_path": [
+      1,
+      6,
+      59
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.1626065074216,
+    "estimated_mass_kg": 0.0011395264610832598
+  },
+  {
+    "part_id": 225,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (16):1",
+    "cad_path": [
+      1,
+      6,
+      60
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 226,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (17):1",
+    "cad_path": [
+      1,
+      6,
+      61
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.1626065074216,
+    "estimated_mass_kg": 0.0011395264610832598
+  },
+  {
+    "part_id": 227,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (18):1",
+    "cad_path": [
+      1,
+      6,
+      62
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 145.1626065074216,
+    "estimated_mass_kg": 0.0011395264610832598
+  },
+  {
+    "part_id": 228,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1:1",
+    "cad_path": [
+      1,
+      6,
+      63
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 229,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (1):1",
+    "cad_path": [
+      1,
+      6,
+      64
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 230,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (2):1",
+    "cad_path": [
+      1,
+      6,
+      65
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 231,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (3):1",
+    "cad_path": [
+      1,
+      6,
+      66
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 232,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (4):1",
+    "cad_path": [
+      1,
+      6,
+      67
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 233,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (5):1",
+    "cad_path": [
+      1,
+      6,
+      68
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 234,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (6):1",
+    "cad_path": [
+      1,
+      6,
+      69
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 235,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (7):1",
+    "cad_path": [
+      1,
+      6,
+      70
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 236,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (8):1",
+    "cad_path": [
+      1,
+      6,
+      71
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 237,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (9):1",
+    "cad_path": [
+      1,
+      6,
+      72
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 238,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (10):1",
+    "cad_path": [
+      1,
+      6,
+      73
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 239,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (19):1",
+    "cad_path": [
+      1,
+      6,
+      74
+    ],
+    "link": "rr_shank",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 240,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (20):1",
+    "cad_path": [
+      1,
+      6,
+      75
+    ],
+    "link": "rr_rocker",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 241,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M5x8 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      6,
+      76
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 201.12904551443646,
+    "estimated_mass_kg": 0.0015788630072883262
+  },
+  {
+    "part_id": 242,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      6,
+      77
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 77.64370846975044,
+    "estimated_mass_kg": 0.000609503111487541
+  },
+  {
+    "part_id": 243,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1 (1):1",
+    "cad_path": [
+      1,
+      6,
+      78
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 77.64370846975044,
+    "estimated_mass_kg": 0.000609503111487541
+  },
+  {
+    "part_id": 244,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 10 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      6,
+      79
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 176.65383118704133,
+    "estimated_mass_kg": 0.0013867325748182747
+  },
+  {
+    "part_id": 245,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      6,
+      80
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 152.6639008347647,
+    "estimated_mass_kg": 0.001198411621552903
+  },
+  {
+    "part_id": 246,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1 (1):1",
+    "cad_path": [
+      1,
+      6,
+      81
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 152.6639008347647,
+    "estimated_mass_kg": 0.001198411621552903
+  },
+  {
+    "part_id": 247,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1 (2):1",
+    "cad_path": [
+      1,
+      6,
+      82
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 152.6639008347647,
+    "estimated_mass_kg": 0.001198411621552903
+  },
+  {
+    "part_id": 248,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 6 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      6,
+      83
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 128.6739704824509,
+    "estimated_mass_kg": 0.0010100906682872397
+  },
+  {
+    "part_id": 249,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 6 钢等级 2 平的 v1 (1):1",
+    "cad_path": [
+      1,
+      6,
+      84
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 128.67397048245093,
+    "estimated_mass_kg": 0.00101009066828724
+  },
+  {
+    "part_id": 250,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 6 钢等级 2 平的 v1 (2):1",
+    "cad_path": [
+      1,
+      6,
+      85
+    ],
+    "link": "rr_thigh",
+    "volume_mm3": 128.67397048245095,
+    "estimated_mass_kg": 0.0010100906682872402
+  },
+  {
+    "part_id": 251,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      6,
+      86
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.44085817522966,
+    "estimated_mass_kg": 0.002201460736675553
+  },
+  {
+    "part_id": 252,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (1):1",
+    "cad_path": [
+      1,
+      6,
+      87
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.4408581752297,
+    "estimated_mass_kg": 0.0022014607366755536
+  },
+  {
+    "part_id": 253,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (2):1",
+    "cad_path": [
+      1,
+      6,
+      88
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.4408581752299,
+    "estimated_mass_kg": 0.002201460736675555
+  },
+  {
+    "part_id": 254,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (3):1",
+    "cad_path": [
+      1,
+      6,
+      89
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.44085817522983,
+    "estimated_mass_kg": 0.0022014607366755545
+  },
+  {
+    "part_id": 255,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 12 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      6,
+      90
+    ],
+    "link": "base_link",
+    "volume_mm3": 200.6437615393804,
+    "estimated_mass_kg": 0.0015750535280841362
+  },
+  {
+    "part_id": 256,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 12 钢等级 2 平的 v1 (1):1",
+    "cad_path": [
+      1,
+      6,
+      91
+    ],
+    "link": "base_link",
+    "volume_mm3": 200.64376153938042,
+    "estimated_mass_kg": 0.0015750535280841364
+  },
+  {
+    "part_id": 257,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:1",
+    "cad_path": [
+      1,
+      6,
+      92
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.63363748735964,
+    "estimated_mass_kg": 0.001017624054275773
+  },
+  {
+    "part_id": 258,
+    "cad_name": "扁头m4 l8(镜像):2",
+    "cad_path": [
+      1,
+      6,
+      93
+    ],
+    "link": "rr_carrier",
+    "volume_mm3": 130.47440032165306,
+    "estimated_mass_kg": 0.0010242240425249766
+  },
+  {
+    "part_id": 259,
+    "cad_name": "前支撑梁-3d打印:2",
+    "cad_path": [
+      1,
+      7
+    ],
+    "link": "base_link",
+    "volume_mm3": 104838.16670172822,
+    "estimated_mass_kg": 0.0943543500315554
+  },
+  {
+    "part_id": 260,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      8
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 261,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:2",
+    "cad_path": [
+      1,
+      9
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372703,
+    "estimated_mass_kg": 0.0009119824522252572
+  },
+  {
+    "part_id": 262,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:3",
+    "cad_path": [
+      1,
+      10
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.176108563727,
+    "estimated_mass_kg": 0.000911982452225257
+  },
+  {
+    "part_id": 263,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:4",
+    "cad_path": [
+      1,
+      11
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 264,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:5",
+    "cad_path": [
+      1,
+      12
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372701,
+    "estimated_mass_kg": 0.0009119824522252571
+  },
+  {
+    "part_id": 265,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:6",
+    "cad_path": [
+      1,
+      13
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372703,
+    "estimated_mass_kg": 0.0009119824522252572
+  },
+  {
+    "part_id": 266,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:7",
+    "cad_path": [
+      1,
+      14
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 267,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:8",
+    "cad_path": [
+      1,
+      15
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372703,
+    "estimated_mass_kg": 0.0009119824522252572
+  },
+  {
+    "part_id": 268,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:9",
+    "cad_path": [
+      1,
+      16
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 269,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:10",
+    "cad_path": [
+      1,
+      17
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372701,
+    "estimated_mass_kg": 0.0009119824522252571
+  },
+  {
+    "part_id": 270,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:11",
+    "cad_path": [
+      1,
+      18
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372704,
+    "estimated_mass_kg": 0.0009119824522252573
+  },
+  {
+    "part_id": 271,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:12",
+    "cad_path": [
+      1,
+      19
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 272,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:13",
+    "cad_path": [
+      1,
+      20
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 273,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:14",
+    "cad_path": [
+      1,
+      21
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372703,
+    "estimated_mass_kg": 0.0009119824522252572
+  },
+  {
+    "part_id": 274,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:15",
+    "cad_path": [
+      1,
+      22
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.176108563727,
+    "estimated_mass_kg": 0.000911982452225257
+  },
+  {
+    "part_id": 275,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:16",
+    "cad_path": [
+      1,
+      23
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 276,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:17",
+    "cad_path": [
+      1,
+      24
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372703,
+    "estimated_mass_kg": 0.0009119824522252572
+  },
+  {
+    "part_id": 277,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:18",
+    "cad_path": [
+      1,
+      25
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372701,
+    "estimated_mass_kg": 0.0009119824522252571
+  },
+  {
+    "part_id": 278,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:19",
+    "cad_path": [
+      1,
+      26
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372704,
+    "estimated_mass_kg": 0.0009119824522252573
+  },
+  {
+    "part_id": 279,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:20",
+    "cad_path": [
+      1,
+      27
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372704,
+    "estimated_mass_kg": 0.0009119824522252573
+  },
+  {
+    "part_id": 280,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:21",
+    "cad_path": [
+      1,
+      28
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 281,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:22",
+    "cad_path": [
+      1,
+      29
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 282,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:23",
+    "cad_path": [
+      1,
+      30
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 283,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:24",
+    "cad_path": [
+      1,
+      31
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.176108563727,
+    "estimated_mass_kg": 0.000911982452225257
+  },
+  {
+    "part_id": 284,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:27",
+    "cad_path": [
+      1,
+      32
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 285,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:28",
+    "cad_path": [
+      1,
+      33
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372704,
+    "estimated_mass_kg": 0.0009119824522252573
+  },
+  {
+    "part_id": 286,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:29",
+    "cad_path": [
+      1,
+      34
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372701,
+    "estimated_mass_kg": 0.0009119824522252571
+  },
+  {
+    "part_id": 287,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:30",
+    "cad_path": [
+      1,
+      35
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 288,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:34",
+    "cad_path": [
+      1,
+      36
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372703,
+    "estimated_mass_kg": 0.0009119824522252572
+  },
+  {
+    "part_id": 289,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:36",
+    "cad_path": [
+      1,
+      37
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 290,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:37",
+    "cad_path": [
+      1,
+      38
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 291,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:40",
+    "cad_path": [
+      1,
+      39
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 292,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:41",
+    "cad_path": [
+      1,
+      40
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 293,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:42",
+    "cad_path": [
+      1,
+      41
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 294,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:43",
+    "cad_path": [
+      1,
+      42
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372703,
+    "estimated_mass_kg": 0.0009119824522252572
+  },
+  {
+    "part_id": 295,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:44",
+    "cad_path": [
+      1,
+      43
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 296,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:46",
+    "cad_path": [
+      1,
+      44
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372703,
+    "estimated_mass_kg": 0.0009119824522252572
+  },
+  {
+    "part_id": 297,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:47",
+    "cad_path": [
+      1,
+      45
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372703,
+    "estimated_mass_kg": 0.0009119824522252572
+  },
+  {
+    "part_id": 298,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:48",
+    "cad_path": [
+      1,
+      46
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 299,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:49",
+    "cad_path": [
+      1,
+      47
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372704,
+    "estimated_mass_kg": 0.0009119824522252573
+  },
+  {
+    "part_id": 300,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:50",
+    "cad_path": [
+      1,
+      48
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372706,
+    "estimated_mass_kg": 0.0009119824522252574
+  },
+  {
+    "part_id": 301,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:51",
+    "cad_path": [
+      1,
+      49
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372698,
+    "estimated_mass_kg": 0.0009119824522252569
+  },
+  {
+    "part_id": 302,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:52",
+    "cad_path": [
+      1,
+      50
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372704,
+    "estimated_mass_kg": 0.0009119824522252573
+  },
+  {
+    "part_id": 303,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:53",
+    "cad_path": [
+      1,
+      51
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372698,
+    "estimated_mass_kg": 0.0009119824522252569
+  },
+  {
+    "part_id": 304,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:54",
+    "cad_path": [
+      1,
+      52
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372704,
+    "estimated_mass_kg": 0.0009119824522252573
+  },
+  {
+    "part_id": 305,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:55",
+    "cad_path": [
+      1,
+      53
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372704,
+    "estimated_mass_kg": 0.0009119824522252573
+  },
+  {
+    "part_id": 306,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:57",
+    "cad_path": [
+      1,
+      54
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372698,
+    "estimated_mass_kg": 0.0009119824522252569
+  },
+  {
+    "part_id": 307,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:58",
+    "cad_path": [
+      1,
+      55
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372701,
+    "estimated_mass_kg": 0.0009119824522252571
+  },
+  {
+    "part_id": 308,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:59",
+    "cad_path": [
+      1,
+      56
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372701,
+    "estimated_mass_kg": 0.0009119824522252571
+  },
+  {
+    "part_id": 309,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:60",
+    "cad_path": [
+      1,
+      57
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372701,
+    "estimated_mass_kg": 0.0009119824522252571
+  },
+  {
+    "part_id": 310,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:61",
+    "cad_path": [
+      1,
+      58
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372701,
+    "estimated_mass_kg": 0.0009119824522252571
+  },
+  {
+    "part_id": 311,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:62",
+    "cad_path": [
+      1,
+      59
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372703,
+    "estimated_mass_kg": 0.0009119824522252572
+  },
+  {
+    "part_id": 312,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:67",
+    "cad_path": [
+      1,
+      60
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372703,
+    "estimated_mass_kg": 0.0009119824522252572
+  },
+  {
+    "part_id": 313,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:68",
+    "cad_path": [
+      1,
+      61
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372701,
+    "estimated_mass_kg": 0.0009119824522252571
+  },
+  {
+    "part_id": 314,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:71",
+    "cad_path": [
+      1,
+      62
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372701,
+    "estimated_mass_kg": 0.0009119824522252571
+  },
+  {
+    "part_id": 315,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 8 钢等级 2 平的 v1:74",
+    "cad_path": [
+      1,
+      63
+    ],
+    "link": "base_link",
+    "volume_mm3": 116.17610856372704,
+    "estimated_mass_kg": 0.0009119824522252573
+  },
+  {
+    "part_id": 316,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      64
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 317,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:2",
+    "cad_path": [
+      1,
+      65
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 318,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:3",
+    "cad_path": [
+      1,
+      66
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.46099747061803,
+    "estimated_mass_kg": 0.0018248188301443517
+  },
+  {
+    "part_id": 319,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:4",
+    "cad_path": [
+      1,
+      67
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 320,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:5",
+    "cad_path": [
+      1,
+      68
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 321,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:6",
+    "cad_path": [
+      1,
+      69
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 322,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:7",
+    "cad_path": [
+      1,
+      70
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.46099747061803,
+    "estimated_mass_kg": 0.0018248188301443517
+  },
+  {
+    "part_id": 323,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:8",
+    "cad_path": [
+      1,
+      71
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 324,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:9",
+    "cad_path": [
+      1,
+      72
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 325,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:10",
+    "cad_path": [
+      1,
+      73
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 326,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:11",
+    "cad_path": [
+      1,
+      74
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 327,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:12",
+    "cad_path": [
+      1,
+      75
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 328,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      76
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.4408581752297,
+    "estimated_mass_kg": 0.0022014607366755536
+  },
+  {
+    "part_id": 329,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1:2",
+    "cad_path": [
+      1,
+      77
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.4408581752297,
+    "estimated_mass_kg": 0.0022014607366755536
+  },
+  {
+    "part_id": 330,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1:3",
+    "cad_path": [
+      1,
+      78
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.4408581752297,
+    "estimated_mass_kg": 0.0022014607366755536
+  },
+  {
+    "part_id": 331,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1:4",
+    "cad_path": [
+      1,
+      79
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.4408581752297,
+    "estimated_mass_kg": 0.0022014607366755536
+  },
+  {
+    "part_id": 332,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:1",
+    "cad_path": [
+      1,
+      80
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.6336374873596,
+    "estimated_mass_kg": 0.0010176240542757729
+  },
+  {
+    "part_id": 333,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:2",
+    "cad_path": [
+      1,
+      81
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.63363748735964,
+    "estimated_mass_kg": 0.001017624054275773
+  },
+  {
+    "part_id": 334,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:3",
+    "cad_path": [
+      1,
+      82
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.6336374873597,
+    "estimated_mass_kg": 0.0010176240542757735
+  },
+  {
+    "part_id": 335,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:4",
+    "cad_path": [
+      1,
+      83
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.6336374873596,
+    "estimated_mass_kg": 0.0010176240542757729
+  },
+  {
+    "part_id": 336,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:5",
+    "cad_path": [
+      1,
+      84
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.6336374873596,
+    "estimated_mass_kg": 0.0010176240542757729
+  },
+  {
+    "part_id": 337,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:6",
+    "cad_path": [
+      1,
+      85
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.6336374873596,
+    "estimated_mass_kg": 0.0010176240542757729
+  },
+  {
+    "part_id": 338,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:7",
+    "cad_path": [
+      1,
+      86
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.63363748735964,
+    "estimated_mass_kg": 0.001017624054275773
+  },
+  {
+    "part_id": 339,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:8",
+    "cad_path": [
+      1,
+      87
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.6336374873596,
+    "estimated_mass_kg": 0.0010176240542757729
+  },
+  {
+    "part_id": 340,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:9",
+    "cad_path": [
+      1,
+      88
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.63363748735966,
+    "estimated_mass_kg": 0.0010176240542757733
+  },
+  {
+    "part_id": 341,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:10",
+    "cad_path": [
+      1,
+      89
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.63363748735966,
+    "estimated_mass_kg": 0.0010176240542757733
+  },
+  {
+    "part_id": 342,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:11",
+    "cad_path": [
+      1,
+      90
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.63363748735964,
+    "estimated_mass_kg": 0.001017624054275773
+  },
+  {
+    "part_id": 343,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:12",
+    "cad_path": [
+      1,
+      91
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.63363748735964,
+    "estimated_mass_kg": 0.001017624054275773
+  },
+  {
+    "part_id": 344,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 6 钢等级 2 平的 v1:3",
+    "cad_path": [
+      1,
+      92
+    ],
+    "link": "base_link",
+    "volume_mm3": 102.7185796400723,
+    "estimated_mass_kg": 0.0008063408501745676
+  },
+  {
+    "part_id": 345,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 6 钢等级 2 平的 v1:4",
+    "cad_path": [
+      1,
+      93
+    ],
+    "link": "base_link",
+    "volume_mm3": 102.71857964007236,
+    "estimated_mass_kg": 0.0008063408501745681
+  },
+  {
+    "part_id": 346,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 6 钢等级 2 平的 v1:5",
+    "cad_path": [
+      1,
+      94
+    ],
+    "link": "base_link",
+    "volume_mm3": 102.71857964007236,
+    "estimated_mass_kg": 0.0008063408501745681
+  },
+  {
+    "part_id": 347,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 6 钢等级 2 平的 v1:6",
+    "cad_path": [
+      1,
+      95
+    ],
+    "link": "base_link",
+    "volume_mm3": 102.71857964007233,
+    "estimated_mass_kg": 0.0008063408501745679
+  },
+  {
+    "part_id": 348,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 6 钢等级 2 平的 v1:8",
+    "cad_path": [
+      1,
+      96
+    ],
+    "link": "base_link",
+    "volume_mm3": 102.71857964007232,
+    "estimated_mass_kg": 0.0008063408501745677
+  },
+  {
+    "part_id": 349,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 6 钢等级 2 平的 v1:9",
+    "cad_path": [
+      1,
+      97
+    ],
+    "link": "base_link",
+    "volume_mm3": 102.71857964007233,
+    "estimated_mass_kg": 0.0008063408501745679
+  },
+  {
+    "part_id": 350,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 6 钢等级 2 平的 v1:10",
+    "cad_path": [
+      1,
+      98
+    ],
+    "link": "base_link",
+    "volume_mm3": 102.71857964007235,
+    "estimated_mass_kg": 0.000806340850174568
+  },
+  {
+    "part_id": 351,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 6 钢等级 2 平的 v1:12",
+    "cad_path": [
+      1,
+      99
+    ],
+    "link": "base_link",
+    "volume_mm3": 102.71857964007233,
+    "estimated_mass_kg": 0.0008063408501745679
+  },
+  {
+    "part_id": 352,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 6 钢等级 2 平的 v1:13",
+    "cad_path": [
+      1,
+      100
+    ],
+    "link": "base_link",
+    "volume_mm3": 102.71857964007239,
+    "estimated_mass_kg": 0.0008063408501745683
+  },
+  {
+    "part_id": 353,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 6 钢等级 2 平的 v1:14",
+    "cad_path": [
+      1,
+      101
+    ],
+    "link": "base_link",
+    "volume_mm3": 102.71857964007236,
+    "estimated_mass_kg": 0.0008063408501745681
+  },
+  {
+    "part_id": 354,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 6 钢等级 2 平的 v1:15",
+    "cad_path": [
+      1,
+      102
+    ],
+    "link": "base_link",
+    "volume_mm3": 102.71857964007239,
+    "estimated_mass_kg": 0.0008063408501745683
+  },
+  {
+    "part_id": 355,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 6 钢等级 2 平的 v1:16",
+    "cad_path": [
+      1,
+      103
+    ],
+    "link": "base_link",
+    "volume_mm3": 102.71857964007239,
+    "estimated_mass_kg": 0.0008063408501745683
+  },
+  {
+    "part_id": 356,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:13",
+    "cad_path": [
+      1,
+      104
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.63363748735966,
+    "estimated_mass_kg": 0.0010176240542757733
+  },
+  {
+    "part_id": 357,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2:14",
+    "cad_path": [
+      1,
+      105
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.63363748735966,
+    "estimated_mass_kg": 0.0010176240542757733
+  },
+  {
+    "part_id": 358,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:13",
+    "cad_path": [
+      1,
+      106
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.46099747061794,
+    "estimated_mass_kg": 0.001824818830144351
+  },
+  {
+    "part_id": 359,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:14",
+    "cad_path": [
+      1,
+      107
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 360,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:15",
+    "cad_path": [
+      1,
+      108
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 361,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1:16",
+    "cad_path": [
+      1,
+      109
+    ],
+    "link": "base_link",
+    "volume_mm3": 232.46099747061794,
+    "estimated_mass_kg": 0.001824818830144351
+  },
+  {
+    "part_id": 362,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 20 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      110
+    ],
+    "link": "base_link",
+    "volume_mm3": 196.92128210557587,
+    "estimated_mass_kg": 0.0015458320645287708
+  },
+  {
+    "part_id": 363,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 20 钢等级 2 平的 v1:2",
+    "cad_path": [
+      1,
+      111
+    ],
+    "link": "base_link",
+    "volume_mm3": 196.92128210557587,
+    "estimated_mass_kg": 0.0015458320645287708
+  },
+  {
+    "part_id": 364,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 20 钢等级 2 平的 v1:3",
+    "cad_path": [
+      1,
+      112
+    ],
+    "link": "base_link",
+    "volume_mm3": 196.92128210557587,
+    "estimated_mass_kg": 0.0015458320645287708
+  },
+  {
+    "part_id": 365,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 20 钢等级 2 平的 v1:4",
+    "cad_path": [
+      1,
+      113
+    ],
+    "link": "base_link",
+    "volume_mm3": 196.92128210557587,
+    "estimated_mass_kg": 0.0015458320645287708
+  },
+  {
+    "part_id": 366,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      114
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650785,
+    "estimated_mass_kg": 0.0007810211942670867
+  },
+  {
+    "part_id": 367,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:2",
+    "cad_path": [
+      1,
+      115
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650784,
+    "estimated_mass_kg": 0.0007810211942670866
+  },
+  {
+    "part_id": 368,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:3",
+    "cad_path": [
+      1,
+      116
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650785,
+    "estimated_mass_kg": 0.0007810211942670867
+  },
+  {
+    "part_id": 369,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:4",
+    "cad_path": [
+      1,
+      117
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650782,
+    "estimated_mass_kg": 0.0007810211942670865
+  },
+  {
+    "part_id": 370,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:5",
+    "cad_path": [
+      1,
+      118
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650784,
+    "estimated_mass_kg": 0.0007810211942670866
+  },
+  {
+    "part_id": 371,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:6",
+    "cad_path": [
+      1,
+      119
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650784,
+    "estimated_mass_kg": 0.0007810211942670866
+  },
+  {
+    "part_id": 372,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:7",
+    "cad_path": [
+      1,
+      120
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650785,
+    "estimated_mass_kg": 0.0007810211942670867
+  },
+  {
+    "part_id": 373,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:8",
+    "cad_path": [
+      1,
+      121
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650787,
+    "estimated_mass_kg": 0.0007810211942670868
+  },
+  {
+    "part_id": 374,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:9",
+    "cad_path": [
+      1,
+      122
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650785,
+    "estimated_mass_kg": 0.0007810211942670867
+  },
+  {
+    "part_id": 375,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:10",
+    "cad_path": [
+      1,
+      123
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.4931457665079,
+    "estimated_mass_kg": 0.0007810211942670869
+  },
+  {
+    "part_id": 376,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:11",
+    "cad_path": [
+      1,
+      124
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650784,
+    "estimated_mass_kg": 0.0007810211942670866
+  },
+  {
+    "part_id": 377,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:12",
+    "cad_path": [
+      1,
+      125
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650787,
+    "estimated_mass_kg": 0.0007810211942670868
+  },
+  {
+    "part_id": 378,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:13",
+    "cad_path": [
+      1,
+      126
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650787,
+    "estimated_mass_kg": 0.0007810211942670868
+  },
+  {
+    "part_id": 379,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:14",
+    "cad_path": [
+      1,
+      127
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650782,
+    "estimated_mass_kg": 0.0007810211942670865
+  },
+  {
+    "part_id": 380,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:15",
+    "cad_path": [
+      1,
+      128
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650784,
+    "estimated_mass_kg": 0.0007810211942670866
+  },
+  {
+    "part_id": 381,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x14 钢等级 2 平的 v1:16",
+    "cad_path": [
+      1,
+      129
+    ],
+    "link": "base_link",
+    "volume_mm3": 99.49314576650782,
+    "estimated_mass_kg": 0.0007810211942670865
+  },
+  {
+    "part_id": 382,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x6 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      130
+    ],
+    "link": "base_link",
+    "volume_mm3": 45.663030071934706,
+    "estimated_mass_kg": 0.0003584547860646875
+  },
+  {
+    "part_id": 383,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x6 钢等级 2 平的 v1:2",
+    "cad_path": [
+      1,
+      131
+    ],
+    "link": "base_link",
+    "volume_mm3": 45.663030071934706,
+    "estimated_mass_kg": 0.0003584547860646875
+  },
+  {
+    "part_id": 384,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x6 钢等级 2 平的 v1:3",
+    "cad_path": [
+      1,
+      132
+    ],
+    "link": "base_link",
+    "volume_mm3": 45.66303007193471,
+    "estimated_mass_kg": 0.00035845478606468754
+  },
+  {
+    "part_id": 385,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x6 钢等级 2 平的 v1:4",
+    "cad_path": [
+      1,
+      133
+    ],
+    "link": "base_link",
+    "volume_mm3": 45.66303007193471,
+    "estimated_mass_kg": 0.00035845478606468754
+  },
+  {
+    "part_id": 386,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      134
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 387,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:2",
+    "cad_path": [
+      1,
+      135
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 388,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:3",
+    "cad_path": [
+      1,
+      136
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 389,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:4",
+    "cad_path": [
+      1,
+      137
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 390,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:5",
+    "cad_path": [
+      1,
+      138
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 391,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:6",
+    "cad_path": [
+      1,
+      139
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 392,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:7",
+    "cad_path": [
+      1,
+      140
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 393,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:8",
+    "cad_path": [
+      1,
+      141
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 394,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:9",
+    "cad_path": [
+      1,
+      142
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 395,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:10",
+    "cad_path": [
+      1,
+      143
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 396,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:11",
+    "cad_path": [
+      1,
+      144
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 397,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:12",
+    "cad_path": [
+      1,
+      145
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 398,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:13",
+    "cad_path": [
+      1,
+      146
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 399,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:14",
+    "cad_path": [
+      1,
+      147
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 400,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:15",
+    "cad_path": [
+      1,
+      148
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 401,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1:16",
+    "cad_path": [
+      1,
+      149
+    ],
+    "link": "base_link",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 402,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      150
+    ],
+    "link": "base_link",
+    "volume_mm3": 152.6639008347647,
+    "estimated_mass_kg": 0.001198411621552903
+  },
+  {
+    "part_id": 403,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1:2",
+    "cad_path": [
+      1,
+      151
+    ],
+    "link": "base_link",
+    "volume_mm3": 152.66390083476466,
+    "estimated_mass_kg": 0.0011984116215529026
+  },
+  {
+    "part_id": 404,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1:3",
+    "cad_path": [
+      1,
+      152
+    ],
+    "link": "base_link",
+    "volume_mm3": 152.66390083476466,
+    "estimated_mass_kg": 0.0011984116215529026
+  },
+  {
+    "part_id": 405,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1:4",
+    "cad_path": [
+      1,
+      153
+    ],
+    "link": "base_link",
+    "volume_mm3": 152.6639008347647,
+    "estimated_mass_kg": 0.001198411621552903
+  },
+  {
+    "part_id": 406,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1:5",
+    "cad_path": [
+      1,
+      154
+    ],
+    "link": "base_link",
+    "volume_mm3": 152.6639008347647,
+    "estimated_mass_kg": 0.001198411621552903
+  },
+  {
+    "part_id": 407,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1:6",
+    "cad_path": [
+      1,
+      155
+    ],
+    "link": "base_link",
+    "volume_mm3": 152.66390083476463,
+    "estimated_mass_kg": 0.0011984116215529024
+  },
+  {
+    "part_id": 408,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1:7",
+    "cad_path": [
+      1,
+      156
+    ],
+    "link": "base_link",
+    "volume_mm3": 152.66390083476466,
+    "estimated_mass_kg": 0.0011984116215529026
+  },
+  {
+    "part_id": 409,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1:8",
+    "cad_path": [
+      1,
+      157
+    ],
+    "link": "base_link",
+    "volume_mm3": 152.66390083476466,
+    "estimated_mass_kg": 0.0011984116215529026
+  },
+  {
+    "part_id": 410,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      158
+    ],
+    "link": "base_link",
+    "volume_mm3": 77.64370846975042,
+    "estimated_mass_kg": 0.0006095031114875408
+  },
+  {
+    "part_id": 411,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1:2",
+    "cad_path": [
+      1,
+      159
+    ],
+    "link": "base_link",
+    "volume_mm3": 77.64370846975041,
+    "estimated_mass_kg": 0.0006095031114875407
+  },
+  {
+    "part_id": 412,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1:3",
+    "cad_path": [
+      1,
+      160
+    ],
+    "link": "base_link",
+    "volume_mm3": 77.64370846975042,
+    "estimated_mass_kg": 0.0006095031114875408
+  },
+  {
+    "part_id": 413,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1:4",
+    "cad_path": [
+      1,
+      161
+    ],
+    "link": "base_link",
+    "volume_mm3": 77.64370846975041,
+    "estimated_mass_kg": 0.0006095031114875407
+  },
+  {
+    "part_id": 414,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1:5",
+    "cad_path": [
+      1,
+      162
+    ],
+    "link": "base_link",
+    "volume_mm3": 77.64370846975042,
+    "estimated_mass_kg": 0.0006095031114875408
+  },
+  {
+    "part_id": 415,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1:6",
+    "cad_path": [
+      1,
+      163
+    ],
+    "link": "base_link",
+    "volume_mm3": 77.64370846975041,
+    "estimated_mass_kg": 0.0006095031114875407
+  },
+  {
+    "part_id": 416,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1:7",
+    "cad_path": [
+      1,
+      164
+    ],
+    "link": "base_link",
+    "volume_mm3": 77.64370846975044,
+    "estimated_mass_kg": 0.000609503111487541
+  },
+  {
+    "part_id": 417,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1:8",
+    "cad_path": [
+      1,
+      165
+    ],
+    "link": "base_link",
+    "volume_mm3": 77.64370846975041,
+    "estimated_mass_kg": 0.0006095031114875407
+  },
+  {
+    "part_id": 418,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1:9",
+    "cad_path": [
+      1,
+      166
+    ],
+    "link": "base_link",
+    "volume_mm3": 77.64370846975044,
+    "estimated_mass_kg": 0.000609503111487541
+  },
+  {
+    "part_id": 419,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1:10",
+    "cad_path": [
+      1,
+      167
+    ],
+    "link": "base_link",
+    "volume_mm3": 77.64370846975042,
+    "estimated_mass_kg": 0.0006095031114875408
+  },
+  {
+    "part_id": 420,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M10 x 1.5 x 10 钢等级 2 平的 v1:1",
+    "cad_path": [
+      1,
+      168
+    ],
+    "link": "base_link",
+    "volume_mm3": 1533.6677604161337,
+    "estimated_mass_kg": 0.01203929191926665
+  },
+  {
+    "part_id": 421,
+    "cad_name": "8-14-4轴承 (2):1",
+    "cad_path": [
+      1,
+      169,
+      1
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 444.44742307786265,
+    "estimated_mass_kg": 0.0034889122711612218
+  },
+  {
+    "part_id": 422,
+    "cad_name": "8-14-4轴承 (1) (1):1",
+    "cad_path": [
+      1,
+      169,
+      2
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 444.447423077863,
+    "estimated_mass_kg": 0.003488912271161225
+  },
+  {
+    "part_id": 423,
+    "cad_name": "大腿铝壳 铨州cnc (1):1",
+    "cad_path": [
+      1,
+      169,
+      3
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 62331.08857897924,
+    "estimated_mass_kg": 0.16829393916324395
+  },
+  {
+    "part_id": 424,
+    "cad_name": "输出连杆下 jlccnc打样 (1):1",
+    "cad_path": [
+      1,
+      169,
+      4
+    ],
+    "link": "rl_rocker",
+    "volume_mm3": 4147.438772983053,
+    "estimated_mass_kg": 0.011198084687054246
+  },
+  {
+    "part_id": 425,
+    "cad_name": "直拉连杆 铨州cnc (1):1",
+    "cad_path": [
+      1,
+      169,
+      5
+    ],
+    "link": "rl_rod",
+    "volume_mm3": 13340.276004575202,
+    "estimated_mass_kg": 0.03601874521235304
+  },
+  {
+    "part_id": 426,
+    "cad_name": "输出连杆上 铨州cnc (1):1",
+    "cad_path": [
+      1,
+      169,
+      6
+    ],
+    "link": "rl_rocker",
+    "volume_mm3": 3378.4609661547806,
+    "estimated_mass_kg": 0.009121844608617908
+  },
+  {
+    "part_id": 427,
+    "cad_name": "定轴打印件 (1):1",
+    "cad_path": [
+      1,
+      169,
+      7
+    ],
+    "link": "rl_rocker",
+    "volume_mm3": 2861.0445691294717,
+    "estimated_mass_kg": 0.0025749401122165247
+  },
+  {
+    "part_id": 428,
+    "cad_name": "大腿外板 铨州cnc (1):1",
+    "cad_path": [
+      1,
+      169,
+      8
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 27979.031686097045,
+    "estimated_mass_kg": 0.07554338555246203
+  },
+  {
+    "part_id": 429,
+    "cad_name": "保护盖 打印 (1):1",
+    "cad_path": [
+      1,
+      169,
+      9
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 4194.279217067988,
+    "estimated_mass_kg": 0.003774851295361189
+  },
+  {
+    "part_id": 430,
+    "cad_name": "保护盖1 打印 (1):1",
+    "cad_path": [
+      1,
+      169,
+      10
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 7462.645388910989,
+    "estimated_mass_kg": 0.0067163808500198905
+  },
+  {
+    "part_id": 431,
+    "cad_name": "足端 橡胶 (1):1",
+    "cad_path": [
+      1,
+      169,
+      11
+    ],
+    "link": "rl_foot",
+    "volume_mm3": 30467.44594305989,
+    "estimated_mass_kg": 0.03351419053736588
+  },
+  {
+    "part_id": 432,
+    "cad_name": "铜套 6-10-6 (2):1",
+    "cad_path": [
+      1,
+      169,
+      12
+    ],
+    "link": "rl_rod",
+    "volume_mm3": 301.59289474462014,
+    "estimated_mass_kg": 0.002563539605329271
+  },
+  {
+    "part_id": 433,
+    "cad_name": "铜套 6-10-6 (1) (1):1",
+    "cad_path": [
+      1,
+      169,
+      13
+    ],
+    "link": "rl_rod",
+    "volume_mm3": 301.59289662188695,
+    "estimated_mass_kg": 0.002563539621286039
+  },
+  {
+    "part_id": 434,
+    "cad_name": "6014前卡箍 铨州cnc (2) (1):1",
+    "cad_path": [
+      1,
+      169,
+      14
+    ],
+    "link": "base_link",
+    "volume_mm3": 5294.663653892283,
+    "estimated_mass_kg": 0.014295591865509166
+  },
+  {
+    "part_id": 435,
+    "cad_name": "6014后卡箍 铨州cnc (3) (1):1",
+    "cad_path": [
+      1,
+      169,
+      15
+    ],
+    "link": "base_link",
+    "volume_mm3": 4992.839156128581,
+    "estimated_mass_kg": 0.01348066572154717
+  },
+  {
+    "part_id": 436,
+    "cad_name": "j1支撑  打印 (1):1",
+    "cad_path": [
+      1,
+      169,
+      16
+    ],
+    "link": "base_link",
+    "volume_mm3": 17413.588936484804,
+    "estimated_mass_kg": 0.015672230042836327
+  },
+  {
+    "part_id": 437,
+    "cad_name": "零部件778:1",
+    "cad_path": [
+      1,
+      169,
+      17,
+      1
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 12711.123002551589,
+    "estimated_mass_kg": 0.03836533708340061
+  },
+  {
+    "part_id": 438,
+    "cad_name": "零部件779:1",
+    "cad_path": [
+      1,
+      169,
+      17,
+      2
+    ],
+    "link": "base_link",
+    "volume_mm3": 164543.95471465754,
+    "estimated_mass_kg": 0.4966346629165994
+  },
+  {
+    "part_id": 439,
+    "cad_name": "零部件783:1",
+    "cad_path": [
+      1,
+      169,
+      18,
+      1
+    ],
+    "link": "rl_shank",
+    "volume_mm3": 4757.520525044829,
+    "estimated_mass_kg": 0.012845305417621038
+  },
+  {
+    "part_id": 440,
+    "cad_name": "零部件784:1",
+    "cad_path": [
+      1,
+      169,
+      18,
+      2
+    ],
+    "link": "rl_shank",
+    "volume_mm3": 91023.63200982654,
+    "estimated_mass_kg": 0.2457638064265317
+  },
+  {
+    "part_id": 442,
+    "cad_name": "后侧抱紧 v1 (2):1",
+    "cad_path": [
+      1,
+      169,
+      20,
+      1
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 24684.36844059781,
+    "estimated_mass_kg": 0.06664779478961409
+  },
+  {
+    "part_id": 443,
+    "cad_name": "6014前卡箍 v1 (2):1",
+    "cad_path": [
+      1,
+      169,
+      20,
+      2
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 11752.285007841036,
+    "estimated_mass_kg": 0.0317311695211708
+  },
+  {
+    "part_id": 444,
+    "cad_name": "=>[0:1:1:288]",
+    "cad_path": [
+      1,
+      169,
+      20,
+      3
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 214396.10179064813,
+    "estimated_mass_kg": 0.535
+  },
+  {
+    "part_id": 445,
+    "cad_name": "IM6014_roll钣金 jlc (1):1",
+    "cad_path": [
+      1,
+      169,
+      21
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 16370.894072085412,
+    "estimated_mass_kg": 0.044201413994630616
+  },
+  {
+    "part_id": 446,
+    "cad_name": "后侧抱紧 v1 (1) (1):1",
+    "cad_path": [
+      1,
+      169,
+      22,
+      1
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 11075.803930388665,
+    "estimated_mass_kg": 0.0299046706120494
+  },
+  {
+    "part_id": 447,
+    "cad_name": "6014前卡箍 v1 (1) (1):1",
+    "cad_path": [
+      1,
+      169,
+      22,
+      2
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 11752.28500784113,
+    "estimated_mass_kg": 0.031731169521171054
+  },
+  {
+    "part_id": 448,
+    "cad_name": "=>[0:1:1:293]",
+    "cad_path": [
+      1,
+      169,
+      22,
+      3
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 214396.10179064807,
+    "estimated_mass_kg": 0.535
+  },
+  {
+    "part_id": 449,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (26):1",
+    "cad_path": [
+      1,
+      169,
+      23
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 232.46099747061817,
+    "estimated_mass_kg": 0.0018248188301443528
+  },
+  {
+    "part_id": 450,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (27):1",
+    "cad_path": [
+      1,
+      169,
+      24
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 232.46099747061808,
+    "estimated_mass_kg": 0.001824818830144352
+  },
+  {
+    "part_id": 451,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (28):1",
+    "cad_path": [
+      1,
+      169,
+      25
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 232.46099747061808,
+    "estimated_mass_kg": 0.001824818830144352
+  },
+  {
+    "part_id": 452,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (29):1",
+    "cad_path": [
+      1,
+      169,
+      26
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 453,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (30):1",
+    "cad_path": [
+      1,
+      169,
+      27
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 232.46099747061797,
+    "estimated_mass_kg": 0.0018248188301443512
+  },
+  {
+    "part_id": 454,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (31):1",
+    "cad_path": [
+      1,
+      169,
+      28
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 232.46099747061803,
+    "estimated_mass_kg": 0.0018248188301443517
+  },
+  {
+    "part_id": 455,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (32):1",
+    "cad_path": [
+      1,
+      169,
+      29
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 456,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (33):1",
+    "cad_path": [
+      1,
+      169,
+      30
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 232.46099747061797,
+    "estimated_mass_kg": 0.0018248188301443512
+  },
+  {
+    "part_id": 457,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (34):1",
+    "cad_path": [
+      1,
+      169,
+      31
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 232.46099747061797,
+    "estimated_mass_kg": 0.0018248188301443512
+  },
+  {
+    "part_id": 458,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (35):1",
+    "cad_path": [
+      1,
+      169,
+      32
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 459,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (36):1",
+    "cad_path": [
+      1,
+      169,
+      33
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 460,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (37):1",
+    "cad_path": [
+      1,
+      169,
+      34
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 232.46099747061803,
+    "estimated_mass_kg": 0.0018248188301443517
+  },
+  {
+    "part_id": 461,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (38):1",
+    "cad_path": [
+      1,
+      169,
+      35
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 232.46099747061797,
+    "estimated_mass_kg": 0.0018248188301443512
+  },
+  {
+    "part_id": 462,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (42):1",
+    "cad_path": [
+      1,
+      169,
+      36
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 463,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (43):1",
+    "cad_path": [
+      1,
+      169,
+      37
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 464,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (44):1",
+    "cad_path": [
+      1,
+      169,
+      38
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 465,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (45):1",
+    "cad_path": [
+      1,
+      169,
+      39
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 466,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (46):1",
+    "cad_path": [
+      1,
+      169,
+      40
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 467,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (47):1",
+    "cad_path": [
+      1,
+      169,
+      41
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 468,
+    "cad_name": "扁头m4 l8 (1):1",
+    "cad_path": [
+      1,
+      169,
+      42
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 130.4744003216532,
+    "estimated_mass_kg": 0.0010242240425249777
+  },
+  {
+    "part_id": 469,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (48):1",
+    "cad_path": [
+      1,
+      169,
+      43
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 470,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (49):1",
+    "cad_path": [
+      1,
+      169,
+      44
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 471,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (50):1",
+    "cad_path": [
+      1,
+      169,
+      45
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 472,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (51):1",
+    "cad_path": [
+      1,
+      169,
+      46
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 473,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (52):1",
+    "cad_path": [
+      1,
+      169,
+      47
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 474,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (53):1",
+    "cad_path": [
+      1,
+      169,
+      48
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 475,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (8):1",
+    "cad_path": [
+      1,
+      169,
+      49
+    ],
+    "link": "rl_rocker",
+    "volume_mm3": 265.11225826895696,
+    "estimated_mass_kg": 0.0020811312274113124
+  },
+  {
+    "part_id": 476,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (9):1",
+    "cad_path": [
+      1,
+      169,
+      50
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 265.112258268957,
+    "estimated_mass_kg": 0.002081131227411313
+  },
+  {
+    "part_id": 477,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (10):1",
+    "cad_path": [
+      1,
+      169,
+      51
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 265.11225826895696,
+    "estimated_mass_kg": 0.0020811312274113124
+  },
+  {
+    "part_id": 478,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (11):1",
+    "cad_path": [
+      1,
+      169,
+      52
+    ],
+    "link": "rl_rocker",
+    "volume_mm3": 265.1122582689569,
+    "estimated_mass_kg": 0.0020811312274113115
+  },
+  {
+    "part_id": 479,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (55):1",
+    "cad_path": [
+      1,
+      169,
+      53
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 480,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (56):1",
+    "cad_path": [
+      1,
+      169,
+      54
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 481,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x20 钢等级 2 平的 v1 (6):1",
+    "cad_path": [
+      1,
+      169,
+      55
+    ],
+    "link": "rl_rocker",
+    "volume_mm3": 139.86573253743788,
+    "estimated_mass_kg": 0.0010979460004188874
+  },
+  {
+    "part_id": 482,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x20 钢等级 2 平的 v1 (7):1",
+    "cad_path": [
+      1,
+      169,
+      56
+    ],
+    "link": "rl_rocker",
+    "volume_mm3": 139.8657325374379,
+    "estimated_mass_kg": 0.0010979460004188878
+  },
+  {
+    "part_id": 483,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x20 钢等级 2 平的 v1 (8):1",
+    "cad_path": [
+      1,
+      169,
+      57
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 139.86573253743788,
+    "estimated_mass_kg": 0.0010979460004188874
+  },
+  {
+    "part_id": 484,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (57):1",
+    "cad_path": [
+      1,
+      169,
+      58
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 485,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (58):1",
+    "cad_path": [
+      1,
+      169,
+      59
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 486,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (59):1",
+    "cad_path": [
+      1,
+      169,
+      60
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 487,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (60):1",
+    "cad_path": [
+      1,
+      169,
+      61
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 488,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (22):1",
+    "cad_path": [
+      1,
+      169,
+      62
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 489,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (23):1",
+    "cad_path": [
+      1,
+      169,
+      63
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 64.1861795460854,
+    "estimated_mass_kg": 0.0005038615094367704
+  },
+  {
+    "part_id": 490,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (24):1",
+    "cad_path": [
+      1,
+      169,
+      64
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 491,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (25):1",
+    "cad_path": [
+      1,
+      169,
+      65
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 492,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (26):1",
+    "cad_path": [
+      1,
+      169,
+      66
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 493,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (27):1",
+    "cad_path": [
+      1,
+      169,
+      67
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 494,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (28):1",
+    "cad_path": [
+      1,
+      169,
+      68
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 495,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (29):1",
+    "cad_path": [
+      1,
+      169,
+      69
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 496,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (30):1",
+    "cad_path": [
+      1,
+      169,
+      70
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 497,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (31):1",
+    "cad_path": [
+      1,
+      169,
+      71
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 498,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (32):1",
+    "cad_path": [
+      1,
+      169,
+      72
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 64.1861795460854,
+    "estimated_mass_kg": 0.0005038615094367704
+  },
+  {
+    "part_id": 499,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (61):1",
+    "cad_path": [
+      1,
+      169,
+      73
+    ],
+    "link": "rl_shank",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 500,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (62):1",
+    "cad_path": [
+      1,
+      169,
+      74
+    ],
+    "link": "rl_rocker",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 501,
+    "cad_name": "零部件793:1",
+    "cad_path": [
+      1,
+      169,
+      75
+    ],
+    "link": "rl_shank",
+    "volume_mm3": 1009.3413592782624,
+    "estimated_mass_kg": 0.0027252216700513086
+  },
+  {
+    "part_id": 502,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M5x8 钢等级 2 平的 v1 (2):1",
+    "cad_path": [
+      1,
+      169,
+      76
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 201.12904551443646,
+    "estimated_mass_kg": 0.0015788630072883262
+  },
+  {
+    "part_id": 503,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1 (4):1",
+    "cad_path": [
+      1,
+      169,
+      77
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 77.64370846975046,
+    "estimated_mass_kg": 0.0006095031114875413
+  },
+  {
+    "part_id": 504,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1 (5):1",
+    "cad_path": [
+      1,
+      169,
+      78
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 77.64370846975046,
+    "estimated_mass_kg": 0.0006095031114875413
+  },
+  {
+    "part_id": 505,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 10 钢等级 2 平的 v1 (2):1",
+    "cad_path": [
+      1,
+      169,
+      79
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 176.6538311870414,
+    "estimated_mass_kg": 0.001386732574818275
+  },
+  {
+    "part_id": 506,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1 (6):1",
+    "cad_path": [
+      1,
+      169,
+      80
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 152.66390083476466,
+    "estimated_mass_kg": 0.0011984116215529026
+  },
+  {
+    "part_id": 507,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1 (7):1",
+    "cad_path": [
+      1,
+      169,
+      81
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 152.66390083476466,
+    "estimated_mass_kg": 0.0011984116215529026
+  },
+  {
+    "part_id": 508,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1 (8):1",
+    "cad_path": [
+      1,
+      169,
+      82
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 152.66390083476466,
+    "estimated_mass_kg": 0.0011984116215529026
+  },
+  {
+    "part_id": 509,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 6 钢等级 2 平的 v1 (6):1",
+    "cad_path": [
+      1,
+      169,
+      83
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 128.67397048245095,
+    "estimated_mass_kg": 0.0010100906682872402
+  },
+  {
+    "part_id": 510,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 6 钢等级 2 平的 v1 (7):1",
+    "cad_path": [
+      1,
+      169,
+      84
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 128.67397048245095,
+    "estimated_mass_kg": 0.0010100906682872402
+  },
+  {
+    "part_id": 511,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 6 钢等级 2 平的 v1 (8):1",
+    "cad_path": [
+      1,
+      169,
+      85
+    ],
+    "link": "rl_thigh",
+    "volume_mm3": 128.67397048245095,
+    "estimated_mass_kg": 0.0010100906682872402
+  },
+  {
+    "part_id": 512,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (8):1",
+    "cad_path": [
+      1,
+      169,
+      86
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.44085817522966,
+    "estimated_mass_kg": 0.002201460736675553
+  },
+  {
+    "part_id": 513,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (9):1",
+    "cad_path": [
+      1,
+      169,
+      87
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.44085817522966,
+    "estimated_mass_kg": 0.002201460736675553
+  },
+  {
+    "part_id": 514,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (10):1",
+    "cad_path": [
+      1,
+      169,
+      88
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.44085817522966,
+    "estimated_mass_kg": 0.002201460736675553
+  },
+  {
+    "part_id": 515,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (11):1",
+    "cad_path": [
+      1,
+      169,
+      89
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.4408581752297,
+    "estimated_mass_kg": 0.0022014607366755536
+  },
+  {
+    "part_id": 516,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 12 钢等级 2 平的 v1 (4):1",
+    "cad_path": [
+      1,
+      169,
+      90
+    ],
+    "link": "base_link",
+    "volume_mm3": 200.64376153938036,
+    "estimated_mass_kg": 0.001575053528084136
+  },
+  {
+    "part_id": 517,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 12 钢等级 2 平的 v1 (5):1",
+    "cad_path": [
+      1,
+      169,
+      91
+    ],
+    "link": "base_link",
+    "volume_mm3": 200.6437615393804,
+    "estimated_mass_kg": 0.0015750535280841362
+  },
+  {
+    "part_id": 518,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2 (2):1",
+    "cad_path": [
+      1,
+      169,
+      92
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.6336374873596,
+    "estimated_mass_kg": 0.0010176240542757729
+  },
+  {
+    "part_id": 519,
+    "cad_name": "扁头m4 l8 (1):2",
+    "cad_path": [
+      1,
+      169,
+      93
+    ],
+    "link": "rl_carrier",
+    "volume_mm3": 130.47440032165295,
+    "estimated_mass_kg": 0.0010242240425249757
+  },
+  {
+    "part_id": 520,
+    "cad_name": "8-14-4轴承:1",
+    "cad_path": [
+      1,
+      170,
+      1
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 444.44742307786277,
+    "estimated_mass_kg": 0.0034889122711612226
+  },
+  {
+    "part_id": 521,
+    "cad_name": "8-14-4轴承 (1):1",
+    "cad_path": [
+      1,
+      170,
+      2
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 444.4474230778625,
+    "estimated_mass_kg": 0.0034889122711612205
+  },
+  {
+    "part_id": 522,
+    "cad_name": "大腿铝壳 铨州cnc:1",
+    "cad_path": [
+      1,
+      170,
+      3
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 62331.08857897921,
+    "estimated_mass_kg": 0.1682939391632439
+  },
+  {
+    "part_id": 523,
+    "cad_name": "输出连杆下 jlccnc打样:1",
+    "cad_path": [
+      1,
+      170,
+      4
+    ],
+    "link": "fl_rocker",
+    "volume_mm3": 4147.438772983052,
+    "estimated_mass_kg": 0.011198084687054242
+  },
+  {
+    "part_id": 524,
+    "cad_name": "直拉连杆 铨州cnc:1",
+    "cad_path": [
+      1,
+      170,
+      5
+    ],
+    "link": "fl_rod",
+    "volume_mm3": 13340.276004575198,
+    "estimated_mass_kg": 0.036018745212353036
+  },
+  {
+    "part_id": 525,
+    "cad_name": "输出连杆上 铨州cnc:1",
+    "cad_path": [
+      1,
+      170,
+      6
+    ],
+    "link": "fl_rocker",
+    "volume_mm3": 3663.614714809355,
+    "estimated_mass_kg": 0.00989175972998526
+  },
+  {
+    "part_id": 526,
+    "cad_name": "定轴打印件:1",
+    "cad_path": [
+      1,
+      170,
+      7
+    ],
+    "link": "fl_rocker",
+    "volume_mm3": 2861.0445691294713,
+    "estimated_mass_kg": 0.0025749401122165242
+  },
+  {
+    "part_id": 527,
+    "cad_name": "大腿外板 铨州cnc:1",
+    "cad_path": [
+      1,
+      170,
+      8
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 27979.031686097034,
+    "estimated_mass_kg": 0.075543385552462
+  },
+  {
+    "part_id": 528,
+    "cad_name": "保护盖 打印:1",
+    "cad_path": [
+      1,
+      170,
+      9
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 4194.27921706799,
+    "estimated_mass_kg": 0.0037748512953611917
+  },
+  {
+    "part_id": 529,
+    "cad_name": "保护盖1 打印:1",
+    "cad_path": [
+      1,
+      170,
+      10
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 7462.64538891099,
+    "estimated_mass_kg": 0.006716380850019891
+  },
+  {
+    "part_id": 530,
+    "cad_name": "足端 橡胶:1",
+    "cad_path": [
+      1,
+      170,
+      11
+    ],
+    "link": "fl_foot",
+    "volume_mm3": 30467.445943059884,
+    "estimated_mass_kg": 0.03351419053736587
+  },
+  {
+    "part_id": 531,
+    "cad_name": "铜套 6-10-6:1",
+    "cad_path": [
+      1,
+      170,
+      12
+    ],
+    "link": "fl_rod",
+    "volume_mm3": 301.5928947446202,
+    "estimated_mass_kg": 0.0025635396053292716
+  },
+  {
+    "part_id": 532,
+    "cad_name": "铜套 6-10-6 (1):1",
+    "cad_path": [
+      1,
+      170,
+      13
+    ],
+    "link": "fl_rod",
+    "volume_mm3": 301.5928966218869,
+    "estimated_mass_kg": 0.0025635396212860388
+  },
+  {
+    "part_id": 533,
+    "cad_name": "6014前卡箍 铨州cnc (2):1",
+    "cad_path": [
+      1,
+      170,
+      14
+    ],
+    "link": "base_link",
+    "volume_mm3": 5294.663653892284,
+    "estimated_mass_kg": 0.014295591865509168
+  },
+  {
+    "part_id": 534,
+    "cad_name": "6014后卡箍 铨州cnc (3):1",
+    "cad_path": [
+      1,
+      170,
+      15
+    ],
+    "link": "base_link",
+    "volume_mm3": 4992.8391561285825,
+    "estimated_mass_kg": 0.013480665721547174
+  },
+  {
+    "part_id": 535,
+    "cad_name": "j1支撑  打印:1",
+    "cad_path": [
+      1,
+      170,
+      16
+    ],
+    "link": "base_link",
+    "volume_mm3": 17413.5889364848,
+    "estimated_mass_kg": 0.015672230042836324
+  },
+  {
+    "part_id": 536,
+    "cad_name": "零部件675:1",
+    "cad_path": [
+      1,
+      170,
+      17,
+      1
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 12711.123002551589,
+    "estimated_mass_kg": 0.038365337083400584
+  },
+  {
+    "part_id": 537,
+    "cad_name": "零部件676:1",
+    "cad_path": [
+      1,
+      170,
+      17,
+      2
+    ],
+    "link": "base_link",
+    "volume_mm3": 164543.95471465765,
+    "estimated_mass_kg": 0.49663466291659947
+  },
+  {
+    "part_id": 538,
+    "cad_name": "零部件680:1",
+    "cad_path": [
+      1,
+      170,
+      18,
+      1
+    ],
+    "link": "fl_shank",
+    "volume_mm3": 4757.520525044832,
+    "estimated_mass_kg": 0.012845305417621047
+  },
+  {
+    "part_id": 539,
+    "cad_name": "零部件681:1",
+    "cad_path": [
+      1,
+      170,
+      18,
+      2
+    ],
+    "link": "fl_shank",
+    "volume_mm3": 91023.63200982662,
+    "estimated_mass_kg": 0.24576380642653187
+  },
+  {
+    "part_id": 541,
+    "cad_name": "后侧抱紧 v1:1",
+    "cad_path": [
+      1,
+      170,
+      20,
+      1
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 24684.368440597813,
+    "estimated_mass_kg": 0.06664779478961409
+  },
+  {
+    "part_id": 542,
+    "cad_name": "6014前卡箍 v1:1",
+    "cad_path": [
+      1,
+      170,
+      20,
+      2
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 11752.28500784105,
+    "estimated_mass_kg": 0.03173116952117084
+  },
+  {
+    "part_id": 543,
+    "cad_name": "=>[0:1:1:391]",
+    "cad_path": [
+      1,
+      170,
+      20,
+      3
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 214396.10179064746,
+    "estimated_mass_kg": 0.535
+  },
+  {
+    "part_id": 544,
+    "cad_name": "IM6014_roll钣金 jlc:1",
+    "cad_path": [
+      1,
+      170,
+      21
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 16370.894072085423,
+    "estimated_mass_kg": 0.044201413994630644
+  },
+  {
+    "part_id": 545,
+    "cad_name": "后侧抱紧 v1 (1):1",
+    "cad_path": [
+      1,
+      170,
+      22,
+      1
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 11075.80393038867,
+    "estimated_mass_kg": 0.029904670612049412
+  },
+  {
+    "part_id": 546,
+    "cad_name": "6014前卡箍 v1 (1):1",
+    "cad_path": [
+      1,
+      170,
+      22,
+      2
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 11752.28500784111,
+    "estimated_mass_kg": 0.031731169521171
+  },
+  {
+    "part_id": 547,
+    "cad_name": "=>[0:1:1:396]",
+    "cad_path": [
+      1,
+      170,
+      22,
+      3
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 214396.10179064804,
+    "estimated_mass_kg": 0.535
+  },
+  {
+    "part_id": 548,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (13):1",
+    "cad_path": [
+      1,
+      170,
+      23
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 232.46099747061817,
+    "estimated_mass_kg": 0.0018248188301443528
+  },
+  {
+    "part_id": 549,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (14):1",
+    "cad_path": [
+      1,
+      170,
+      24
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 232.46099747061817,
+    "estimated_mass_kg": 0.0018248188301443528
+  },
+  {
+    "part_id": 550,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (15):1",
+    "cad_path": [
+      1,
+      170,
+      25
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 551,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (16):1",
+    "cad_path": [
+      1,
+      170,
+      26
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 552,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (17):1",
+    "cad_path": [
+      1,
+      170,
+      27
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 232.46099747061797,
+    "estimated_mass_kg": 0.0018248188301443512
+  },
+  {
+    "part_id": 553,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (18):1",
+    "cad_path": [
+      1,
+      170,
+      28
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 232.460997470618,
+    "estimated_mass_kg": 0.0018248188301443515
+  },
+  {
+    "part_id": 554,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (19):1",
+    "cad_path": [
+      1,
+      170,
+      29
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 555,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (20):1",
+    "cad_path": [
+      1,
+      170,
+      30
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 232.46099747061794,
+    "estimated_mass_kg": 0.001824818830144351
+  },
+  {
+    "part_id": 556,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (21):1",
+    "cad_path": [
+      1,
+      170,
+      31
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 232.46099747061797,
+    "estimated_mass_kg": 0.0018248188301443512
+  },
+  {
+    "part_id": 557,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (22):1",
+    "cad_path": [
+      1,
+      170,
+      32
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 232.46099747061808,
+    "estimated_mass_kg": 0.001824818830144352
+  },
+  {
+    "part_id": 558,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (23):1",
+    "cad_path": [
+      1,
+      170,
+      33
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 232.46099747061797,
+    "estimated_mass_kg": 0.0018248188301443512
+  },
+  {
+    "part_id": 559,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (24):1",
+    "cad_path": [
+      1,
+      170,
+      34
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 232.46099747061797,
+    "estimated_mass_kg": 0.0018248188301443512
+  },
+  {
+    "part_id": 560,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 8 钢等级 2 平的 v1 (25):1",
+    "cad_path": [
+      1,
+      170,
+      35
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 232.46099747061805,
+    "estimated_mass_kg": 0.0018248188301443519
+  },
+  {
+    "part_id": 561,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (21):1",
+    "cad_path": [
+      1,
+      170,
+      36
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 562,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (22):1",
+    "cad_path": [
+      1,
+      170,
+      37
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 563,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (23):1",
+    "cad_path": [
+      1,
+      170,
+      38
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 564,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (24):1",
+    "cad_path": [
+      1,
+      170,
+      39
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 565,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (25):1",
+    "cad_path": [
+      1,
+      170,
+      40
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 566,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (26):1",
+    "cad_path": [
+      1,
+      170,
+      41
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 567,
+    "cad_name": "扁头m4 l8:1",
+    "cad_path": [
+      1,
+      170,
+      42
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 130.47440032165315,
+    "estimated_mass_kg": 0.0010242240425249773
+  },
+  {
+    "part_id": 568,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (27):1",
+    "cad_path": [
+      1,
+      170,
+      43
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 569,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (28):1",
+    "cad_path": [
+      1,
+      170,
+      44
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 570,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (29):1",
+    "cad_path": [
+      1,
+      170,
+      45
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 571,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (30):1",
+    "cad_path": [
+      1,
+      170,
+      46
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 572,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (31):1",
+    "cad_path": [
+      1,
+      170,
+      47
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 573,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (32):1",
+    "cad_path": [
+      1,
+      170,
+      48
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742163,
+    "estimated_mass_kg": 0.0011395264610832598
+  },
+  {
+    "part_id": 574,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (4):1",
+    "cad_path": [
+      1,
+      170,
+      49
+    ],
+    "link": "fl_rocker",
+    "volume_mm3": 265.11225826895685,
+    "estimated_mass_kg": 0.002081131227411311
+  },
+  {
+    "part_id": 575,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (5):1",
+    "cad_path": [
+      1,
+      170,
+      50
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 265.11225826895696,
+    "estimated_mass_kg": 0.0020811312274113124
+  },
+  {
+    "part_id": 576,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (6):1",
+    "cad_path": [
+      1,
+      170,
+      51
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 265.11225826895696,
+    "estimated_mass_kg": 0.0020811312274113124
+  },
+  {
+    "part_id": 577,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x20 钢等级 2 平的 v1 (7):1",
+    "cad_path": [
+      1,
+      170,
+      52
+    ],
+    "link": "fl_rocker",
+    "volume_mm3": 265.11225826895696,
+    "estimated_mass_kg": 0.0020811312274113124
+  },
+  {
+    "part_id": 578,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (34):1",
+    "cad_path": [
+      1,
+      170,
+      53
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 579,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (35):1",
+    "cad_path": [
+      1,
+      170,
+      54
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 580,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x20 钢等级 2 平的 v1 (3):1",
+    "cad_path": [
+      1,
+      170,
+      55
+    ],
+    "link": "fl_rocker",
+    "volume_mm3": 139.86573253743785,
+    "estimated_mass_kg": 0.0010979460004188872
+  },
+  {
+    "part_id": 581,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x20 钢等级 2 平的 v1 (4):1",
+    "cad_path": [
+      1,
+      170,
+      56
+    ],
+    "link": "fl_rocker",
+    "volume_mm3": 139.86573253743785,
+    "estimated_mass_kg": 0.0010979460004188872
+  },
+  {
+    "part_id": 582,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M3x20 钢等级 2 平的 v1 (5):1",
+    "cad_path": [
+      1,
+      170,
+      57
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 139.86573253743788,
+    "estimated_mass_kg": 0.0010979460004188874
+  },
+  {
+    "part_id": 583,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (36):1",
+    "cad_path": [
+      1,
+      170,
+      58
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742157,
+    "estimated_mass_kg": 0.0011395264610832595
+  },
+  {
+    "part_id": 584,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (37):1",
+    "cad_path": [
+      1,
+      170,
+      59
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 585,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (38):1",
+    "cad_path": [
+      1,
+      170,
+      60
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 586,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (39):1",
+    "cad_path": [
+      1,
+      170,
+      61
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 145.1626065074216,
+    "estimated_mass_kg": 0.0011395264610832598
+  },
+  {
+    "part_id": 587,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (11):1",
+    "cad_path": [
+      1,
+      170,
+      62
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 588,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (12):1",
+    "cad_path": [
+      1,
+      170,
+      63
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 589,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (13):1",
+    "cad_path": [
+      1,
+      170,
+      64
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 590,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (14):1",
+    "cad_path": [
+      1,
+      170,
+      65
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 591,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (15):1",
+    "cad_path": [
+      1,
+      170,
+      66
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 592,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (16):1",
+    "cad_path": [
+      1,
+      170,
+      67
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 593,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (17):1",
+    "cad_path": [
+      1,
+      170,
+      68
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 594,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (18):1",
+    "cad_path": [
+      1,
+      170,
+      69
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 595,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (19):1",
+    "cad_path": [
+      1,
+      170,
+      70
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 64.18617954608543,
+    "estimated_mass_kg": 0.0005038615094367706
+  },
+  {
+    "part_id": 596,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (20):1",
+    "cad_path": [
+      1,
+      170,
+      71
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 597,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 6 钢等级 2 黑色 v1 (21):1",
+    "cad_path": [
+      1,
+      170,
+      72
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 64.18617954608541,
+    "estimated_mass_kg": 0.0005038615094367705
+  },
+  {
+    "part_id": 598,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (40):1",
+    "cad_path": [
+      1,
+      170,
+      73
+    ],
+    "link": "fl_shank",
+    "volume_mm3": 145.16260650742151,
+    "estimated_mass_kg": 0.0011395264610832591
+  },
+  {
+    "part_id": 599,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M4x10 钢等级 2 平的 v1 (41):1",
+    "cad_path": [
+      1,
+      170,
+      74
+    ],
+    "link": "fl_rocker",
+    "volume_mm3": 145.16260650742154,
+    "estimated_mass_kg": 0.0011395264610832593
+  },
+  {
+    "part_id": 600,
+    "cad_name": "零部件690:1",
+    "cad_path": [
+      1,
+      170,
+      75
+    ],
+    "link": "fl_shank",
+    "volume_mm3": 1009.3413592782624,
+    "estimated_mass_kg": 0.0027252216700513086
+  },
+  {
+    "part_id": 601,
+    "cad_name": "拉削内六角沉头螺钉 ANSI B18.3.5M - M5x8 钢等级 2 平的 v1 (1):1",
+    "cad_path": [
+      1,
+      170,
+      76
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 201.12904551443643,
+    "estimated_mass_kg": 0.001578863007288326
+  },
+  {
+    "part_id": 602,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1 (2):1",
+    "cad_path": [
+      1,
+      170,
+      77
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 77.64370846975044,
+    "estimated_mass_kg": 0.000609503111487541
+  },
+  {
+    "part_id": 603,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M3 x 0.5 x 8 钢等级 2 平的 v1 (3):1",
+    "cad_path": [
+      1,
+      170,
+      78
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 77.64370846975044,
+    "estimated_mass_kg": 0.000609503111487541
+  },
+  {
+    "part_id": 604,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 10 钢等级 2 平的 v1 (1):1",
+    "cad_path": [
+      1,
+      170,
+      79
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 176.65383118704136,
+    "estimated_mass_kg": 0.001386732574818275
+  },
+  {
+    "part_id": 605,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1 (3):1",
+    "cad_path": [
+      1,
+      170,
+      80
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 152.66390083476466,
+    "estimated_mass_kg": 0.0011984116215529026
+  },
+  {
+    "part_id": 606,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1 (4):1",
+    "cad_path": [
+      1,
+      170,
+      81
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 152.6639008347647,
+    "estimated_mass_kg": 0.001198411621552903
+  },
+  {
+    "part_id": 607,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 8 钢等级 2 平的 v1 (5):1",
+    "cad_path": [
+      1,
+      170,
+      82
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 152.66390083476466,
+    "estimated_mass_kg": 0.0011984116215529026
+  },
+  {
+    "part_id": 608,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 6 钢等级 2 平的 v1 (3):1",
+    "cad_path": [
+      1,
+      170,
+      83
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 128.6739704824509,
+    "estimated_mass_kg": 0.0010100906682872397
+  },
+  {
+    "part_id": 609,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 6 钢等级 2 平的 v1 (4):1",
+    "cad_path": [
+      1,
+      170,
+      84
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 128.6739704824509,
+    "estimated_mass_kg": 0.0010100906682872397
+  },
+  {
+    "part_id": 610,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 6 钢等级 2 平的 v1 (5):1",
+    "cad_path": [
+      1,
+      170,
+      85
+    ],
+    "link": "fl_thigh",
+    "volume_mm3": 128.67397048245087,
+    "estimated_mass_kg": 0.0010100906682872395
+  },
+  {
+    "part_id": 611,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (4):1",
+    "cad_path": [
+      1,
+      170,
+      86
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.44085817522966,
+    "estimated_mass_kg": 0.002201460736675553
+  },
+  {
+    "part_id": 612,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (5):1",
+    "cad_path": [
+      1,
+      170,
+      87
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.44085817522955,
+    "estimated_mass_kg": 0.002201460736675552
+  },
+  {
+    "part_id": 613,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (6):1",
+    "cad_path": [
+      1,
+      170,
+      88
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.4408581752298,
+    "estimated_mass_kg": 0.002201460736675554
+  },
+  {
+    "part_id": 614,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M4x0.7 x 12 钢等级 2 平的 v1 (7):1",
+    "cad_path": [
+      1,
+      170,
+      89
+    ],
+    "link": "base_link",
+    "volume_mm3": 280.4408581752298,
+    "estimated_mass_kg": 0.002201460736675554
+  },
+  {
+    "part_id": 615,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 12 钢等级 2 平的 v1 (2):1",
+    "cad_path": [
+      1,
+      170,
+      90
+    ],
+    "link": "base_link",
+    "volume_mm3": 200.64376153938048,
+    "estimated_mass_kg": 0.0015750535280841368
+  },
+  {
+    "part_id": 616,
+    "cad_name": "拉削内六角扁圆头螺钉 ASME B18.3.4M - M4 x 0.7 x 12 钢等级 2 平的 v1 (3):1",
+    "cad_path": [
+      1,
+      170,
+      91
+    ],
+    "link": "base_link",
+    "volume_mm3": 200.6437615393805,
+    "estimated_mass_kg": 0.001575053528084137
+  },
+  {
+    "part_id": 617,
+    "cad_name": "拉削内六角头螺钉 ASME B18.3.1M - M3x0.5 x 10 钢等级 2 平的 v2 (1):1",
+    "cad_path": [
+      1,
+      170,
+      92
+    ],
+    "link": "base_link",
+    "volume_mm3": 129.6336374873596,
+    "estimated_mass_kg": 0.0010176240542757729
+  },
+  {
+    "part_id": 618,
+    "cad_name": "扁头m4 l8:2",
+    "cad_path": [
+      1,
+      170,
+      93
+    ],
+    "link": "fl_carrier",
+    "volume_mm3": 130.47440032165315,
+    "estimated_mass_kg": 0.0010242240425249773
+  }
+]

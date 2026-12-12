@@ -1,0 +1,28 @@
+{
+  "rule_version": "2027-V2.0",
+  "layout": "reference_clockwise_20261103",
+  "seed": 2027,
+  "field_size_m": [14.0, 6.0],
+  "minimum_obstacle_gap_m": 0.8,
+  "minimum_boundary_gap_m": 0.6,
+  "start_1": {"center": [7.0, 3.0], "size": [0.8, 0.8], "size_status": "provisional_not_dimensioned_in_rule"},
+  "start_2": {"obstacle_id": 4, "center_local": [2.2, 0.0], "size": [0.8, 0.8], "surface_height_m": 0.36, "size_status": "rule_dimensioned_platform"},
+  "obstacles": [
+    {"id": 1, "type": "slalom", "name": "绕桩", "origin": [9.9, 1.1], "yaw_deg": 0, "entry": [-0.4, 0], "exit": [2.7, 2.2], "marker": [8.7, 1.9, 0]},
+    {"id": 2, "type": "low_clearance", "name": "限高框架", "origin": [7.625, 1.075], "yaw_deg": 0, "entry": [-0.425, 0], "exit": [0.425, 0], "marker": [6.5, 2.1, 0]},
+    {"id": 3, "type": "wall", "name": "高墙", "origin": [7.94, 4.8], "yaw_deg": 0, "entry": [-0.04, 0], "exit": [0.04, 0], "marker": [7.1, 4.0, 0]},
+    {"id": 4, "type": "gap_combo", "name": "沟壑组合", "origin": [3.2, 1.2], "yaw_deg": 180, "entry": [0, 0], "exit": [2.2, -1.38909187], "marker": [3.4, 2.0, 180]},
+    {"id": 5, "type": "rubble", "name": "砖木坑", "origin": [0.6, 5.4], "yaw_deg": -90, "entry": [2, 0.5], "exit": [0.5, 2], "marker": [1.9, 3.1, 90]},
+    {"id": 6, "type": "tires", "name": "轮胎阵", "origin": [4.0, 0.65], "yaw_deg": 0, "entry": [2.2, 0.55], "exit": [0, 0.55], "marker": [6.6, 0.55, -90]},
+    {"id": 7, "type": "stepping_stones", "name": "梅花桩", "origin": [9.1, 4.6], "yaw_deg": 0, "entry": [0, 0.4], "exit": [3.5, 0.4], "marker": [8.5, 4.0, 0]},
+    {"id": 8, "type": "bridge", "name": "单木桥", "origin": [3.9, 4.6], "yaw_deg": 0, "entry": [0, 0.2], "exit": [3.0, 0.2], "marker": [3.2, 4.1, 0]}
+  ],
+  "marker": {"payload_prefix": "RC27:", "board_width_m": 0.19, "board_height_m": 0.18, "center_height_m": 0.11, "qr_outer_size_m": 0.16, "base_size_m": [0.16, 0.24, 0.02]},
+  "assumptions": [
+    "Topology follows the user's 2026-11-03 screenshot and V2.0 figure1-2; exact obstacle coordinates remain a simulation layout until official coordinates are available.",
+    "Start area 1 size, frame tube section, wall steel cap thickness, rubble fill depth and friction are provisional.",
+    "Tires and rubble use fixed rigid collision geometry; rubber deformation and loose material dynamics are not represented.",
+    "Markers are passive, below 0.5 x 0.5 x 0.2 m; actual event use requires referee acceptance.",
+    "User-selected course starts at central start1, traverses tires first and then clockwise, and returns to the same start1; obstacle IDs are identifiers, not traversal order."
+  ]
+}

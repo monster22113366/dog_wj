@@ -1,0 +1,1048 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="v2dgg">
+  <!--CAD-derived open-tree representation. See config/loop_closures.json and MJCF for the four physical loop closures. Estimated inertias and provisional joint ranges are NOT hardware calibration.-->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.008595624514 -0.0005277087557 0.006104708416" rpy="0 0 0" />
+      <mass value="4.553103157941745" />
+      <inertia ixx="0.03003864232111728" ixy="-2.0652329573724775e-05" ixz="-0.0032628052091723753" iyy="0.08061991650234229" iyz="-2.3560511904726875e-05" izz="0.0983929044815135" />
+    </inertial>
+    <visual name="base_link_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/base_link_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="base_link_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/base_link_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <visual name="base_link_printed">
+      <geometry>
+        <mesh filename="../meshes/visual/base_link_printed.stl" />
+      </geometry>
+      <material name="printed">
+        <color rgba=".12 .32 .65 1" />
+      </material>
+    </visual>
+    <collision name="base_link_collision_0">
+      <origin xyz="0 0 0.005" rpy="0 0 0" />
+      <geometry>
+        <box size="0.52 0.22 0.145" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="fr_carrier">
+    <inertial>
+      <origin xyz="0.05298730834 -0.03139202764 -0.0003930626289" rpy="0 0 0" />
+      <mass value="1.3592801702493333" />
+      <inertia ixx="0.002211443916245403" ixy="0.000124569825518676" ixz="-6.664220436507814e-06" iyy="0.0011160136983229406" iyz="1.2527716477194462e-05" izz="0.002390745051762463" />
+    </inertial>
+    <visual name="fr_carrier_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/fr_carrier_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="fr_carrier_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/fr_carrier_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <collision name="fr_carrier_collision_0">
+      <origin xyz="0.05580734094 -0.03350000106 1.840630027e-10" rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.0415" length="0.125" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_roll" type="revolute">
+    <parent link="base_link" />
+    <child link="fr_carrier" />
+    <origin xyz="0.1554926595 -0.06749999894 3.098865227e-10" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.45" upper="0.45" effort="31.7" velocity="54.2" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="fr_thigh">
+    <inertial>
+      <origin xyz="-0.08270090573 -0.002750351315 0.01139886482" rpy="0 0 0" />
+      <mass value="0.35317817373828503" />
+      <inertia ixx="0.00020487882789156368" ixy="6.751731717295218e-05" ixz="0.00023799873464655294" iyy="0.002856667631370283" iyz="-8.99007630616478e-06" izz="0.002708771286654691" />
+    </inertial>
+    <visual name="fr_thigh_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/fr_thigh_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <visual name="fr_thigh_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/fr_thigh_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="fr_thigh_printed">
+      <geometry>
+        <mesh filename="../meshes/visual/fr_thigh_printed.stl" />
+      </geometry>
+      <material name="printed">
+        <color rgba=".12 .32 .65 1" />
+      </material>
+    </visual>
+    <collision name="fr_thigh_collision_0">
+      <origin xyz="-0.115 0 1.383392619e-10" rpy="-0 -1.570796326 0" />
+      <geometry>
+        <cylinder radius="0.017" length="0.22999999999721685" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_hip" type="revolute">
+    <parent link="fr_carrier" />
+    <child link="fr_thigh" />
+    <origin xyz="0.05580734094 -0.1027500026 1.840630027e-10" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.8" upper="0.45" effort="31.7" velocity="54.2" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="fr_shank">
+    <inertial>
+      <origin xyz="0.1130342349 -0.0001614766453 -0.02613948748" rpy="0 0 0" />
+      <mass value="0.26767196797557063" />
+      <inertia ixx="0.00020068340692273116" ixy="4.134341393302857e-06" ixz="0.0004843545626423363" iyy="0.0021367570853327634" iyz="-9.435525739582206e-07" izz="0.0019513288943168157" />
+    </inertial>
+    <visual name="fr_shank_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/fr_shank_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="fr_shank_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/fr_shank_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <collision name="fr_shank_collision_0">
+      <origin xyz="0.1154335385 -0.0001499993302 -0.04665441305" rpy="0.001204763335 1.954889672 0" />
+      <geometry>
+        <cylinder radius="0.013" length="0.24901051042959868" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_knee_passive" type="revolute">
+    <parent link="fr_thigh" />
+    <child link="fr_shank" />
+    <origin xyz="-0.23 0 2.766785238e-10" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.8" upper="2.8" effort="0" velocity="108.4" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="fr_foot">
+    <inertial>
+      <origin xyz="0.002492948547 -3.242558999e-11 -0.0006350979423" rpy="0 0 0" />
+      <mass value="0.03351419053736586" />
+      <inertia ixx="5.522812357727503e-06" ixy="-5.277330777607858e-15" ixz="-9.704482483802343e-07" iyy="5.539589981155568e-06" iyz="9.570686519145965e-15" izz="7.594477862065116e-06" />
+    </inertial>
+    <visual name="fr_foot_rubber">
+      <geometry>
+        <mesh filename="../meshes/visual/fr_foot_rubber.stl" />
+      </geometry>
+      <material name="rubber">
+        <color rgba=".045 .05 .06 1" />
+      </material>
+    </visual>
+    <collision name="fr_foot_collision_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/collision/fr_foot_collision.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_foot_fixed" type="fixed">
+    <parent link="fr_shank" />
+    <child link="fr_foot" />
+    <origin xyz="0.2308670771 -0.0002999986604 -0.09330882611" rpy="0 0 0" />
+  </joint>
+  <link name="fr_rocker">
+    <inertial>
+      <origin xyz="-0.0006370458575 0.0007401042149 0.002437507389" rpy="0 0 0" />
+      <mass value="0.03116246544599541" />
+      <inertia ixx="4.840141432069951e-06" ixy="-1.4090893965834235e-07" ixz="8.540519951264265e-07" iyy="9.883900546732299e-06" iyz="1.2900764623863026e-08" izz="6.415393738080858e-06" />
+    </inertial>
+    <visual name="fr_rocker_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/fr_rocker_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="fr_rocker_printed">
+      <geometry>
+        <mesh filename="../meshes/visual/fr_rocker_printed.stl" />
+      </geometry>
+      <material name="printed">
+        <color rgba=".12 .32 .65 1" />
+      </material>
+    </visual>
+    <visual name="fr_rocker_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/fr_rocker_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <collision name="fr_rocker_collision_0">
+      <origin xyz="0 0 0" rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.028" length="0.014" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_knee_motor" type="revolute">
+    <parent link="fr_carrier" />
+    <child link="fr_rocker" />
+    <origin xyz="0.05580734094 -0.1027500026 1.840630027e-10" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.7" upper="1.5" effort="31.7" velocity="54.2" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="fr_rod">
+    <inertial>
+      <origin xyz="-0.1150261193 -5.528594249e-11 0.001541311972" rpy="0 0 0" />
+      <mass value="0.04114582443896835" />
+      <inertia ixx="5.409091635551166e-07" ixy="-1.2434878673396765e-13" ixz="3.537409058712501e-08" iyy="0.0002536665245307169" iyz="-5.172786414237958e-17" izz="0.000253372490313948" />
+    </inertial>
+    <visual name="fr_rod_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/fr_rod_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <collision name="fr_rod_collision_0">
+      <origin xyz="-0.115 0 -2.294283045e-10" rpy="-0 -1.570796329 0" />
+      <geometry>
+        <cylinder radius="0.004" length="0.2299999999984763" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_rod_passive" type="revolute">
+    <parent link="fr_rocker" />
+    <child link="fr_rod" />
+    <origin xyz="-0.02631139337 0 0.009576564051" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.8" upper="2.8" effort="0" velocity="108.4" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="rr_carrier">
+    <inertial>
+      <origin xyz="-0.05259538016 -0.031393734 -9.42561962e-06" rpy="0 0 0" />
+      <mass value="1.3604196967104165" />
+      <inertia ixx="0.002211826571130793" ixy="-0.000121502518191286" ixz="-8.367217847972398e-06" iyy="0.0011133124251122269" iyz="-1.7407623397647697e-05" izz="0.002387692580133871" />
+    </inertial>
+    <visual name="rr_carrier_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/rr_carrier_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="rr_carrier_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/rr_carrier_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <collision name="rr_carrier_collision_0">
+      <origin xyz="-0.05580733997 -0.03350000101 1.762619564e-10" rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.0415" length="0.125" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_roll" type="revolute">
+    <parent link="base_link" />
+    <child link="rr_carrier" />
+    <origin xyz="-0.155492658 -0.06749999899 -3.098864654e-10" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.45" upper="0.45" effort="31.7" velocity="54.2" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="rr_thigh">
+    <inertial>
+      <origin xyz="-0.1066768465 0.0001232796834 0.01452935642" rpy="0 0 0" />
+      <mass value="0.281363007137239" />
+      <inertia ixx="0.00015602735151518598" ixy="-5.775716566356476e-06" ixz="0.00014810901058674483" iyy="0.0021756509027313223" iyz="1.7575617753657182e-06" izz="0.002058659478000608" />
+    </inertial>
+    <visual name="rr_thigh_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/rr_thigh_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <visual name="rr_thigh_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/rr_thigh_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="rr_thigh_printed">
+      <geometry>
+        <mesh filename="../meshes/visual/rr_thigh_printed.stl" />
+      </geometry>
+      <material name="printed">
+        <color rgba=".12 .32 .65 1" />
+      </material>
+    </visual>
+    <collision name="rr_thigh_collision_0">
+      <origin xyz="-0.115 0 1.383110917e-10" rpy="-0 -1.570796326 0" />
+      <geometry>
+        <cylinder radius="0.017" length="0.2299999999974035" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_hip" type="revolute">
+    <parent link="rr_carrier" />
+    <child link="rr_thigh" />
+    <origin xyz="-0.05580733997 -0.1027500027 1.762619564e-10" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.8" upper="0.45" effort="31.7" velocity="54.2" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="rr_shank">
+    <inertial>
+      <origin xyz="0.1152727975 -0.0002542694597 -0.02665716143" rpy="0 0 0" />
+      <mass value="0.26247385997528755" />
+      <inertia ixx="0.00019669811018293066" ixy="1.3267925918527636e-06" ixz="0.0004686917699397" iyy="0.0020653232186956644" iyz="-2.942989505522058e-07" izz="0.001883235498295842" />
+    </inertial>
+    <visual name="rr_shank_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/rr_shank_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="rr_shank_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/rr_shank_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <collision name="rr_shank_collision_0">
+      <origin xyz="0.1154335385 -0.00014999932 -0.04665441305" rpy="0.001204763253 1.954889672 0" />
+      <geometry>
+        <cylinder radius="0.013" length="0.2490105104290293" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_knee_passive" type="revolute">
+    <parent link="rr_thigh" />
+    <child link="rr_shank" />
+    <origin xyz="-0.23 0 2.766221835e-10" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.8" upper="2.8" effort="0" velocity="108.4" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="rr_foot">
+    <inertial>
+      <origin xyz="0.002492948547 -3.256506176e-11 -0.0006350979424" rpy="0 0 0" />
+      <mass value="0.03351419053736585" />
+      <inertia ixx="5.5228123577534025e-06" ixy="-5.307735572569073e-15" ixz="-9.70448248407778e-07" iyy="5.539589981155733e-06" iyz="9.535707533359529e-15" izz="7.594477862039294e-06" />
+    </inertial>
+    <visual name="rr_foot_rubber">
+      <geometry>
+        <mesh filename="../meshes/visual/rr_foot_rubber.stl" />
+      </geometry>
+      <material name="rubber">
+        <color rgba=".045 .05 .06 1" />
+      </material>
+    </visual>
+    <collision name="rr_foot_collision_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/collision/rr_foot_collision.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_foot_fixed" type="fixed">
+    <parent link="rr_shank" />
+    <child link="rr_foot" />
+    <origin xyz="0.2308670771 -0.00029999864 -0.0933088261" rpy="0 0 0" />
+  </joint>
+  <link name="rr_rocker">
+    <inertial>
+      <origin xyz="-0.0006370458575 0.0007401042149 0.002437507389" rpy="0 0 0" />
+      <mass value="0.031162465445995425" />
+      <inertia ixx="4.840141432069955e-06" ixy="-1.4090893965836904e-07" ixz="8.540519951264197e-07" iyy="9.883900546732329e-06" iyz="1.2900764623965797e-08" izz="6.4153937380808946e-06" />
+    </inertial>
+    <visual name="rr_rocker_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/rr_rocker_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="rr_rocker_printed">
+      <geometry>
+        <mesh filename="../meshes/visual/rr_rocker_printed.stl" />
+      </geometry>
+      <material name="printed">
+        <color rgba=".12 .32 .65 1" />
+      </material>
+    </visual>
+    <visual name="rr_rocker_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/rr_rocker_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <collision name="rr_rocker_collision_0">
+      <origin xyz="0 0 0" rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.028" length="0.014" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_knee_motor" type="revolute">
+    <parent link="rr_carrier" />
+    <child link="rr_rocker" />
+    <origin xyz="-0.05580733997 -0.1027500027 1.762619564e-10" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.7" upper="1.5" effort="31.7" velocity="54.2" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="rr_rod">
+    <inertial>
+      <origin xyz="-0.1150261193 -5.528616454e-11 0.001541311972" rpy="0 0 0" />
+      <mass value="0.04114582443896837" />
+      <inertia ixx="5.409091634152642e-07" ixy="-1.2434877119191837e-13" ixz="3.5374096122413956e-08" iyy="0.0002536665245305765" iyz="-5.1734103008186296e-17" izz="0.0002533724903139476" />
+    </inertial>
+    <visual name="rr_rod_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/rr_rod_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <collision name="rr_rod_collision_0">
+      <origin xyz="-0.115 0 -2.216281013e-10" rpy="-0 -1.570796329 0" />
+      <geometry>
+        <cylinder radius="0.004" length="0.22999999999847637" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_rod_passive" type="revolute">
+    <parent link="rr_rocker" />
+    <child link="rr_rod" />
+    <origin xyz="-0.02631139337 0 0.009576564051" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.8" upper="2.8" effort="0" velocity="108.4" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="rl_carrier">
+    <inertial>
+      <origin xyz="-0.05258929211 0.03139512808 1.001173284e-05" rpy="0 0 0" />
+      <mass value="1.3604202926977846" />
+      <inertia ixx="0.002211597909621196" ixy="0.00012084723773867661" ixz="-8.527723913810746e-06" iyy="0.0011133792442481665" iyz="1.551114366810427e-05" izz="0.002387725054604126" />
+    </inertial>
+    <visual name="rl_carrier_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/rl_carrier_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="rl_carrier_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/rl_carrier_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <collision name="rl_carrier_collision_0">
+      <origin xyz="-0.05580734007 0.03350000106 1.762621889e-10" rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.0415" length="0.125" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_roll" type="revolute">
+    <parent link="base_link" />
+    <child link="rl_carrier" />
+    <origin xyz="-0.155492658 0.06749999894 -3.098866979e-10" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.45" upper="0.45" effort="31.7" velocity="54.2" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="rl_thigh">
+    <inertial>
+      <origin xyz="-0.1066768465 -0.0001232797579 0.01452935642" rpy="0 0 0" />
+      <mass value="0.28136300713773477" />
+      <inertia ixx="0.0001560273515042273" ixy="5.775714682916469e-06" ixz="0.00014810901058820281" iyy="0.0021756509027435343" iyz="-1.757561629932007e-06" izz="0.0020586594780019007" />
+    </inertial>
+    <visual name="rl_thigh_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/rl_thigh_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <visual name="rl_thigh_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/rl_thigh_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="rl_thigh_printed">
+      <geometry>
+        <mesh filename="../meshes/visual/rl_thigh_printed.stl" />
+      </geometry>
+      <material name="printed">
+        <color rgba=".12 .32 .65 1" />
+      </material>
+    </visual>
+    <collision name="rl_thigh_collision_0">
+      <origin xyz="-0.115 0 1.383391136e-10" rpy="-0 -1.570796326 0" />
+      <geometry>
+        <cylinder radius="0.017" length="0.23000000000278606" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_hip" type="revolute">
+    <parent link="rl_carrier" />
+    <child link="rl_thigh" />
+    <origin xyz="-0.05580734007 0.1027500026 1.762621889e-10" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.8" upper="0.45" effort="31.7" velocity="54.2" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="rl_shank">
+    <inertial>
+      <origin xyz="0.1152727975 0.0002542693869 -0.02665716143" rpy="0 0 0" />
+      <mass value="0.2624738599752873" />
+      <inertia ixx="0.00019669811018951328" ixy="-1.3267945236916364e-06" ixz="0.0004686917699432557" iyy="0.002065323218685207" iyz="2.942994330873013e-07" izz="0.001883235498284319" />
+    </inertial>
+    <visual name="rl_shank_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/rl_shank_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="rl_shank_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/rl_shank_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <collision name="rl_shank_collision_0">
+      <origin xyz="0.1154335385 0.000149999344 -0.04665441305" rpy="-0.001204763446 1.954889672 0" />
+      <geometry>
+        <cylinder radius="0.013" length="0.24901051043453365" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_knee_passive" type="revolute">
+    <parent link="rl_thigh" />
+    <child link="rl_shank" />
+    <origin xyz="-0.23 0 2.766782272e-10" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.8" upper="2.8" effort="0" velocity="108.4" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="rl_foot">
+    <inertial>
+      <origin xyz="0.002492948547 3.276043326e-11 -0.0006350979423" rpy="0 0 0" />
+      <mass value="0.03351419053736588" />
+      <inertia ixx="5.522812357727504e-06" ixy="5.261488095857203e-15" ixz="-9.704482483802383e-07" iyy="5.539589981155569e-06" iyz="-1.0485442727804185e-14" izz="7.594477862065144e-06" />
+    </inertial>
+    <visual name="rl_foot_rubber">
+      <geometry>
+        <mesh filename="../meshes/visual/rl_foot_rubber.stl" />
+      </geometry>
+      <material name="rubber">
+        <color rgba=".045 .05 .06 1" />
+      </material>
+    </visual>
+    <collision name="rl_foot_collision_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/collision/rl_foot_collision.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_foot_fixed" type="fixed">
+    <parent link="rl_shank" />
+    <child link="rl_foot" />
+    <origin xyz="0.2308670771 0.000299998688 -0.09330882611" rpy="0 0 0" />
+  </joint>
+  <link name="rl_rocker">
+    <inertial>
+      <origin xyz="-0.0008972654852 -0.0009606812243 0.001530133353" rpy="0 0 0" />
+      <mass value="0.030392550324632336" />
+      <inertia ixx="4.954935801854293e-06" ixy="1.0216032538427194e-07" ixz="1.0260433165694107e-06" iyy="9.694613442859441e-06" iyz="-8.116923563252357e-08" izz="6.037912519830567e-06" />
+    </inertial>
+    <visual name="rl_rocker_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/rl_rocker_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="rl_rocker_printed">
+      <geometry>
+        <mesh filename="../meshes/visual/rl_rocker_printed.stl" />
+      </geometry>
+      <material name="printed">
+        <color rgba=".12 .32 .65 1" />
+      </material>
+    </visual>
+    <visual name="rl_rocker_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/rl_rocker_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <collision name="rl_rocker_collision_0">
+      <origin xyz="0 0 0" rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.028" length="0.014" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_knee_motor" type="revolute">
+    <parent link="rl_carrier" />
+    <child link="rl_rocker" />
+    <origin xyz="-0.05580734007 0.1027500026 1.762621889e-10" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.7" upper="1.5" effort="31.7" velocity="54.2" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="rl_rod">
+    <inertial>
+      <origin xyz="-0.1150261193 -6.500397443e-11 0.001541311972" rpy="0 0 0" />
+      <mass value="0.04114582443896835" />
+      <inertia ixx="5.409091635551138e-07" ixy="-1.1454804256799052e-13" ixz="3.53740905877237e-08" iyy="0.0002536665245307169" iyz="2.346365619498565e-15" izz="0.00025337249031394827" />
+    </inertial>
+    <visual name="rl_rod_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/rl_rod_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <collision name="rl_rod_collision_0">
+      <origin xyz="-0.115 0 -2.294280755e-10" rpy="-0 -1.570796329 0" />
+      <geometry>
+        <cylinder radius="0.004" length="0.2299999999984763" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_rod_passive" type="revolute">
+    <parent link="rl_rocker" />
+    <child link="rl_rod" />
+    <origin xyz="-0.02631139337 0 0.009576564028" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.8" upper="2.8" effort="0" velocity="108.4" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="fl_carrier">
+    <inertial>
+      <origin xyz="0.05298596487 0.03139589296 -0.0003830849362" rpy="0 0 0" />
+      <mass value="1.3604202926977846" />
+      <inertia ixx="0.0022115413094785604" ixy="-0.00012522263580208503" ixz="-7.101175971296399e-06" iyy="0.0011164388582476695" iyz="-1.4408240291369786e-05" izz="0.002391127090171882" />
+    </inertial>
+    <visual name="fl_carrier_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/fl_carrier_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="fl_carrier_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/fl_carrier_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <collision name="fl_carrier_collision_0">
+      <origin xyz="0.05580734094 0.03350000106 1.840629975e-10" rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.0415" length="0.125" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_roll" type="revolute">
+    <parent link="base_link" />
+    <child link="fl_carrier" />
+    <origin xyz="0.1554926595 0.06749999894 3.09886488e-10" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.45" upper="0.45" effort="31.7" velocity="54.2" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="fl_thigh">
+    <inertial>
+      <origin xyz="-0.1066768465 -0.0001232796821 0.01452935642" rpy="0 0 0" />
+      <mass value="0.2813630071377347" />
+      <inertia ixx="0.00015602735151511673" ixy="5.7757165868337196e-06" ixz="0.00014810901058654605" iyy="0.0021756509027326377" iyz="-1.7575617695528303e-06" izz="0.0020586594780018985" />
+    </inertial>
+    <visual name="fl_thigh_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/fl_thigh_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <visual name="fl_thigh_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/fl_thigh_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="fl_thigh_printed">
+      <geometry>
+        <mesh filename="../meshes/visual/fl_thigh_printed.stl" />
+      </geometry>
+      <material name="printed">
+        <color rgba=".12 .32 .65 1" />
+      </material>
+    </visual>
+    <collision name="fl_thigh_collision_0">
+      <origin xyz="-0.115 0 1.38339268e-10" rpy="-0 -1.570796326 0" />
+      <geometry>
+        <cylinder radius="0.017" length="0.22999999999721688" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_hip" type="revolute">
+    <parent link="fl_carrier" />
+    <child link="fl_thigh" />
+    <origin xyz="0.05580734094 0.1027500026 1.840629975e-10" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.8" upper="0.45" effort="31.7" velocity="54.2" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="fl_shank">
+    <inertial>
+      <origin xyz="0.1152727975 0.0002542694703 -0.02665716143" rpy="0 0 0" />
+      <mass value="0.2624738599752875" />
+      <inertia ixx="0.00019669811018701184" ixy="-1.3267927621175874e-06" ixz="0.00046869176994300847" iyy="0.002065323218683159" iyz="2.942989912512926e-07" izz="0.001883235498279773" />
+    </inertial>
+    <visual name="fl_shank_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/fl_shank_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="fl_shank_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/fl_shank_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <collision name="fl_shank_collision_0">
+      <origin xyz="0.1154335385 0.0001499993302 -0.04665441305" rpy="-0.001204763335 1.954889672 0" />
+      <geometry>
+        <cylinder radius="0.013" length="0.24901051042959874" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_knee_passive" type="revolute">
+    <parent link="fl_thigh" />
+    <child link="fl_shank" />
+    <origin xyz="-0.23 0 2.76678536e-10" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.8" upper="2.8" effort="0" velocity="108.4" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="fl_foot">
+    <inertial>
+      <origin xyz="0.002492948547 3.242561775e-11 -0.0006350979423" rpy="0 0 0" />
+      <mass value="0.03351419053736587" />
+      <inertia ixx="5.522812357727307e-06" ixy="5.277337948791683e-15" ixz="-9.704482483802733e-07" iyy="5.5395899811554046e-06" iyz="-9.570719301700592e-15" izz="7.594477862065122e-06" />
+    </inertial>
+    <visual name="fl_foot_rubber">
+      <geometry>
+        <mesh filename="../meshes/visual/fl_foot_rubber.stl" />
+      </geometry>
+      <material name="rubber">
+        <color rgba=".045 .05 .06 1" />
+      </material>
+    </visual>
+    <collision name="fl_foot_collision_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/collision/fl_foot_collision.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_foot_fixed" type="fixed">
+    <parent link="fl_shank" />
+    <child link="fl_foot" />
+    <origin xyz="0.2308670771 0.0002999986604 -0.09330882611" rpy="0 0 0" />
+  </joint>
+  <link name="fl_rocker">
+    <inertial>
+      <origin xyz="-0.0009709958727 -0.0007401042075 0.001519987267" rpy="0 0 0" />
+      <mass value="0.031162465445999682" />
+      <inertia ixx="5.109760528026851e-06" ixy="1.1607319262929817e-07" ixz="1.042917001148709e-06" iyy="9.980319552230232e-06" iyz="-8.11364121020041e-08" izz="6.242193645418951e-06" />
+    </inertial>
+    <visual name="fl_rocker_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/fl_rocker_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <visual name="fl_rocker_printed">
+      <geometry>
+        <mesh filename="../meshes/visual/fl_rocker_printed.stl" />
+      </geometry>
+      <material name="printed">
+        <color rgba=".12 .32 .65 1" />
+      </material>
+    </visual>
+    <visual name="fl_rocker_fasteners">
+      <geometry>
+        <mesh filename="../meshes/visual/fl_rocker_fasteners.stl" />
+      </geometry>
+      <material name="fasteners">
+        <color rgba=".25 .27 .3 1" />
+      </material>
+    </visual>
+    <collision name="fl_rocker_collision_0">
+      <origin xyz="0 0 0" rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.028" length="0.014" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_knee_motor" type="revolute">
+    <parent link="fl_carrier" />
+    <child link="fl_rocker" />
+    <origin xyz="0.05580734094 0.1027500026 1.840629975e-10" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.7" upper="1.5" effort="31.7" velocity="54.2" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="fl_rod">
+    <inertial>
+      <origin xyz="-0.1150261193 5.528572045e-11 0.001541311972" rpy="0 0 0" />
+      <mass value="0.041145824438968345" />
+      <inertia ixx="5.409091635551371e-07" ixy="1.2434825433012152e-13" ixz="3.5374090587253334e-08" iyy="0.0002536665245307172" iyz="5.173569730658641e-17" izz="0.00025337249031394816" />
+    </inertial>
+    <visual name="fl_rod_metal">
+      <geometry>
+        <mesh filename="../meshes/visual/fl_rod_metal.stl" />
+      </geometry>
+      <material name="metal">
+        <color rgba=".62 .68 .76 1" />
+      </material>
+    </visual>
+    <collision name="fl_rod_collision_0">
+      <origin xyz="-0.115 0 -2.294282923e-10" rpy="-0 -1.570796329 0" />
+      <geometry>
+        <cylinder radius="0.004" length="0.22999999999847642" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_rod_passive" type="revolute">
+    <parent link="fl_rocker" />
+    <child link="fl_rod" />
+    <origin xyz="-0.02631139337 0 0.009576564051" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.8" upper="2.8" effort="0" velocity="108.4" />
+    <dynamics damping=".02" friction="0" />
+  </joint>
+  <link name="mid360_link">
+    <inertial>
+      <origin xyz="-0.002896612202 6.428047731e-06 0.002575018845" rpy="0 0 0" />
+      <mass value="0.26499999999999996" />
+      <inertia ixx="0.00012763319818371593" ixy="3.2219704866146634e-08" ixz="-4.312131273658412e-06" iyy="0.00013324842975289173" iyz="-1.6734723091249706e-08" izz="0.00012780110027680637" />
+    </inertial>
+    <visual name="mid360_link_sensor">
+      <geometry>
+        <mesh filename="../meshes/visual/mid360_link_sensor.stl" />
+      </geometry>
+      <material name="sensor">
+        <color rgba=".8 .85 .9 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="mid360_fixed" type="fixed">
+    <parent link="base_link" />
+    <child link="mid360_link" />
+    <origin xyz="0.3334474828 -5.755923324e-17 0.0585525225" rpy="0 0 0" />
+  </joint>
+  <transmission name="fr_roll_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="fr_roll">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="fr_roll_im6014">
+      <mechanicalReduction>12.666666666666666</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="fr_hip_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="fr_hip">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="fr_hip_im6014">
+      <mechanicalReduction>12.666666666666666</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="fr_knee_motor_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="fr_knee_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="fr_knee_motor_im6014">
+      <mechanicalReduction>12.666666666666666</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="rr_roll_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="rr_roll">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="rr_roll_im6014">
+      <mechanicalReduction>12.666666666666666</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="rr_hip_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="rr_hip">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="rr_hip_im6014">
+      <mechanicalReduction>12.666666666666666</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="rr_knee_motor_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="rr_knee_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="rr_knee_motor_im6014">
+      <mechanicalReduction>12.666666666666666</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="rl_roll_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="rl_roll">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="rl_roll_im6014">
+      <mechanicalReduction>12.666666666666666</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="rl_hip_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="rl_hip">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="rl_hip_im6014">
+      <mechanicalReduction>12.666666666666666</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="rl_knee_motor_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="rl_knee_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="rl_knee_motor_im6014">
+      <mechanicalReduction>12.666666666666666</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="fl_roll_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="fl_roll">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="fl_roll_im6014">
+      <mechanicalReduction>12.666666666666666</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="fl_hip_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="fl_hip">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="fl_hip_im6014">
+      <mechanicalReduction>12.666666666666666</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="fl_knee_motor_transmission">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="fl_knee_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="fl_knee_motor_im6014">
+      <mechanicalReduction>12.666666666666666</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <mujoco>
+    <compiler discardvisual="false" fusestatic="false" strippath="false" />
+  </mujoco>
+</robot>

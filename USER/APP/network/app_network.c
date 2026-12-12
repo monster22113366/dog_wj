@@ -198,6 +198,18 @@ static bool joint_age_valid(const app_motor_observation_t *motor, unsigned joint
            isfinite(motor->q[joint]) && isfinite(motor->dq[joint]);
 }
 
+static uint16_t required_joint_mask(const app_motor_observation_t *motor)
+{
+#ifdef G2_SELF_TEST
+    uint16_t mask = motor->bench_network_mask;
+    if (mask && !(mask & (mask - 1U)) &&
+        (mask & MCU_UDP_JOINT_MASK) == mask) return mask;
+#else
+    (void)motor;
+#endif
+    return MCU_UDP_JOINT_MASK;
+}
+
 static uint8_t state_mode(const app_motor_observation_t *motor, bool joints_fresh)
 {
     if (motor->emergency || motor->state == MOTOR_ESTOP || motor->state == MOTOR_FAULT) return MCU_FAULT;
@@ -256,7 +268,7 @@ static network_reference_t make_state(network_t *self, const app_motor_observati
             if (age > joint_age) joint_age = age;
         }
     }
-    if (state->joint_valid_mask != MCU_UDP_JOINT_MASK) joint_age = UINT32_MAX;
+    if (state->joint_valid_mask != required_joint_mask(motor)) joint_age = UINT32_MAX;
     state->mode = state_mode(motor, joint_age != UINT32_MAX);
 
     /* HAL 域各自先求年龄，再加独立 RT Tick 测得的快照之后的耗时。 */
@@ -270,7 +282,9 @@ static network_reference_t make_state(network_t *self, const app_motor_observati
         state->imu_valid &= isfinite(state->omega[i]) && isfinite(state->gravity[i]);
     }
     uint32_t policy_age = UINT32_MAX;
-    if (state->imu_valid && joint_age != UINT32_MAX) {
+    if (state->imu_valid &&
+        state->joint_valid_mask == MCU_UDP_JOINT_MASK &&
+        joint_age != UINT32_MAX) {
         imu_age += imu_delay;
         policy_age = imu_age > joint_age ? imu_age : joint_age;
     }
@@ -281,6 +295,10 @@ static network_reference_t make_state(network_t *self, const app_motor_observati
         state->remote_mode = remote.mode;
         state->vx_ref = remote.vx_ref;
     }
+#ifdef G2_SELF_TEST
+    if (required_joint_mask(motor) != MCU_UDP_JOINT_MASK)
+        policy_age = joint_age;
+#endif
     return (network_reference_t){m->tx_seq, now, joint_age, policy_age};
 }
 
@@ -315,8 +333,11 @@ static void step(network_t *self)
     }
     bool joints_fresh = true;
     if (motor.mode == MOTOR_STAND) {
-        for (unsigned i = 0; i < MOTOR_COUNT; ++i)
-            joints_fresh &= joint_age_valid(&motor, i, now - motor.control_sample_ms);
+        uint16_t mask = required_joint_mask(&motor);
+        for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
+            if (mask & (1U << i))
+                joints_fresh &= joint_age_valid(&motor, i, now - motor.control_sample_ms);
+        }
     }
     m->stats.mcu_mode = state_mode(&motor, joints_fresh);
     maintain_session(m, now, &motor);

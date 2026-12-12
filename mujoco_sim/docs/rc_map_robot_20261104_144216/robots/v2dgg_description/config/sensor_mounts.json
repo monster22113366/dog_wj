@@ -1,0 +1,25 @@
+{
+  "mid360_cad_assembly_transform_mm": [
+    [
+      -0.7071067811865466,
+      0.7071067811865486,
+      2.77555756156289e-16,
+      333.447482777261
+    ],
+    [
+      -1.177569344012824e-16,
+      2.74766180269661e-16,
+      -1.0,
+      -5.75592332438269e-14
+    ],
+    [
+      -0.7071067811865486,
+      -0.7071067811865466,
+      -1.11022302462516e-16,
+      49.9925224977503
+    ]
+  ],
+  "scope": "CAD vendor frame only, not calibrated LiDAR optical extrinsic",
+  "camera_extrinsic": null,
+  "hardware_synchronized": true
+}
