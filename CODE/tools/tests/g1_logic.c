@@ -14,7 +14,7 @@
 app_motor_observation_t app_motor_observation;
 app_attitude_snapshot_t app_attitude_o01;
 app_remote_snapshot_t app_remote_o01;
-app_network_snapshot_t app_network_o01;
+app_control_snapshot_t app_control_o01;
 #include "rtt_transport.h"
 #include "telemetry_system.h"
 

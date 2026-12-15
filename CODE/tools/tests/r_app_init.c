@@ -11,7 +11,7 @@ void Error_Handler(void);
 #include "app_init.c"
 
 enum {
-    RTT=1, TELEMETRY, TIMER, SCHED, BMI088, IM6014, MOTOR, ATTITUDE, REMOTE, OBSERVER,
+    RTT=1, TELEMETRY, TIMER, SCHED, BMI088, IM6014, MOTOR, ATTITUDE, REMOTE, CONTROL, OBSERVER,
     RS485, SBUS, THREAD_REGISTER, THREAD_START, IDLE, START
 };
 static unsigned seen, fail;
@@ -116,11 +116,16 @@ void telemetry_poll(uint32_t releases, uint16_t up_free, uint32_t now_ms)
     UNUSED(releases); UNUSED(up_free); UNUSED(now_ms);
     assert(false);
 }
-bool app_observer_register(int (*motor)(void *, size_t), int (*attitude)(void *, size_t),
+bool app_control_register(control_read_fn a,control_read_fn r,uint32_t(*ms)(void),uint32_t(*cycles)(void)){assert(a==app_attitude_read && r==app_remote_read && ms==HAL_GetTick && cycles==dwt_get_cycles);return step(CONTROL);}
+void app_motor_bind_control(motor_control_fn f){assert(f==app_control_step);}
+void app_control_step(const motor_output_t*m,uint32_t e,bool p,motor_target_t*t){UNUSED(m);UNUSED(e);UNUSED(p);UNUSED(t);}
+int app_control_read(void*b,size_t s){UNUSED(b);return s;}
+bool app_observer_register(int (*control_read)(void*,size_t),int (*motor)(void *, size_t), int (*attitude)(void *, size_t),
                            int (*remote)(void *, size_t), rtt_transport_stats_t (*stats)(void),
                            void (*advance)(uint32_t, uint16_t, uint32_t),
                            uint32_t (*ms)(void), uint32_t (*cycles)(void), uint32_t hz)
 {
+    assert(control_read==app_control_read);
     assert(motor == app_motor_read && attitude == app_attitude_read && remote == app_remote_read);
     assert(stats == rtt_transport_stats && advance == telemetry_poll);
     assert(ms == HAL_GetTick && cycles == dwt_get_cycles && hz == SystemCoreClock);

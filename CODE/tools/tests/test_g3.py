@@ -32,6 +32,9 @@ def main():
         compile_run(out/'attitude',[TESTS/'g3_attitude_app.c',eskf/'eskf.c'],
                     [stubs,attitude,eskf,motor,im,bmi,dwt,u/'Component/transport'],
                     defines=('-ffunction-sections','-Wl,--gc-sections'))
+        core=u/"Component/control_core"
+        compile_run(out/"system",[TESTS/"hw_r01_motor.c",im/"im6014.c",periodic/"app_periodic.c",u/"APP/control/app_control.c",*sorted((core/"src").rglob("*.c"))],
+                    [stubs,motor,im,periodic,dwt,u/"Tests/g2",u/"Component/transport",attitude,eskf,remote,bmi,sbus,uart,u/"APP/control",core/"include"])
         generated=out/'telemetry'
         subprocess.run([sys.executable,'-B',O01/'generate.py','--out',generated],check=True)
         telemetry=u/'Component/telemetry'

@@ -28,6 +28,7 @@ typedef struct {
     app_attitude_snapshot_t out, published;
     uint32_t gyro_cycles, accel_cycles, init_start, n_gyro, n_accel;
     float sum_gyro[3], sum_accel[3];
+    uint32_t accel_sequence, accel_discarded;
     bool accel_pending, gyro_saturated, accel_saturated;
 } attitude_manager_t;
 

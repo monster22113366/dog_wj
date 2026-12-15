@@ -1,0 +1,21 @@
+ID,原严重程度,原缺陷,已确认根因与实施方案,修改文件,修改函数,原失败夹具,修复后验证,新增回归测试,证据路径,当前状态
+VMC-01,P1,非零航向力矩轴,H比例和阻尼统一转W,actuate.c,wrench,before-cases.log,final-host.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/final-host.log,FIXED
+MODE-01,P1,计时结束无条件交接,真实关节/承重/静稳/分配能力持续确认及互补交接,plan.c;actuate.c,plan;actuate,dot/safety/modes.csv,after-modes.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/after-modes.log,FIXED
+EST-01,P1,速度先验门控自锁,多足相对速度共识与新样本持续重获,estimate.c,estimate,before-kf.log,after-kf_contact.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/after-kf_contact.log,FIXED
+KIN-01,P1,闭合残差不足以区分装配分支,CAD被动约束连通区间及统一控制域,leg.c;plan.c;estimate.c;actuate.c,dw_control_q;dw_ik,dot/math/branch_rank.csv,branch.json,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/branch.json,FIXED
+TIME-01,P1,不同物理时刻双钟减龄,同刻双钟锚定及展开,APP/control/app_control.c,run;tag,before-clock.log,after-clock.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/after-clock.log,FIXED
+ARCH-01,P1,外依赖误作Ops且分散装配,自身const Ops、buf/size读、集中注入,APP/control;APP/app_init.c;APP/observer,register;read;step,dot/architecture/source-index.txt,logs/test_g3.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/logs/test_g3.log,FIXED
+IK-01,P2,预算耗尽被视为成功,最终FK残差/分支及速度解分开诊断、起摆可达预检,actuate.c;plan.c,swing;launch,before-cases.log,final-host.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/final-host.log,FIXED
+GAIT-01,P2,持续阻塞快速重试,持续静稳/守卫恢复与一次重试,plan.c,plan,before-cases.log,final-host.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/final-host.log,FIXED
+QP-01,P2,数值可行被解释为支撑充分,承重需求比例和持续失能预算,actuate.c;control.c,actuate;ctrl_step,dot/scheme/independent.log,after-qp.log;final-host.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/after-qp.log;final-host.log,FIXED
+EST-02,P2,原始力矩门槛盖过补偿量,使用补偿后代理并保留全零努力抑制,estimate.c,contact,dot/math/touch_threshold.csv,final-host.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/final-host.log,FIXED
+PARAM-01,P2,水平增益未消费、首矩游离,三轴力增益和实例首矩、参数扰动,actuate.c;control.c;estimate.c,wrench;gravity,before-param.log,after-parameter_binding.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/after-parameter_binding.log,FIXED
+OBS-01,P2,诊断缺少同拍输入/输出关系,时间身份、有效段、KF/IK/力矩和分配诊断,APP/control;tools/telemetry,run;schema,dot/architecture/O01_fields.tsv,logs/test_g2.log;logs/test_g3.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/logs/test_g2.log;logs/test_g3.log,FIXED
+PORT-01,新增,选定explore/v2路径缺失,原函数引入与本机可观测量桥接、恢复共用状态机,src/scheme_a;plan.c,explore_speed;explore_commit;bridge,dot/scheme/reference-rerun.json,explore-reference.json;final-host.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/explore-reference.json;final-host.log,FIXED
+IMU-01,新增,安装语义需要核对,dog_test单位映射一致，保持未实机核准,APP/attitude;tests/g3_attitude_app.c,mount_axes;transform,dog_test/USER_FILE/App/app_imu.c,logs/test_g3.log;logs/eskf.log,r1.c;r1_est.c;r1_directed.sh;G1/G2/G3,evidence/logs/test_g3.log;logs/eskf.log,VERIFIED_NO_CHANGE
+A-R1-HANDOFF,补充,G01-B协调,并入MODE-01，受载平衡误差资格与互补交接,参见10–12报告,参见10–12报告,G01-B冻结报告,b-coordination/stand,r1.c及只读B接入,evidence/b-coordination/stand,FIXED
+API-TEST-01,补充,G01-B协调,domain1契约及边界样本,参见10–12报告,参见10–12报告,G01-B冻结报告,branch.json,r1.c及只读B接入,evidence/branch.json,FIXED
+B-DIAG-01,补充,G01-B协调,diag1同拍字段与有效性,参见10–12报告,参见10–12报告,G01-B冻结报告,logs/test_g3.log,r1.c及只读B接入,evidence/logs/test_g3.log,FIXED
+MODEL-PAD-01,补充,G01-B协调,区分估计偏置与姿态相关碰撞垂距,参见10–12报告,参见10–12报告,G01-B冻结报告,b-coordination,r1.c及只读B接入,evidence/b-coordination,VERIFIED_NO_CHANGE
+NUM-PENDING,补充,G01-B协调,四份冻结序列已重放，物理/数值冲击根因未分离,参见10–12报告,参见10–12报告,G01-B冻结报告,imu/summary.json,r1.c及只读B接入,evidence/imu/summary.json,PENDING
+TROT-COORD,补充,G01-B协调,守卫保留，内部XY身体调整后已起摆，后续实际关节域退出待联合分析,参见10–12报告,参见10–12报告,G01-B冻结报告,b-coordination/trot,r1.c及只读B接入,evidence/b-coordination/trot,PARTIAL

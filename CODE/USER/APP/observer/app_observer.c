@@ -19,7 +19,7 @@ volatile app_runtime_stats_t app_runtime_stats __attribute__((section(".dtcm_bss
 
 app_attitude_snapshot_t app_attitude_o01;
 app_remote_snapshot_t app_remote_o01;
-app_network_snapshot_t app_network_o01;
+app_control_snapshot_t app_control_o01;
 
 static int observer_read(observer_t *self, void *buf, size_t size)
 {
@@ -38,11 +38,9 @@ static const observer_config_t observer_config = {
 static observer_t observer;
 
 static int (*read_motor)(void *, size_t);
+static int (*read_control)(void*,size_t);
 static int (*read_attitude)(void *, size_t);
 static int (*read_remote)(void *, size_t);
-#ifdef G4_NETWORK
-static int (*read_network)(void *, size_t);
-#endif
 static rtt_transport_stats_t (*lower_transport_stats)(void);
 static void (*lower_telemetry_advance)(uint32_t, uint16_t, uint32_t);
 #ifdef G1_SELF_TEST
@@ -51,12 +49,9 @@ static size_t (*lower_transport_read)(uint8_t *, size_t);
 static uint32_t (*lower_clock_ms)(void);
 static uint32_t (*lower_cycles)(void);
 
-bool app_observer_register(int (*motor_read)(void *, size_t), int (*attitude_read)(void *, size_t),
+bool app_observer_register(int (*control_read)(void*,size_t),int (*motor_read)(void *, size_t), int (*attitude_read)(void *, size_t),
                            int (*remote_read)(void *, size_t), rtt_transport_stats_t (*transport_stats)(void),
                            void (*telemetry_advance)(uint32_t, uint16_t, uint32_t),
-#ifdef G4_NETWORK
-                           int (*network_read)(void *, size_t),
-#endif
 #ifdef G1_SELF_TEST
                            size_t (*transport_read)(uint8_t *, size_t),
 #endif
@@ -75,12 +70,10 @@ bool app_observer_register(int (*motor_read)(void *, size_t), int (*attitude_rea
     observer.runtime.stats.core_hz = core_hz;
     app_runtime_stats.core_hz = core_hz;
     read_motor = motor_read;
+    read_control=control_read;
+    if(!read_control)return false;
     read_attitude = attitude_read;
     read_remote = remote_read;
-#ifdef G4_NETWORK
-    if (!network_read) return false;
-    read_network = network_read;
-#endif
     lower_transport_stats = transport_stats;
     lower_telemetry_advance = telemetry_advance;
     lower_clock_ms = clock_ms;
@@ -189,9 +182,7 @@ void app_observer_thread(void *argument)
         read_motor(&app_motor_observation, sizeof(app_motor_observation));
         read_attitude(&app_attitude_o01, sizeof(app_attitude_o01));
         read_remote(&app_remote_o01, sizeof(app_remote_o01));
-#ifdef G4_NETWORK
-        read_network(&app_network_o01, sizeof(app_network_o01));
-#endif
+        read_control(&app_control_o01,sizeof app_control_o01);
         const float *q = app_attitude_o01.quaternion;
         float w=q[0], x=q[1], y=q[2], z=q[3];
         app_attitude_o01.euler[0]=atan2f(2*(w*x+y*z),1-2*(x*x+y*y));

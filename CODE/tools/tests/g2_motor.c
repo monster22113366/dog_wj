@@ -16,7 +16,7 @@
 app_motor_observation_t app_motor_observation;
 app_attitude_snapshot_t app_attitude_o01;
 app_remote_snapshot_t app_remote_o01;
-app_network_snapshot_t app_network_o01;
+app_control_snapshot_t app_control_o01;
 volatile telemetry_system_t telemetry_system;
 volatile app_runtime_stats_t app_runtime_stats;
 
@@ -132,14 +132,14 @@ static motor_profile_t test_profile(void)
 {
     motor_profile_t p = {
         .rs485_verified = true, .control_verified = true, .feedback_age_ms = 6, .stable_ms = 10,
-        .fold_timeout_ms = 24, .crouch_ms = 100, .foc_enter_ms = 40, .fold_speed = .05f, .fold_motion = .02f,
+        .fold_timeout_ms = 24, .foc_enter_ms = 40, .fold_speed = .05f, .fold_motion = .02f,
         .driver_max_c = 80, .winding_max_c = 105, .voltage_min = 24, .voltage_max = 55,
     };
     for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
         p.joint[i] = (motor_joint_config_t) {
             .bus = i / 6, .id = i % 6, .sign = i % 2 ? -1 : 1, .ratio = 38.0f / 3.0f,
-            .fold_q = .1f, .kp = 100, .kd = 2, .torque_limit = .3f, .speed_limit = 3,
-            .target_rate = 2, .angle = { -.5f, .6f, -.6f, .7f },
+            .fold_q = .1f, .torque_limit = .3f, .speed_limit = 3,
+            .angle = { -.5f, .6f, -.6f, .7f },
         };
     }
     for (unsigned i = 0; i < MOTOR_LEGS; ++i) {
@@ -194,6 +194,16 @@ static void policy_test(void)
 {
     motor_policy_t p;
     motor_policy_init(&p, &motor_config);
+    assert(p.mapped && p.active_mask==(1U<<FR_ROLL) && motor_config.bench_only);
+    for(unsigned a=1;a<MOTOR_COUNT;a++)assert(motor_config.joint[a].bus==MOTOR_UNMAPPED && motor_config.joint[a].id==MOTOR_UNMAPPED);
+#ifdef G2_SELF_TEST
+    assert(p.verified);
+#else
+    assert(!p.verified);
+#endif
+    motor_profile_t empty=motor_config;
+    empty.joint[FR_ROLL].bus=empty.joint[FR_ROLL].id=MOTOR_UNMAPPED;
+    motor_policy_init(&p,&empty);
     assert(!p.verified && !p.mapped);
     motor_policy_step(&p, motors, 0, NULL, true, false);
     assert(p.output.state == MOTOR_INHIBITED && !p.output.calibrated);
@@ -218,23 +228,23 @@ static void policy_test(void)
     calibrate_ok(&p, UINT32_MAX - 6U); /* HAL/RT age and hold window wrap. */
 
     motor_target_t want = { .mode = MOTOR_STAND, .enable = true };
-    for (unsigned i = 0; i < MOTOR_COUNT; ++i) want.q[i] = .5f;
-    assert(motor_target_valid(want.mode, want.q, 40U));
-    assert(!motor_target_valid(want.mode, want.q, 41U));
-    want.q[0] = NAN;
-    assert(!motor_target_valid(want.mode, want.q, 0U));
-    want.q[0] = 10.0f;
-    assert(motor_target_valid(want.mode, want.q, 0U));
+    for (unsigned i = 0; i < MOTOR_COUNT; ++i) want.tau[i] = .5f;
+    assert(motor_target_valid(want.mode, want.tau, 40U));
+    assert(!motor_target_valid(want.mode, want.tau, 41U));
+    want.tau[0] = NAN;
+    assert(!motor_target_valid(want.mode, want.tau, 0U));
+    want.tau[0] = 10.0f;
+    assert(motor_target_valid(want.mode, want.tau, 0U));
     step(&p, 6, &want, false);
     assert(p.output.state == MOTOR_ACTIVE && p.output.mode == MOTOR_STAND);
-    assert(fabsf(p.output.target[0] - .104f) < 1e-6f);
-    assert((p.output.clipped_mask & 7U) == 7U);
+    assert(fabsf(p.output.requested_tau[0] - 10.0f) < 1e-6f);
+    assert((p.output.limited_mask & 7U) == 7U);
     assert((p.output.limited_mask & 1U) != 0U);
     assert(fabsf(p.output.rotor_tau[0] - .3f / cfg.joint[0].ratio) < 1e-6f);
     for (uint32_t now = 8; now < 200; now += 2) {
         want.mode = MOTOR_MOTION;
         step(&p, now, &want, true); /* Repeated fold input cannot change an established zero. */
-        assert(p.output.target[FR_HIP] + p.output.target[FR_KNEE_MOTOR] <= .400001f);
+        assert(pose_within_soft_limits(&p) && fabsf(p.output.rotor_tau[FR_HIP])*cfg.joint[FR_HIP].ratio <= cfg.joint[FR_HIP].torque_limit+1e-6f);
     }
     assert(p.zero[FR_HIP] == 1.0f && p.output.calibrated);
     live(200);
@@ -244,16 +254,17 @@ static void policy_test(void)
     motor_policy_step(&p, motors, 200, NULL, false, false);
     assert(fabsf(p.output.q[FR_HIP] - .2f) < 1e-6f && fabsf(p.output.dq[FR_HIP] - 1.0f) < 1e-6f);
     assert(fabsf(p.output.torque[FR_HIP] - .1f * cfg.joint[FR_HIP].ratio) < 1e-6f);
+    motor_policy_t boundary=p;boundary.output.q[FR_HIP]=.3f;boundary.output.q[FR_KNEE_MOTOR]=.101f;boundary.desired[FR_HIP]=.1f;boundary.output.q[0]=.6f;calculate_output(&boundary);assert((boundary.output.clipped_mask&7)==7 && boundary.output.rotor_tau[FR_HIP]==0);
     assert(fabsf(pd_torque(2.0f, .5f, .4f, -.2f, .3f) - 1.0f) < 1e-6f);
 
     motor_target_t crouch = { .mode = MOTOR_CROUCH };
     step(&p, 202, &crouch, false);
     assert(p.output.state == MOTOR_CROUCHING);
-    for (uint32_t now = 204; now < 650; now += 2) step(&p, now, NULL, false);
-    assert(p.output.mode == MOTOR_CROUCH && p.output.state == MOTOR_HOLD_FOLD);
-    assert(fabsf(p.output.target[FR_HIP] - .1f) < 1e-6f);
+    for (uint32_t now = 204; now < 650; now += 2) step(&p, now, &crouch, false);
+    assert(p.output.mode == MOTOR_CROUCH && p.output.state == MOTOR_CROUCHING);
+    assert(fabsf(p.output.rotor_tau[FR_HIP]) < 1e-6f);
 
-    want.q[0] = .2f;
+    want.tau[0] = .2f;
     step(&p, 650, &want, false);
     step(&p, 712, NULL, false);
     assert(p.output.mode == MOTOR_DISABLE && p.output.reason == MOTOR_LIMIT_TARGET_TIMEOUT);
@@ -307,6 +318,12 @@ static void policy_test(void)
     motors[6].control_ms = motors[6].position_ms = motors[6].rx_ms;
     motor_policy_step(&p, motors, 890, NULL, false, false);
     assert(!p.output.calibrated && p.output.reason == MOTOR_LIMIT_LINK);
+    float saved_zero[MOTOR_COUNT];memcpy(saved_zero,p.zero,sizeof saved_zero);
+    uint8_t calibration_count=p.output.calibration_count;
+    for(uint32_t t=892;t<930;t+=2)step(&p,t,NULL,true);
+    assert(!p.output.calibrated && p.output.mode==MOTOR_DISABLE && p.output.reason==MOTOR_LIMIT_FOLD);
+    assert(p.output.calibration_count==calibration_count && calibration_count==1);
+    assert(memcmp(saved_zero,p.zero,sizeof saved_zero)==0);
 }
 
 static void continuity_test(void)
@@ -472,7 +489,7 @@ static void integration(FILE *stream)
     for (unsigned now = 0; now <= 12; now += 2) integrated_round(&p, now, NULL, now == 2);
     assert(p.output.calibrated);
     motor_target_t target = { .mode = MOTOR_STAND, .enable = true, .accepted_ms = 14 };
-    for (unsigned i = 0; i < MOTOR_COUNT; ++i) target.q[i] = .2f;
+    for (unsigned i = 0; i < MOTOR_COUNT; ++i) target.tau[i] = .2f;
     integrated_round(&p, 14, &target, false);
     assert(p.output.state == MOTOR_ENTER_FOC && motors[0].value.mode == IM6014_FOC &&
            motors[0].value.torque == 0);
@@ -509,14 +526,13 @@ static void bench_test(void)
     p.bench_joint = FR_ROLL;
     p.joint[FR_ROLL].torque_limit = .1f;
     p.joint[FR_ROLL].speed_limit = .5f;
-    p.joint[FR_ROLL].target_rate = .1f;
     p.joint[FR_ROLL].angle = (motor_range_t){ .06f, .14f, .05f, .15f };
     for (unsigned i = 1; i < MOTOR_COUNT; ++i) p.joint[i].bus = p.joint[i].id = MOTOR_UNMAPPED;
     motor_policy_t policy;
     motor_policy_init(&policy, &p);
     assert(policy.verified && policy.active_mask == 1U);
     calibrate_ok(&policy, 0);
-    motor_target_t command = { .mode = MOTOR_STAND, .enable = true, .q = {.11f} };
+    motor_target_t command = { .mode = MOTOR_STAND, .enable = true, .tau = {.11f} };
     step(&policy, 12, &command, false);
     assert(policy.output.mode == MOTOR_STAND && policy.output.rotor_tau[FR_ROLL] > 0);
     assert(policy.output.rotor_tau[RR_ROLL] == 0);
@@ -544,7 +560,6 @@ static void bench_test(void)
     p.joint[FR_ROLL].fold_q = 0.0f;
     p.joint[FR_ROLL].torque_limit = 5.0f;
     p.joint[FR_ROLL].speed_limit = 5.0f;
-    p.joint[FR_ROLL].target_rate = 2.0f;
     p.joint[FR_ROLL].angle =
         (motor_range_t){-100.0f, 100.0f, -105.0f, 105.0f};
 
@@ -587,5 +602,5 @@ int main(int argc, char *argv[])
     assert(stream != NULL);
     integration(stream);
     assert(fclose(stream) == 0);
-    puts("PASS: SDK vectors, 12-joint mapping, fold, PD, travel, slew, fault/re-arm and complete mock-to-O01 integration");
+    puts("PASS: SDK vectors, 12-joint mapping, fold, torque, travel, saturation, fault/re-arm and complete mock-to-O01 integration");
 }

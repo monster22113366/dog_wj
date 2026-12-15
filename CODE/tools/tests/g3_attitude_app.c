@@ -20,8 +20,16 @@ void rt_enter_critical(void){}
 void rt_exit_critical(void){}
 void app_motor_attitude(uint32_t tick,bool ready){assert(HAL_GetTick()-tick<1000);motion_permission=ready;}
 
+static void mount_axes_test(void){
+ for(int axis=0;axis<3;axis++)for(int sign=-1;sign<=1;sign+=2){
+  float raw[3]={0},body[3];raw[axis]=sign;transform(attitude_config.mount_axes,body,raw);
+  for(int k=0;k<3;k++)assert(body[k]==raw[k]);
+ }
+ assert(!attitude_config.mount_verified);
+ puts("PASS MC02 mount identity maps both signs of every accel/gyro axis, hardware unverified");
+}
 int main(void)
-{
+{mount_axes_test();
     assert(app_attitude_register(mock_start, mock_poll, bmi088_stats, app_motor_attitude,
                                  HAL_GetTick, dwt_get_cycles, SystemCoreClock));
     assert(app_attitude_read(NULL, sizeof(app_attitude_snapshot_t)) == -EINVAL);

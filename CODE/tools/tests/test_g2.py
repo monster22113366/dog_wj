@@ -15,6 +15,7 @@ from protocol import SchemaDecoder
 
 def compile_run(output, sources, includes, *arguments, defines=()):
     command = [os.environ.get('CC', 'cc'), '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', *defines]
+    includes=[*includes,ROOT/'USER/Component/control_core/include']
     for path in includes:
         command += ['-I', path]
     subprocess.run([*command, *sources, '-lm', '-o', output], check=True)

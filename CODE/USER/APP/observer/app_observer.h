@@ -3,10 +3,10 @@
 
 #include <stdint.h>
 #include "app_motor.h"
+#include "../control/app_control.h"
 #include "app_attitude.h"
 #include "app_remote.h"
 #include "rtt_transport.h"
-#include "../network/network_snapshot.h"
 
 typedef struct {
     uint32_t started;
@@ -55,15 +55,11 @@ struct observer {
 extern app_motor_observation_t app_motor_observation;
 extern app_attitude_snapshot_t app_attitude_o01;
 extern app_remote_snapshot_t app_remote_o01;
-extern app_network_snapshot_t app_network_o01;
 extern volatile app_runtime_stats_t app_runtime_stats;
 
-bool app_observer_register(int (*motor_read)(void *, size_t), int (*attitude_read)(void *, size_t),
+bool app_observer_register(int (*control_read)(void*,size_t),int (*motor_read)(void *, size_t), int (*attitude_read)(void *, size_t),
                            int (*remote_read)(void *, size_t), rtt_transport_stats_t (*transport_stats)(void),
                            void (*telemetry_advance)(uint32_t, uint16_t, uint32_t),
-#ifdef G4_NETWORK
-                           int (*network_read)(void *, size_t),
-#endif
 #ifdef G1_SELF_TEST
                            size_t (*transport_read)(uint8_t *, size_t),
 #endif

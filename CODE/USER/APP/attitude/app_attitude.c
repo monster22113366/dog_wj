@@ -118,6 +118,18 @@ static void process(attitude_manager_t *s, const bmi088_sample_t *sample, uint32
         o->gyro_valid=!sample->saturated;
         ++o->gyro_samples;
     } else {
+        /* DRDY 序号按传感器递增。先去重，再发布或参与初始化。
+         * 短间隔同时检查 DWT 边沿，长间隔允许 DWT 多次回绕。 */
+        uint32_t advance=sample->sequence-s->accel_sequence;
+        uint32_t ms=sample->ms-o->accel_ms;
+        uint32_t cycles=sample->cycles-s->accel_cycles;
+        if (o->accel_samples && (!advance || advance>=0x80000000U ||
+                              ms>=0x80000000U ||
+                              (ms<=SAMPLE_MAX_MS && (!cycles || cycles>=0x80000000U)))) {
+            ++s->accel_discarded;
+            return;
+        }
+        s->accel_sequence=sample->sequence;
         memcpy(o->raw_accel,sample->value,sizeof(o->raw_accel));
         transform(s->config->mount_axes,o->accel,sample->value);
         s->accel_cycles=sample->cycles;
@@ -126,7 +138,7 @@ static void process(attitude_manager_t *s, const bmi088_sample_t *sample, uint32
         o->accel_ms=sample->ms;
         s->accel_saturated=sample->saturated;
         o->accel_valid=!sample->saturated;
-        ++o->accel_samples;
+        if (o->accel_samples != UINT32_MAX) ++o->accel_samples;
     }
     if (sample->saturated) {
         s->filter.valid=false;

@@ -175,7 +175,7 @@ def capture(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--name',required=True)
-    parser.add_argument('--elf', type=Path, default=ROOT/'build/Debug/dog_wj.elf')
+    parser.add_argument('--elf', type=Path, default=ROOT/'build/class-Debug/dog_wj.elf')
     parser.add_argument('--schema', type=Path, help='default: telemetry/schema.json beside ELF')
     parser.add_argument('--output', type=Path, default=ROOT/'build/captures')
     parser.add_argument('--openocd', default='openocd')

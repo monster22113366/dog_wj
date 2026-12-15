@@ -155,6 +155,7 @@ int main(void)
     decoded.failsafe=false; decoded.ch[1]=1030;
     for (unsigned i=0;i<3;++i) remote_decode(&state,&remote_config,&decoded,110+i);
     assert(!state.estop && state.valid && state.vx_ref==0);
+    for(int j=-1;j<=1;j++){decoded.ch[0]=1024-671*j;decoded.ch[1]=decoded.ch[2]=1024+671*j;remote_decode(&state,&remote_config,&decoded,114+j);assert(state.height_axis==j && state.yaw_axis==j && state.vx_ref==.5f*j);}
     assert(app_remote_register(sbus_uart_read, sbus_uart_stats, motor_permission, HAL_GetTick));
     assert(sbus_uart_register(app_remote_notify));
     app_remote_snapshot_t snapshot;

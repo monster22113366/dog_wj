@@ -65,9 +65,51 @@
       "ch14",
       "ch15",
       "ch16"
+    ],
+    "leg": [
+      "FR",
+      "RR",
+      "RL",
+      "FL"
+    ],
+    "wrench": [
+      "Fx",
+      "Fy",
+      "Fz",
+      "Mx",
+      "My",
+      "Mz"
+    ],
+    "stage": [
+      "snapshot",
+      "fk",
+      "contact",
+      "kf",
+      "l1",
+      "l2",
+      "l3"
+    ],
+    "cov6": [
+      "px",
+      "py",
+      "pz",
+      "vx",
+      "vy",
+      "vz"
+    ],
+    "axis3": [
+      "roll",
+      "hip",
+      "knee"
+    ],
+    "source_clock": [
+      "gyro",
+      "oldest_joint",
+      "oldest_feedback",
+      "oldest_submission"
     ]
   },
-  "notes": "O01 V1 at 100 Hz owner. G3 separates bus and control sample domains and adds attitude and remote observability.",
+  "notes": "O01 V1, 100 Hz observer. Control diagnostics use source snapshots from g2ctrl. Bus submission, feedback and algorithm requests have independent times.",
   "enums": {
     "dwt": {
       "0": "UNINITIALIZED",
@@ -464,7 +506,7 @@
           "axes": [],
           "enabled": true,
           "unit": "id",
-          "meaning": "Output mode 0–3",
+          "meaning": "Output mode 0\u20133",
           "source": "app_motor_observation.mode"
         },
         {
@@ -500,7 +542,7 @@
           "axes": [],
           "enabled": true,
           "unit": "joint mask",
-          "meaning": "Target constrained by single-axis or coupled soft travel",
+          "meaning": "Outward torque vetoed at single-axis or coupled soft travel",
           "source": "app_motor_observation.clipped"
         },
         {
@@ -509,7 +551,7 @@
           "axes": [],
           "enabled": true,
           "unit": "joint mask",
-          "meaning": "PD request limited before conversion to rotor torque",
+          "meaning": "Torque request limited before conversion to rotor torque",
           "source": "app_motor_observation.limited"
         },
         {
@@ -595,26 +637,26 @@
           "source": "app_motor_observation.joint_torque[]"
         },
         {
-          "name": "target",
-          "type": "f32",
-          "axes": [
-            "joint"
-          ],
-          "enabled": true,
-          "unit": "rad",
-          "meaning": "Applied joint target",
-          "source": "app_motor_observation.target[]"
-        },
-        {
-          "name": "pd_tau",
+          "name": "submitted_tau",
           "type": "f32",
           "axes": [
             "joint"
           ],
           "enabled": true,
           "unit": "N m",
-          "meaning": "Joint PD request before limit",
-          "source": "app_motor_observation.pd_tau[]"
+          "meaning": "Last accepted DMA torque in joint coordinates",
+          "source": "app_motor_observation.submitted_tau[]"
+        },
+        {
+          "name": "requested_tau",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "N m",
+          "meaning": "Motor input torque before hard limit",
+          "source": "app_motor_observation.requested_tau[]"
         },
         {
           "name": "rotor_command",
@@ -1630,353 +1672,437 @@
     },
     {
       "id": 8,
-      "name": "network",
+      "name": "control",
       "hz": 10,
-      "enabled": true,
       "owner": "cycle_end",
+      "enabled": true,
       "when": null,
       "headers": [
         "app_observer.h"
       ],
       "fields": [
         {
-          "name": "usb_connected",
-          "type": "u8",
-          "axes": [],
-          "enabled": true,
-          "unit": "bool",
-          "meaning": "USB bus connected indication",
-          "source": "app_network_o01.usb_connected"
-        },
-        {
-          "name": "usb_configured",
-          "type": "u8",
-          "axes": [],
-          "enabled": true,
-          "unit": "bool",
-          "meaning": "USB device configured",
-          "source": "app_network_o01.usb_configured"
-        },
-        {
-          "name": "link_up",
-          "type": "u8",
-          "axes": [],
-          "enabled": true,
-          "unit": "bool",
-          "meaning": "ECM data link usable",
-          "source": "app_network_o01.link_up"
-        },
-        {
-          "name": "usb_disconnect_count",
+          "name": "mode",
           "type": "u32",
           "axes": [],
           "enabled": true,
-          "unit": "count",
-          "meaning": "Completed USB link loss episodes",
-          "source": "app_network_o01.usb_disconnect_count"
+          "unit": "1",
+          "meaning": "dw_ctrl v1 mode",
+          "source": "app_control_o01.mode"
         },
         {
-          "name": "usb_generation",
+          "name": "stage",
           "type": "u32",
           "axes": [],
           "enabled": true,
-          "unit": "count",
-          "meaning": "ECM link generation since boot",
-          "source": "app_network_o01.usb_generation"
+          "unit": "1",
+          "meaning": "dw_ctrl v1 stage",
+          "source": "app_control_o01.stage"
         },
         {
-          "name": "usb_last_loss",
+          "name": "health",
           "type": "u32",
           "axes": [],
           "enabled": true,
-          "unit": "enum",
-          "meaning": "Last USB link loss reason",
-          "source": "app_network_o01.usb_last_loss"
+          "unit": "1",
+          "meaning": "dw_ctrl v1 health",
+          "source": "app_control_o01.health"
         },
         {
-          "name": "usb_last_loss_ms",
+          "name": "reason",
           "type": "u32",
           "axes": [],
           "enabled": true,
-          "unit": "ms",
-          "meaning": "Last USB link loss RT Tick",
-          "source": "app_network_o01.usb_last_loss_ms"
+          "unit": "1",
+          "meaning": "dw_ctrl v1 reason",
+          "source": "app_control_o01.reason"
         },
         {
-          "name": "udp_rx_count",
+          "name": "dt_us",
           "type": "u32",
           "axes": [],
           "enabled": true,
-          "unit": "count",
-          "meaning": "UDP datagrams from configured peer",
-          "source": "app_network_o01.udp_rx_count"
+          "unit": "us",
+          "meaning": "dw_ctrl v1 dt_us",
+          "source": "app_control_o01.dt_us"
         },
         {
-          "name": "udp_tx_count",
+          "name": "cycles",
+          "type": "u32",
+          "axes": [
+            "stage"
+          ],
+          "enabled": true,
+          "unit": "cycles",
+          "meaning": "dw_ctrl v1 cycles",
+          "source": "app_control_o01.cycles[]"
+        },
+        {
+          "name": "pos",
+          "type": "f32",
+          "axes": [
+            "xyz"
+          ],
+          "enabled": true,
+          "unit": "m",
+          "meaning": "dw_ctrl v1 pos",
+          "source": "app_control_o01.pos[]"
+        },
+        {
+          "name": "vel",
+          "type": "f32",
+          "axes": [
+            "xyz"
+          ],
+          "enabled": true,
+          "unit": "m/s",
+          "meaning": "dw_ctrl v1 vel",
+          "source": "app_control_o01.vel[]"
+        },
+        {
+          "name": "height",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "m",
+          "meaning": "dw_ctrl v1 height",
+          "source": "app_control_o01.height"
+        },
+        {
+          "name": "height_ref",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "m",
+          "meaning": "dw_ctrl v1 height_ref",
+          "source": "app_control_o01.height_ref"
+        },
+        {
+          "name": "yaw",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "rad/s",
+          "meaning": "dw_ctrl v1 yaw",
+          "source": "app_control_o01.yaw"
+        },
+        {
+          "name": "vx",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "m/s",
+          "meaning": "dw_ctrl v1 vx",
+          "source": "app_control_o01.vx"
+        },
+        {
+          "name": "target_height",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "m",
+          "meaning": "dw_ctrl v1 target_height",
+          "source": "app_control_o01.target_height"
+        },
+        {
+          "name": "target_yaw_rate",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "rad/s",
+          "meaning": "dw_ctrl v1 target_yaw_rate",
+          "source": "app_control_o01.target_yaw_rate"
+        },
+        {
+          "name": "tick",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "identity",
+          "meaning": "Algorithm snapshot identity",
+          "source": "app_control_o01.tick"
+        },
+        {
+          "name": "now_us",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "identity",
+          "meaning": "Algorithm snapshot identity",
+          "source": "app_control_o01.now_us"
+        },
+        {
+          "name": "epoch",
           "type": "u32",
           "axes": [],
           "enabled": true,
-          "unit": "count",
-          "meaning": "STATE submitted to USB engine",
-          "source": "app_network_o01.udp_tx_count"
+          "unit": "identity",
+          "meaning": "Algorithm snapshot identity",
+          "source": "app_control_o01.epoch"
         },
         {
-          "name": "udp_tx_drop",
+          "name": "valid_stages",
           "type": "u32",
           "axes": [],
           "enabled": true,
-          "unit": "count",
-          "meaning": "STATE dropped due to unresolved ARP or backpressure",
-          "source": "app_network_o01.udp_tx_drop"
-        },
-        {
-          "name": "target_accept_count",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "count",
-          "meaning": "TARGET accepted by Motor interface",
-          "source": "app_network_o01.target_accept_count"
-        },
-        {
-          "name": "target_reject_count",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "count",
-          "meaning": "TARGET rejected",
-          "source": "app_network_o01.target_reject_count"
-        },
-        {
-          "name": "last_reject",
-          "type": "u8",
-          "axes": [],
-          "enabled": true,
-          "unit": "enum",
-          "meaning": "Last TARGET rejection reason",
-          "source": "app_network_o01.last_reject"
-        },
-        {
-          "name": "target_timeout_count",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "count",
-          "meaning": "Network command lease expirations",
-          "source": "app_network_o01.target_timeout_count"
-        },
-        {
-          "name": "last_target_age_ms",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "ms",
-          "meaning": "Current session command age or UINT32_MAX",
-          "source": "app_network_o01.last_target_age_ms"
-        },
-        {
-          "name": "host_session_id",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "id",
-          "meaning": "Bound session or zero",
-          "source": "app_network_o01.host_session_id"
-        },
-        {
-          "name": "ack_target_seq",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "seq",
-          "meaning": "Last accepted sequence in bound session",
-          "source": "app_network_o01.ack_target_seq"
-        },
-        {
-          "name": "network_enabled",
-          "type": "u8",
-          "axes": [],
-          "enabled": true,
-          "unit": "bool",
-          "meaning": "Network authorization held",
-          "source": "app_network_o01.network_enabled"
-        },
-        {
-          "name": "network_stop_count",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "count",
-          "meaning": "Network authority stop events",
-          "source": "app_network_o01.network_stop_count"
-        },
-        {
-          "name": "last_stop_reason",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "enum",
-          "meaning": "Last network authority stop reason",
-          "source": "app_network_o01.last_stop_reason"
-        },
-        {
-          "name": "last_stop_time_ms",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "ms",
-          "meaning": "Last network authority stop RT Tick",
-          "source": "app_network_o01.last_stop_time_ms"
-        },
-        {
-          "name": "last_stop_epoch",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "count",
-          "meaning": "Motor STOP epoch after release",
-          "source": "app_network_o01.last_stop_epoch"
-        },
-        {
-          "name": "retired_session_id",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "id",
-          "meaning": "Most recently retired host session",
-          "source": "app_network_o01.retired_session_id"
-        },
-        {
-          "name": "startup_failed",
-          "type": "u8",
-          "axes": [],
-          "enabled": true,
-          "unit": "bool",
-          "meaning": "Local USBD or network start failed",
-          "source": "app_network_o01.startup_failed"
-        },
-        {
-          "name": "mcu_mode",
-          "type": "u8",
-          "axes": [],
-          "enabled": true,
-          "unit": "enum",
-          "meaning": "UDP mode derived from published Motor state",
-          "source": "app_network_o01.mcu_mode"
+          "unit": "identity",
+          "meaning": "Algorithm snapshot identity",
+          "source": "app_control_o01.valid_stages"
         }
       ]
     },
     {
       "id": 9,
-      "name": "motor_trajectory",
-      "hz": 25,
-      "enabled": true,
+      "name": "feet",
+      "hz": 10,
       "owner": "cycle_end",
+      "enabled": true,
       "when": null,
       "headers": [
-        "app_motor.h"
+        "app_observer.h"
       ],
       "fields": [
         {
-          "name": "kind",
-          "type": "u8",
-          "axes": [],
-          "enabled": true,
-          "unit": "enum",
-          "meaning": "Motor trajectory kind",
-          "source": "app_motor_observation.trajectory.kind"
-        },
-        {
-          "name": "done",
-          "type": "u8",
-          "axes": [],
-          "enabled": true,
-          "unit": "bool",
-          "meaning": "Final pose and speed dwell satisfied",
-          "source": "app_motor_observation.trajectory.done"
-        },
-        {
-          "name": "start_ms",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "ms",
-          "meaning": "Trajectory start RT Tick",
-          "source": "app_motor_observation.trajectory.start_ms"
-        },
-        {
-          "name": "duration_ms",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "ms",
-          "meaning": "Quintic duration",
-          "source": "app_motor_observation.trajectory.duration_ms"
-        },
-        {
-          "name": "settled_ms",
-          "type": "u32",
-          "axes": [],
-          "enabled": true,
-          "unit": "ms",
-          "meaning": "Current uninterrupted dwell",
-          "source": "app_motor_observation.trajectory.settled_ms"
-        },
-        {
-          "name": "progress",
+          "name": "touch",
           "type": "f32",
-          "axes": [],
+          "axes": [
+            "leg"
+          ],
           "enabled": true,
-          "unit": "ratio",
-          "meaning": "Quintic normalized time",
-          "source": "app_motor_observation.trajectory.progress"
+          "unit": "1",
+          "meaning": "dw_ctrl v1 touch",
+          "source": "app_control_o01.touch[]"
         },
         {
-          "name": "arrived",
-          "type": "u16",
-          "axes": [],
+          "name": "load",
+          "type": "f32",
+          "axes": [
+            "leg"
+          ],
           "enabled": true,
-          "unit": "mask",
-          "meaning": "Joint reference and feedback at final target",
-          "source": "app_motor_observation.trajectory.arrived"
+          "unit": "1",
+          "meaning": "dw_ctrl v1 load",
+          "source": "app_control_o01.load[]"
+        },
+        {
+          "name": "stationary",
+          "type": "f32",
+          "axes": [
+            "leg"
+          ],
+          "enabled": true,
+          "unit": "1",
+          "meaning": "dw_ctrl v1 stationary",
+          "source": "app_control_o01.stationary[]"
+        },
+        {
+          "name": "phase",
+          "type": "u32",
+          "axes": [
+            "leg"
+          ],
+          "enabled": true,
+          "unit": "1",
+          "meaning": "dw_ctrl v1 phase",
+          "source": "app_control_o01.phase[]"
+        },
+        {
+          "name": "contact_bits",
+          "type": "u32",
+          "axes": [
+            "leg"
+          ],
+          "enabled": true,
+          "unit": "bits",
+          "meaning": "dw_ctrl v1 contact_bits",
+          "source": "app_control_o01.contact_bits[]"
         },
         {
           "name": "goal",
           "type": "f32",
           "axes": [
-            "joint"
+            "leg",
+            "xyz"
           ],
           "enabled": true,
-          "unit": "rad",
-          "meaning": "Latched final joint angles",
-          "source": "app_motor_observation.trajectory.goal[]"
+          "unit": "m",
+          "meaning": "dw_ctrl v1 goal",
+          "source": "app_control_o01.goal[][]"
         },
         {
-          "name": "interpolated",
+          "name": "cadence",
           "type": "f32",
-          "axes": [
-            "joint"
-          ],
+          "axes": [],
           "enabled": true,
-          "unit": "rad",
-          "meaning": "Unconstrained quintic joint references",
-          "source": "app_motor_observation.trajectory.interpolated[]"
+          "unit": "Hz",
+          "meaning": "dw_ctrl v1 cadence",
+          "source": "app_control_o01.cadence"
         },
         {
-          "name": "velocity",
+          "name": "duty",
           "type": "f32",
-          "axes": [
-            "joint"
-          ],
+          "axes": [],
           "enabled": true,
-          "unit": "rad/s",
-          "meaning": "Rate limited reference velocity",
-          "source": "app_motor_observation.trajectory.velocity[]"
+          "unit": "1",
+          "meaning": "dw_ctrl v1 duty",
+          "source": "app_control_o01.duty"
+        },
+        {
+          "name": "clearance",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "m",
+          "meaning": "dw_ctrl v1 clearance",
+          "source": "app_control_o01.clearance"
+        },
+        {
+          "name": "tick",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "identity",
+          "meaning": "Algorithm snapshot identity",
+          "source": "app_control_o01.tick"
+        },
+        {
+          "name": "now_us",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "identity",
+          "meaning": "Algorithm snapshot identity",
+          "source": "app_control_o01.now_us"
+        },
+        {
+          "name": "epoch",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "identity",
+          "meaning": "Algorithm snapshot identity",
+          "source": "app_control_o01.epoch"
+        },
+        {
+          "name": "valid_stages",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "identity",
+          "meaning": "Algorithm snapshot identity",
+          "source": "app_control_o01.valid_stages"
         }
       ]
     },
     {
       "id": 10,
+      "name": "allocation",
+      "hz": 10,
+      "owner": "cycle_end",
+      "enabled": true,
+      "when": null,
+      "headers": [
+        "app_observer.h"
+      ],
+      "fields": [
+        {
+          "name": "sweeps",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "1",
+          "meaning": "dw_ctrl v1 sweeps",
+          "source": "app_control_o01.sweeps"
+        },
+        {
+          "name": "qp_status",
+          "type": "i32",
+          "axes": [],
+          "enabled": true,
+          "unit": "1",
+          "meaning": "dw_ctrl v1 qp_status",
+          "source": "app_control_o01.qp_status"
+        },
+        {
+          "name": "gap",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "1",
+          "meaning": "dw_ctrl v1 gap",
+          "source": "app_control_o01.gap"
+        },
+        {
+          "name": "violation",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "1",
+          "meaning": "dw_ctrl v1 violation",
+          "source": "app_control_o01.violation"
+        },
+        {
+          "name": "residual",
+          "type": "f32",
+          "axes": [
+            "wrench"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "dw_ctrl v1 residual",
+          "source": "app_control_o01.residual[]"
+        },
+        {
+          "name": "request",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "Nm",
+          "meaning": "dw_ctrl v1 request",
+          "source": "app_control_o01.request[]"
+        },
+        {
+          "name": "tick",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "identity",
+          "meaning": "Algorithm snapshot identity",
+          "source": "app_control_o01.tick"
+        },
+        {
+          "name": "now_us",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "identity",
+          "meaning": "Algorithm snapshot identity",
+          "source": "app_control_o01.now_us"
+        },
+        {
+          "name": "epoch",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "identity",
+          "meaning": "Algorithm snapshot identity",
+          "source": "app_control_o01.epoch"
+        },
+        {
+          "name": "valid_stages",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "identity",
+          "meaning": "Algorithm snapshot identity",
+          "source": "app_control_o01.valid_stages"
+        }
+      ]
+    },
+    {
+      "id": 11,
       "name": "motor_calibration",
       "hz": 5,
       "enabled": true,
@@ -2072,7 +2198,7 @@
       ]
     },
     {
-      "id": 11,
+      "id": 12,
       "name": "motor_foc_entry",
       "hz": 25,
       "enabled": true,
@@ -2237,78 +2363,610 @@
       ]
     },
     {
-      "id": 12,
-      "name": "network_boot",
-      "hz": 5,
+      "id": 13,
+      "name": "estimate_diag",
       "enabled": true,
+      "hz": 5,
       "owner": "cycle_end",
-      "when": null,
       "headers": [
         "app_observer.h"
       ],
+      "when": null,
       "fields": [
         {
-          "name": "id",
+          "name": "tick",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.tick"
+        },
+        {
+          "name": "now_us",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.now_us"
+        },
+        {
+          "name": "epoch",
           "type": "u32",
           "axes": [],
           "enabled": true,
-          "unit": "id",
-          "meaning": "Nonzero V2 boot ID once ready",
-          "source": "app_network_o01.boot_id"
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.epoch"
         },
         {
-          "name": "source",
-          "type": "u8",
-          "axes": [],
-          "enabled": true,
-          "unit": "enum",
-          "meaning": "1 is STM32 RNG",
-          "source": "app_network_o01.boot_source"
-        },
-        {
-          "name": "status",
-          "type": "u8",
-          "axes": [],
-          "enabled": true,
-          "unit": "enum",
-          "meaning": "Boot ID acquisition status",
-          "source": "app_network_o01.boot_status"
-        },
-        {
-          "name": "last_error",
-          "type": "u8",
-          "axes": [],
-          "enabled": true,
-          "unit": "enum",
-          "meaning": "Last boot ID acquisition error",
-          "source": "app_network_o01.boot_error"
-        },
-        {
-          "name": "restarts",
+          "name": "valid_stages",
           "type": "u32",
           "axes": [],
           "enabled": true,
-          "unit": "count",
-          "meaning": "RNG peripheral restarts after initial enable",
-          "source": "app_network_o01.boot_restarts"
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.valid_stages"
         },
         {
-          "name": "usb_start_failed",
-          "type": "u8",
+          "name": "diag_innovation",
+          "type": "f32",
+          "axes": [
+            "xyz"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.innovation[]"
+        },
+        {
+          "name": "diag_covariance",
+          "type": "f32",
+          "axes": [
+            "cov6"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.covariance[]"
+        },
+        {
+          "name": "diag_observations",
+          "type": "u32",
           "axes": [],
           "enabled": true,
-          "unit": "bool",
-          "meaning": "USB or transport initialization failed",
-          "source": "app_network_o01.startup_failed"
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.observations"
         },
         {
-          "name": "last_target_reject",
-          "type": "u8",
+          "name": "diag_reacquiring",
+          "type": "u32",
           "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.reacquiring"
+        },
+        {
+          "name": "diag_ik_residual",
+          "type": "f32",
+          "axes": [
+            "leg"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.ik_residual[]"
+        },
+        {
+          "name": "diag_ik_velocity_residual",
+          "type": "f32",
+          "axes": [
+            "leg"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.ik_velocity_residual[]"
+        },
+        {
+          "name": "diag_ik_status",
+          "type": "u32",
+          "axes": [
+            "leg"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.ik_status[]"
+        },
+        {
+          "name": "ik_velocity_status",
+          "type": "u32",
+          "axes": [
+            "leg"
+          ],
           "enabled": true,
           "unit": "enum",
-          "meaning": "Last UDP V2 target rejection",
-          "source": "app_network_o01.last_reject"
+          "meaning": "1 residual within velocity noise, 2 approximate constrained velocity",
+          "source": "app_control_o01.diag.ik_velocity_status[]"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "wrench_diag",
+      "enabled": true,
+      "hz": 5,
+      "owner": "cycle_end",
+      "headers": [
+        "app_observer.h"
+      ],
+      "when": null,
+      "fields": [
+        {
+          "name": "tick",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.tick"
+        },
+        {
+          "name": "now_us",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.now_us"
+        },
+        {
+          "name": "epoch",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.epoch"
+        },
+        {
+          "name": "valid_stages",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.valid_stages"
+        },
+        {
+          "name": "diag_desired_wrench",
+          "type": "f32",
+          "axes": [
+            "wrench"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.desired_wrench[]"
+        },
+        {
+          "name": "diag_allocated_wrench",
+          "type": "f32",
+          "axes": [
+            "wrench"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.allocated_wrench[]"
+        },
+        {
+          "name": "diag_force_w",
+          "type": "f32",
+          "axes": [
+            "leg",
+            "xyz"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.force_W[][]"
+        },
+        {
+          "name": "diag_support_ratio",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.support_ratio"
+        },
+        {
+          "name": "diag_support_outage",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.support_outage"
+        },
+        {
+          "name": "diag_transfer",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.transfer"
+        },
+        {
+          "name": "diag_recovery",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.recovery"
+        },
+        {
+          "name": "diag_retries",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.retries"
+        },
+        {
+          "name": "diag_explore_candidate",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.explore_candidate"
+        },
+        {
+          "name": "diag_explore_verified",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.explore_verified"
+        },
+        {
+          "name": "diag_explore_mode",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.explore_mode"
+        },
+        {
+          "name": "diag_explore_evidence",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.explore_evidence"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "foot_actual",
+      "enabled": true,
+      "hz": 5,
+      "owner": "cycle_end",
+      "headers": [
+        "app_observer.h"
+      ],
+      "when": null,
+      "fields": [
+        {
+          "name": "tick",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.tick"
+        },
+        {
+          "name": "now_us",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.now_us"
+        },
+        {
+          "name": "epoch",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.epoch"
+        },
+        {
+          "name": "valid_stages",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.valid_stages"
+        },
+        {
+          "name": "diag_foot_b",
+          "type": "f32",
+          "axes": [
+            "leg",
+            "xyz"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.diag.foot_B[][]"
+        },
+        {
+          "name": "peak_cycles",
+          "type": "u32",
+          "axes": [
+            "stage"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.peak_cycles[]"
+        },
+        {
+          "name": "runs",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Same algorithm tick, source sample times remain independent",
+          "source": "app_control_o01.runs"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "torque_snapshot",
+      "enabled": true,
+      "hz": 5,
+      "owner": "cycle_end",
+      "headers": [
+        "app_observer.h"
+      ],
+      "when": null,
+      "fields": [
+        {
+          "name": "tick",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Snapshot read on algorithm tick, source sample times independent",
+          "source": "app_control_o01.tick"
+        },
+        {
+          "name": "epoch",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Snapshot read on algorithm tick, source sample times independent",
+          "source": "app_control_o01.epoch"
+        },
+        {
+          "name": "sample_ms",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Snapshot read on algorithm tick, source sample times independent",
+          "source": "app_control_o01.sample_ms"
+        },
+        {
+          "name": "submitted_epoch",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Snapshot read on algorithm tick, source sample times independent",
+          "source": "app_control_o01.submitted_epoch"
+        },
+        {
+          "name": "sample_valid",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Snapshot read on algorithm tick, source sample times independent",
+          "source": "app_control_o01.sample_valid"
+        },
+        {
+          "name": "source_us",
+          "type": "u64",
+          "axes": [
+            "source_clock"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Snapshot read on algorithm tick, source sample times independent",
+          "source": "app_control_o01.source_us[]"
+        },
+        {
+          "name": "request",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Snapshot read on algorithm tick, source sample times independent",
+          "source": "app_control_o01.request[]"
+        },
+        {
+          "name": "submitted",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Snapshot read on algorithm tick, source sample times independent",
+          "source": "app_control_o01.submitted[]"
+        },
+        {
+          "name": "feedback",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Snapshot read on algorithm tick, source sample times independent",
+          "source": "app_control_o01.feedback[]"
+        },
+        {
+          "name": "diag_foot_w",
+          "type": "f32",
+          "axes": [
+            "leg",
+            "xyz"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Snapshot read on algorithm tick, source sample times independent",
+          "source": "app_control_o01.diag.foot_W[][]"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "handoff_guard",
+      "enabled": true,
+      "hz": 5,
+      "owner": "cycle_end",
+      "headers": [
+        "app_observer.h"
+      ],
+      "when": null,
+      "fields": [
+        {
+          "name": "tick",
+          "type": "u64",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Algorithm snapshot, see G01_A_R1 public diagnostic contract",
+          "source": "app_control_o01.tick"
+        },
+        {
+          "name": "epoch",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Algorithm snapshot, see G01_A_R1 public diagnostic contract",
+          "source": "app_control_o01.epoch"
+        },
+        {
+          "name": "diag_rise_error",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Algorithm snapshot, see G01_A_R1 public diagnostic contract",
+          "source": "app_control_o01.diag.rise_error"
+        },
+        {
+          "name": "diag_rise_load_error",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Algorithm snapshot, see G01_A_R1 public diagnostic contract",
+          "source": "app_control_o01.diag.rise_load_error"
+        },
+        {
+          "name": "diag_rise_speed",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Algorithm snapshot, see G01_A_R1 public diagnostic contract",
+          "source": "app_control_o01.diag.rise_speed"
+        },
+        {
+          "name": "diag_rise_height_error",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Algorithm snapshot, see G01_A_R1 public diagnostic contract",
+          "source": "app_control_o01.diag.rise_height_error"
+        },
+        {
+          "name": "diag_guard_distance",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Algorithm snapshot, see G01_A_R1 public diagnostic contract",
+          "source": "app_control_o01.diag.guard_distance"
+        },
+        {
+          "name": "diag_guard_arm",
+          "type": "f32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Algorithm snapshot, see G01_A_R1 public diagnostic contract",
+          "source": "app_control_o01.diag.guard_arm"
+        },
+        {
+          "name": "diag_guard_reason",
+          "type": "u32",
+          "axes": [],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Algorithm snapshot, see G01_A_R1 public diagnostic contract",
+          "source": "app_control_o01.diag.guard_reason"
+        },
+        {
+          "name": "diag_joint_ref",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Algorithm snapshot, see G01_A_R1 public diagnostic contract",
+          "source": "app_control_o01.diag.joint_ref[]"
+        },
+        {
+          "name": "diag_joint_speed_ref",
+          "type": "f32",
+          "axes": [
+            "joint"
+          ],
+          "enabled": true,
+          "unit": "SI",
+          "meaning": "Algorithm snapshot, see G01_A_R1 public diagnostic contract",
+          "source": "app_control_o01.diag.joint_speed_ref[]"
         }
       ]
     }

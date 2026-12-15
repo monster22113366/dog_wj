@@ -8,12 +8,12 @@ typedef struct {
     uint16_t channels[SBUS_CHANNELS];
     uint32_t sample_ms, age_ms, good, lost_frames, failsafe_frames, bad;
     uint32_t bytes, idle, half, full, uart_errors, overwritten;
-    float vx_ref;
+    float vx_ref,height_axis,yaw_axis;
     uint8_t mode, valid, connected, estop, lost, failsafe, verified;
 } app_remote_snapshot_t;
 
 typedef struct {
-    uint8_t mode_channel, estop_channel, speed_channel;
+    uint8_t mode_channel, estop_channel, speed_channel,height_channel,yaw_channel;
     uint16_t low, center, high, mode_low, mode_high, estop_on, estop_off;
     uint16_t timeout_ms;
     uint8_t stable_frames;
@@ -25,7 +25,7 @@ typedef struct {
 typedef struct {
     uint16_t channels[SBUS_CHANNELS];
     uint32_t stamp, any_ms, valid_frames, lost_frames, failsafe_frames;
-    float vx_ref;
+    float vx_ref,height_axis,yaw_axis;
     uint8_t mode, candidate, stable;
     bool connected, valid, lost, failsafe, estop, verified;
 } remote_state_t;

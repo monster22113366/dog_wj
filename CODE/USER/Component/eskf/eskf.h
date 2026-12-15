@@ -15,6 +15,7 @@ typedef struct {
     uint32_t accepted, rejected;
     eskf_update_t update;
     bool valid;
+    uint16_t quiet_100us;  // low angular rate, not a stationarity measurement
     eskf_config_t config;
 } eskf_t;
 

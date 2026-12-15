@@ -2,9 +2,7 @@
 #include <setjmp.h>
 #include <stdio.h>
 
-#ifndef G4_PRODUCTION_FIXTURE
 #define G2_SELF_TEST 1
-#endif
 #include "app_motor.c"
 
 typedef struct {
@@ -19,9 +17,6 @@ typedef struct {
 static fake_bus_t ports[MOTOR_BUSES];
 static uint32_t tick, cycles;
 static rt_base_t irq;
-#ifdef G4_TEST_FIXTURE
-static bool usb_loss_race;
-#endif
 static bool race, attitude_race, mailbox, bump, enqueued, one_cycle, one_bus_pass;
 static jmp_buf published_once;
 static jmp_buf bus_once;
@@ -57,12 +52,6 @@ rt_base_t rt_hw_interrupt_disable(void)
         attitude_race=false;
         app_motor_attitude(tick,false);
     }
-#ifdef G4_TEST_FIXTURE
-    if (usb_loss_race) {
-        usb_loss_race = false;
-        app_motor_network_link(0);
-    }
-#endif
     rt_base_t old=irq;irq=1;return old;
 }
 void rt_hw_interrupt_enable(rt_base_t level) { irq=level; }
@@ -133,7 +122,7 @@ bool g2_test_protocol(void) { return true; }
 static bool app_motor_target(motor_mode_t mode, const float *q, uint32_t reference_age_ms, bool enable)
 {
     app_motor_request_t r = { .mode=mode, .enable=enable, .reference_age_ms=reference_age_ms };
-    if (q) memcpy(r.q, q, sizeof(r.q));
+    if (q) memcpy(r.tau, q, sizeof(r.tau));
     return app_motor_write(&r, sizeof(r)) == (int)sizeof(r);
 }
 
@@ -145,12 +134,12 @@ void g2_test_poll(void)
     enqueued=app_motor_target(MOTOR_STAND,q,40,true);
 }
 
-#define J(bus_,id_,sign_,cap_) {.bus=bus_,.id=id_,.sign=sign_,.ratio=38.0f/3.0f,.kp=10,.kd=1, \
- .torque_limit=cap_,.speed_limit=3,.target_rate=2,.angle={-.5f,.6f,-.6f,.7f}}
+#define J(bus_,id_,sign_,cap_) {.bus=bus_,.id=id_,.sign=sign_,.ratio=38.0f/3.0f,\
+ .torque_limit=cap_,.speed_limit=3,.angle={-.5f,.6f,-.6f,.7f}}
 #define LEG {1,1,{-.5f,.4f,-.7f,.5f}}
 static const motor_profile_t fixture_profile={
     .rs485_verified=true,.control_verified=true,.feedback_age_ms=6,.stable_ms=10,
-    .fold_timeout_ms=30,.crouch_ms=100,.foc_enter_ms=40,.fold_speed=.05f,.fold_motion=.02f,
+    .fold_timeout_ms=30,.foc_enter_ms=40,.fold_speed=.05f,.fold_motion=.02f,
     .driver_max_c=80,.winding_max_c=105,.voltage_min=25,.voltage_max=55,
     .joint={J(0,0,1,.098f),J(0,1,1,.3f),J(0,2,1,.3f),J(0,3,1,.3f),J(0,4,1,.3f),J(0,5,1,.3f),
             J(1,0,-1,.3f),J(1,1,1,.3f),J(1,2,1,.3f),J(1,3,1,.3f),J(1,4,1,.3f),J(1,5,1,.3f)},
@@ -310,16 +299,17 @@ static void attitude_stop_tests(void)
     app_motor_remote(0,tick,true,false);
     cycle();
     im6014_feedback_t running={.mode=IM6014_FOC,.voltage=48,.driver_c=20,.winding_c=20};
-    for (unsigned elapsed=0;elapsed<=fixture_profile.crouch_ms;elapsed+=MOTOR_PERIOD_MS) {
+    for (unsigned elapsed=0;elapsed<=100;elapsed+=MOTOR_PERIOD_MS) {
         tick+=MOTOR_PERIOD_MS;
         app_motor_attitude(tick,true);
         app_motor_remote(0,tick,true,false);
         for (unsigned i=0;i<MOTOR_COUNT;++i) {
             motor_feedback_update(&motor.manager.feedback[i],&running,tick,false,&fixture_profile,i);
         }
+        assert(app_motor_target(MOTOR_CROUCH,NULL,0,false));
         cycle();
     }
-    assert(motor.manager.published.state==MOTOR_HOLD_FOLD && motor.manager.published.crouch_needs_attitude);
+    assert(motor.manager.published.state==MOTOR_CROUCHING && motor.manager.published.crouch_needs_attitude);
     app_motor_attitude(tick,false);
     bus_pass();
     assert_stop(&ports[0]);

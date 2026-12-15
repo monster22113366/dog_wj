@@ -6,11 +6,19 @@
 
 /* 参考 ET07/RF207S，SC 为档位开关，CH2 为自回中输入。 */
 static const remote_config_t remote_config = {
-    .mode_channel=4, .estop_channel=8, .speed_channel=1,
+    .mode_channel=4, .estop_channel=8, .speed_channel=1,.height_channel=2,.yaw_channel=0,
     .low=353, .center=1024, .high=1695, .mode_low=700, .mode_high=1350,
     .estop_on=1360, .estop_off=1158, .timeout_ms=100, .stable_frames=3,
     .deadband=.12f, .max_speed=.5f, .speed_sign=1, .verified=false,
 };
+
+static float axis(const remote_config_t*c,uint16_t raw,float deadband)
+{
+    float delta=(float)raw-c->center;
+    float norm=delta/(delta<0 ? (float)c->center-c->low : (float)c->high-c->center);
+    float amount=fminf(1, fabsf(norm));
+    return amount>deadband?copysignf((amount-deadband)/(1-deadband),norm):0;
+}
 
 static void remote_decode(remote_state_t *s, const remote_config_t *c, const sbus_frame_t *f, uint32_t ms)
 {
@@ -25,7 +33,7 @@ static void remote_decode(remote_state_t *s, const remote_config_t *c, const sbu
     if (f->lost || f->failsafe) {
         s->valid=false;
         s->stable=0;
-        s->vx_ref=0;
+        s->vx_ref=s->height_axis=s->yaw_axis=0;
         return;
     }
 
@@ -44,11 +52,10 @@ static void remote_decode(remote_state_t *s, const remote_config_t *c, const sbu
     s->stamp=ms;
     ++s->valid_frames;
     s->valid=s->valid || s->stable>=c->stable_frames;
-    float delta=(float)f->ch[c->speed_channel]-c->center;
-    float norm=delta/(delta<0 ? (float)c->center-c->low : (float)c->high-c->center);
-    float amount=fminf(1, fabsf(norm));
-    s->vx_ref=s->valid && !s->estop && amount>c->deadband ?
-              c->speed_sign * copysignf((amount-c->deadband)/(1-c->deadband)*c->max_speed,norm) : 0;
+    bool live=s->valid&&!s->estop;
+    s->vx_ref=live?c->max_speed*c->speed_sign*axis(c,f->ch[c->speed_channel],c->deadband):0;
+    s->height_axis=live?axis(c,f->ch[c->height_channel],0):0;
+    s->yaw_axis=live?-axis(c,f->ch[c->yaw_channel],c->deadband):0;
 }
 
 static void remote_expire(remote_state_t *s, const remote_config_t *c, uint32_t now, bool stream_error)
@@ -56,7 +63,7 @@ static void remote_expire(remote_state_t *s, const remote_config_t *c, uint32_t 
     if (stream_error || s->valid_frames==0 || now-s->stamp>c->timeout_ms) {
         s->valid=false;
         s->stable=0;
-        s->vx_ref=0;
+        s->vx_ref=s->height_axis=s->yaw_axis=0;
     }
     if (s->connected && now-s->any_ms>c->timeout_ms) s->connected=false;
 }
@@ -121,7 +128,7 @@ void app_remote_thread(void *parameter)
             .sample_ms=state->stamp, .age_ms=state->valid_frames ? now-state->stamp : UINT32_MAX,
             .good=state->valid_frames, .lost_frames=state->lost_frames,.failsafe_frames=state->failsafe_frames,
             .bad=parser->bad,.bytes=uart.bytes,.idle=uart.idle,.half=uart.half,.full=uart.full,
-            .uart_errors=uart.errors,.overwritten=uart.overwritten,.vx_ref=state->vx_ref,.mode=state->mode,
+            .uart_errors=uart.errors,.overwritten=uart.overwritten,.vx_ref=state->vx_ref,.height_axis=state->height_axis,.yaw_axis=state->yaw_axis,.mode=state->mode,
             .valid=state->valid,.connected=state->connected,.estop=state->estop,.lost=state->lost,
             .failsafe=state->failsafe,.verified=manager->config->verified,
         };

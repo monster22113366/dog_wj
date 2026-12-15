@@ -6,6 +6,9 @@
 const eskf_config_t eskf_default = { .gyro_noise = .006f, .bias_walk = .001f,
                                     .accel_noise = .045f, .adaptive = true };
 
+// Same quiet-rate window as APP initial alignment, measured by gyro time.
+enum { QUIET_100US = 3500 };
+
 static bool finite3(const float v[3])
 {
     return isfinite(v[0]) && isfinite(v[1]) && isfinite(v[2]);
@@ -113,6 +116,10 @@ bool eskf_predict(eskf_t *f, const float gyro[3], float dt)
     float rotation[3];
     for (unsigned i=0; i<3; ++i) rotation[i] = dt * (gyro[i]-f->bias[i]);
     if (dot(rotation,rotation) > 1.0f || !inject(f->q, rotation)) return false;
+    if (dot(rotation,rotation) > (.12f*dt)*(.12f*dt))
+        f->quiet_100us = 0;
+    else if (f->quiet_100us < QUIET_100US)
+        f->quiet_100us += (uint16_t)(dt*10000.f + .5f);
     float cross[3][3], F[6][6]={{0}}, next[6][6];
     skew(rotation, cross);
     for (unsigned i=0; i<3; ++i) {
@@ -191,7 +198,11 @@ eskf_update_t eskf_accel(eskf_t *f, const float accel[3])
     skew(up, H);
     f->innovation = sqrtf(dot(innovation,innovation));
     float mag_error = fabsf(n / ESKF_G - 1.0f);
-    if (f->config.adaptive && (mag_error > .35f || f->innovation > .65f)) {
+    // A large residual with uncertain tilt can be a bad initialization.
+    // Do not let this joint gate veto every subsequent gravity observation.
+    bool conflict = f->innovation > .65f && mag_error > f->config.accel_noise;
+    if (f->config.adaptive && (mag_error > .35f || (conflict &&
+        (mag_error > .15f || f->quiet_100us < QUIET_100US)))) {
         f->r_scale = 64;
         return reject(f, ESKF_REJECTED);
     }
@@ -205,13 +216,34 @@ eskf_update_t eskf_accel(eskf_t *f, const float accel[3])
 
     float l[3][3], r = f->config.accel_noise*f->config.accel_noise;
     float mag_scale = 1 + 16*mag_error*mag_error/.01f;
-    float noise = r * (f->config.adaptive ? fminf(64, mag_scale) : 1);
+    // Raw specific-force residual in g: |a/g - up|^2. A large prior P
+    // can hide a dynamic direction error in NIS, even at exactly 1 g.
+    // Quartic inflation redescends without a permanent direction veto.
+    float energy = mag_error*mag_error + (n/ESKF_G)*dot(innovation,innovation);
+    float normalized = fminf(energy/r, 100.0f);
+
+    // Average predicted variance in the two observable tilt directions.
+    // Limit the extra direction penalty to a ~2 s recapture time constant
+    // at regular 1 kHz updates. The magnitude penalty remains independent.
+    float tilt_var = .5f*(s[0][0]+s[1][1]+s[2][2]);
+    // The influence bound also applies while the initial tilt variance
+    // exceeds the sensor noise (e.g. immediately after free fall).
+    float scale = fmaxf(mag_scale, 1 + normalized*normalized*fmaxf(1, tilt_var/r));
+    if (f->dt > 0)
+        scale = fminf(scale, fmaxf(mag_scale, tilt_var*2.0f/(r*f->dt)));
+    // For conflicting observations require propagated uncertainty at least
+    // as large as nominal observation noise. Keep the slow recovery gain.
+    if (f->config.adaptive && conflict && (tilt_var < r || f->dt <= 0)) {
+        f->r_scale = scale;
+        return reject(f, ESKF_REJECTED);
+    }
+    float noise = r * (f->config.adaptive ? scale : 1);
     float z[3];
     if (!cholesky(l,s,noise)) return reject(f, ESKF_NUMERIC_ERROR);
     solve(z,l,innovation);
     float nis = dot(z,innovation);
     if (f->config.adaptive && nis > 7.8f) {
-        noise = fminf(64*r, noise * nis / 7.8f);
+        noise = fmaxf(noise, fminf(64*r, noise * nis / 7.8f));
         if (!cholesky(l,s,noise)) return reject(f, ESKF_NUMERIC_ERROR);
         solve(z,l,innovation);
         nis = dot(z,innovation);
@@ -225,9 +257,22 @@ eskf_update_t eskf_accel(eskf_t *f, const float accel[3])
     for (unsigned i=0; i<6; ++i) {
         solve(K[i],l,ph[i]);
         if (i>=3 && f->config.adaptive) {
-            /* 重力方向可信度下降时，零偏修正应慢于倾角修正。 */
-            for (unsigned j=0; j<3; ++j) K[i][j] /= f->r_scale*f->r_scale;
+            /* Bias is much slower than tilt. Use a narrower residual scale
+               (sigma/8) to avoid learning gradual acceleration as gyro drift. */
+            for (unsigned j=0; j<3; ++j) K[i][j] /= f->r_scale*f->r_scale*(1+64*energy/r);
         }
+    }
+    /* Gravity supplies no heading observation. Use the projected gain
+       for both right injection and Joseph covariance update. */
+    if (f->config.adaptive) for (unsigned j=0;j<3;j++) {
+        float along=0;
+        for (unsigned i=0;i<3;i++) along+=up[i]*K[i][j];
+        for (unsigned i=0;i<3;i++) K[i][j]-=up[i]*along;
+        along=0;
+        for (unsigned i=0;i<3;i++) along+=up[i]*K[i+3][j];
+        for (unsigned i=0;i<3;i++) K[i+3][j]-=up[i]*along;
+    }
+    for (unsigned i=0;i<6;i++) {
         correction[i]=dot(K[i],innovation);
         A[i][i]=1;
         for (unsigned j=0; j<3; ++j)
@@ -246,9 +291,20 @@ eskf_update_t eskf_accel(eskf_t *f, const float accel[3])
         for (unsigned j=0; j<3; ++j) reset[i][j]=(i==j)-.5f*cross[i][j];
         reset[i+3][i+3]=1;
     }
+    if (!inject(f->q,correction)) return reject(f, ESKF_NUMERIC_ERROR);
+    if (f->config.adaptive) {
+        /* Preserve the unobservable yaw direction across retraction.
+           Minimum Frobenius correction enforcing G up_old = up_new. */
+        float down[3];
+        eskf_gravity(f,down);
+        for(unsigned i=0;i<3;i++){
+            float e=-down[i]-dot(reset[i],up);
+            for(unsigned j=0;j<3;j++) reset[i][j]+=e*up[j];
+        }
+    }
     congruence(f->P,reset,p);
     for (unsigned i=0; i<3; ++i) f->bias[i]+=correction[i+3];
-    if (!covariance_ok(f->P) || !finite3(f->bias) || !inject(f->q,correction))
+    if (!covariance_ok(f->P) || !finite3(f->bias))
         return reject(f, ESKF_NUMERIC_ERROR);
 
     ++f->accepted;

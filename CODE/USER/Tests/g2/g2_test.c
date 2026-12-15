@@ -44,9 +44,6 @@ void g2_test_poll(void)
     __DMB();
     uint32_t operation = g2_probe.operation;
     app_motor_request_t request = {0};
-    for (unsigned i = 0; i < MOTOR_COUNT; ++i) {
-        request.q[i] = g2_probe.q[i];
-    }
     __DMB();
     if (commit != g2_probe.commit) {
         return;
@@ -60,10 +57,8 @@ void g2_test_poll(void)
     case CONFIRM_FOLD:
         app_motor_confirm_folded();
         break;
-    case REQUEST_PULSE:
-        request.mode = MOTOR_STAND;
-        request.enable = true;
-        accepted = app_motor_write(&request, sizeof(request)) > 0;
+    case REQUEST_PULSE: /* Retired position mailbox cannot command torque. */
+        accepted = false;
         break;
     case ESTOP:
         app_motor_emergency(true);

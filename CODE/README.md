@@ -1,10 +1,14 @@
-# dog_wj
+本轮 G01-A-R1 及 G01-B 补充整改的固定交付见 [整改索引](docs/CLASS_CTRL/G01_A_R1/00_SUMMARY.md)。
 
-面向 STM32H723 的十二轴控制固件，包含双路 RS485、BMI088、SBUS、USB CDC ECM、UDP V2 和 RTT 遥测。
+# dog_wj · class_ctrl
 
-**每次为上电校零而冷启或复位前，必须由操作者把机器狗放入正确的机械折叠姿态，并保持静止直到校准完成。** 已核准的十二轴配置会在禁能状态下等待完整、新鲜且连续稳定的 STOP 反馈，然后自动记录本次启动的机械零位。在线和稳定不能证明机械姿态正确。校准成功后驱动继续保持禁能，合法遥控许可及主机请求才能进入控制。零位失去可信度时，先恢复机械折叠姿态再重新启动。默认 Profile 尚未核准，供固件及链路调试。
+STM32H723 下位机使用 RT-Thread，运动参考与最终输出轴力矩在同一个 500 Hz 目标周期内计算。MuJoCo 可独立编译同一份 [C11 核心](USER/Component/control_core)。保留双路 RS485、BMI088、SBUS 和 SWD/RTT O01。
 
-- [集中实机运行手册](docs/G4/G4_RUN_MANUAL.md)
-- [实机待验矩阵](docs/G4/G4_HARDWARE_PENDING_MATRIX.md)
-- [UDP V2 协议](docs/G4/MCU_UDP_PROTOCOL_V2.md)
-- [G4.1 定向整改与复验索引](docs/G4_1/G4_1_DOT_REVIEW_INDEX.md)
+**仅限离线验收。现有 Profile 只映射 FR_ROLL，整机动力未获准。** 禁止按历史文档的地址写调试邮箱。整机校零依赖正确机械折叠姿态与静止 STOP 反馈，软件无法凭在线状态确认折叠姿态。
+
+- [交付索引与准入条件](docs/CLASS_CTRL/README.md)
+- [公共接口 v1.0](docs/CLASS_CTRL/CONTRACT.md)
+- [算法与参数](docs/CLASS_CTRL/DESIGN.md)
+- [构建、回归、资源与观测](docs/CLASS_CTRL/VALIDATION.md)
+
+从本目录执行 `cmake --preset Release && cmake --build --preset Release`。当前产物在 `build/class-Release`。docs 下早期里程碑及台架记录仅用于追溯。

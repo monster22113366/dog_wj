@@ -1,0 +1,8 @@
+{
+  "imu_us": 1500, "motor_us": 2500, "imu_delay": 1000, "motor_delay": 500,
+  "gyro_noise": 0.003, "acc_noise": 0.03, "q_noise": 0.001, "dq_noise": 0.01, "tau_noise": 0.02,
+  "fault_mask": 3, "fault_us": 40000, "fault_end_us": 54000,
+  "push_us": 70000, "push_end_us": 90000, "fy": 10,
+  "axis": -1, "torque": 0.15, "pulse_us": 120000,
+  "commands": [[0,1,0,0.4,0,0],[60000,2,0.1,0.39,-0.2,0],[80000,0,0,0.4,0,1],[100000,0,0,0.4,0,2]]
+}

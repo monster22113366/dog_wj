@@ -42,7 +42,7 @@ class G1Test(unittest.TestCase):
             os.environ.get('CC', 'cc'), '-std=gnu11', '-Wall', '-Wextra', '-Werror',
             '-D_sdata=g1_data_start', '-D_edata=g1_data_end',
         ]
-        for inc in (ROOT / 'tools/tests/g3_stubs', cls.generated, transport, segger, telemetry, periodic, user / 'APP/observer',
+        for inc in (ROOT/'USER/Component/control_core/include',ROOT / 'tools/tests/g3_stubs', cls.generated, transport, segger, telemetry, periodic, user / 'APP/observer',
                     user / 'BSP/dwt', user / 'APP/motor', user / 'Component/im6014',
                     user / 'APP/attitude', user / 'BSP/bmi088', user / 'Component/eskf',
                     user / 'APP/remote', user / 'Component/sbus',
@@ -103,7 +103,7 @@ class G1Test(unittest.TestCase):
         user = ROOT / 'USER'
         registry = user / 'APP/thread'
         exe = self.directory / 'g1_threads'
-        for flags in ([], ['-DG1_SELF_TEST'], ['-DG4_NETWORK'], ['-DG4_NETWORK', '-DG1_SELF_TEST']):
+        for flags in ([], ['-DG1_SELF_TEST']):
             command(os.environ.get('CC', 'cc'), '-std=gnu11', '-Wall', '-Wextra', '-Werror', *flags,
                     '-I', registry, '-I', user / 'BSP/rtthread', '-isystem', user / 'Component/RT-Thread/include',
                     ROOT / 'tools/tests/g1_threads.c', registry / 'app_thread.c', '-o', exe)
@@ -114,7 +114,7 @@ class G1Test(unittest.TestCase):
         self.assertIn('--probe {cmsis-dap,jlink}', help_text)
         self.assertIn('--down-hex', help_text)
         self.assertIn('directory', command(sys.executable, '-B', TOOLS / 'analyze.py', '--help').stdout)
-        prefix = os.environ.get('DOG_WJ_TEST_ARM_PREFIX', 'G3')
+        prefix = os.environ.get('DOG_WJ_TEST_ARM_PREFIX', 'class')
         for image in ('Debug', 'Release', 'SelfTest', 'SelfTest-Release'):
             sha, crc, address = capture.elf_identity(ROOT / 'build' / f'{prefix}-{image}' / 'dog_wj.elf')
             self.assertEqual(len(sha), 64)
@@ -162,7 +162,7 @@ class G1Test(unittest.TestCase):
 
         probe = MockRtt()
         output = self.directory / ('disconnect' if disconnect else 'success')
-        args = argparse.Namespace(elf=ROOT/'build/G1-Debug/dog_wj.elf',
+        args = argparse.Namespace(elf=ROOT/'build/class-Debug/dog_wj.elf',
             schema=self.generated/'schema.json', name='g1_mock', output=output,
             openocd='mock', swd_khz=4000, poll_ms=10, port=9090, serial=None,
             probe='cmsis-dap', down_hex='a5 5a', timeout=.002 if timeout else 1)

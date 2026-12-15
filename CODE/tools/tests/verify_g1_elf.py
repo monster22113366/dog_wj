@@ -31,7 +31,6 @@ def verify(build):
     source_names = {Path(entry['file']).name for entry in commands}
     g2 = 'rs485.c' in source_names
     g3 = 'bmi088.c' in source_names
-    g4 = 'usb_ecm.c' in source_names
     assert {'context_gcc.S', 'cpuport.c', 'telemetry_generated.c', 'reset.s'} <= source_names
     link = next(line for line in run('ninja', '-C', build, '-t', 'commands').splitlines()
                 if ' -o dog_wj.elf' in line)
@@ -71,24 +70,15 @@ def verify(build):
     system_size = (((counters_end + 12 + 7) // 8) + 2) * 8
     resources = [('o01_stack', 2560 if g2 else 1536, 'AXI'), ('rt_thread_stack', 384, 'AXI'),
                  ('telemetry_system', system_size, 'DTCM')]
-    if g4:
-        resources.append(('ecm_stack', 4096, 'AXI'))
-        assert {'dcd_dwc2.c', 'usbd.c', 'ecm_rndis_device.c', 'network_transport.c',
-                'mcu_udp.c', 'app_network.c'} <= source_names
-        assert not any('pcd' in name.lower() for name in source_names)
-        assert all(name in sym for name in ('OTG_HS_IRQHandler', 'ecm_thread', 'app_network_thread',
-                                             'usb_ops', 'network_ops', 'transport_ops',
-                                             'tud_ecm_xmit_checked', 'dcd_init', 'lwip_init'))
-        assert 0x08000000 <= addr['OTG_HS_IRQHandler'] < 0x08100000
     if g2:
-        resources.extend([('g2ctrl_stack', 3072, 'DTCM'), ('g2bus_stack', 2048, 'DTCM')])
+        resources.extend([('g2ctrl_stack', 16384, 'DTCM'), ('g2bus_stack', 2048, 'DTCM')])
         assert re.search(r'\.dma_buffer\s+NOBITS\s+.*\s32\s*$', sections, re.M)
         assert addr['buffers'] % 32 == 0 and sym['buffers'][1] == 4 * 32
         assert addr['__dma_buffer_start__'] <= addr['buffers'] < addr['buffers'] + 128 <= addr['__dma_buffer_end__']
         g2_selftest = any('-DG2_SELF_TEST' in c['command'] for c in commands)
         assert ('g2_probe' in sym) == g2_selftest and ('g2_test_poll' in sym) == g2_selftest
         assert all(name in sym for name in ('app_motor_control_thread', 'app_motor_bus_thread',
-                                            'im6014_take', 'pd_torque'))
+                                            'im6014_take', 'ctrl_step'))
         assert ('im6014_encode_limited' if g3 else 'im6014_encode') in sym
     if g3:
         resources.extend([('g3rc_stack', 1536, 'DTCM'), ('g3imu_stack', 3072, 'DTCM')])
